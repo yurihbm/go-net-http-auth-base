@@ -28,7 +28,7 @@ services:
       - edge
 
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     container_name: ${PROJECT_NAME:-auth-base}-db-prod
     restart: always
     environment:
