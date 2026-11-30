@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:v3.7.19
+    image: traefik:v3.8.0
     container_name: ${PROJECT_NAME:-auth-base}-traefik-prod
     restart: always
     command:
