@@ -28,7 +28,7 @@ type OrganizationMember struct {
 }
 
 type OrganizationsRepository interface {
-	Create(context.Context, Organization) (*Organization, error)
+	CreateWithOwner(ctx context.Context, organization Organization, ownerUUID string) (*Organization, error)
 	FindPersonalByOwner(ctx context.Context, userUUID string) (*Organization, error)
 	AddMember(context.Context, OrganizationMember) (*OrganizationMember, error)
 	FindMember(ctx context.Context, organizationUUID string, userUUID string) (*OrganizationMember, error)

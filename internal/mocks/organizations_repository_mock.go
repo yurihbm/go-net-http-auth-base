@@ -14,8 +14,8 @@ type OrganizationsRepositoryMock struct {
 
 var _ domain.OrganizationsRepository = (*OrganizationsRepositoryMock)(nil)
 
-func (m *OrganizationsRepositoryMock) Create(ctx context.Context, organization domain.Organization) (*domain.Organization, error) {
-	args := m.Called(organization)
+func (m *OrganizationsRepositoryMock) CreateWithOwner(ctx context.Context, organization domain.Organization, ownerUUID string) (*domain.Organization, error) {
+	args := m.Called(organization, ownerUUID)
 	if args.Get(0) != nil {
 		return args.Get(0).(*domain.Organization), args.Error(1)
 	}

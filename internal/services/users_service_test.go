@@ -23,19 +23,13 @@ var (
 )
 
 func expectPersonalOrganization(organizations *mocks.OrganizationsRepositoryMock, userUUID string, name string) {
-	organizations.On("Create", domain.Organization{Name: name, PersonalOwnerUUID: userUUID}).
+	organizations.On("CreateWithOwner", domain.Organization{Name: name, PersonalOwnerUUID: userUUID}, userUUID).
 		Return(&domain.Organization{UUID: "personal-organization-uuid", Name: name, PersonalOwnerUUID: userUUID, Personal: true}, nil).Once()
-	organizations.On("AddMember", domain.OrganizationMember{
-		OrganizationUUID: "personal-organization-uuid",
-		UserUUID:         userUUID,
-		Role:             domain.OrganizationRoleOwner,
-	}).Return(&domain.OrganizationMember{}, nil).Once()
 }
 
 func newPersonalOrganizationsMock() *mocks.OrganizationsRepositoryMock {
 	organizations := new(mocks.OrganizationsRepositoryMock)
-	organizations.On("Create", mock.Anything).Return(&domain.Organization{UUID: "personal-organization-uuid"}, nil).Maybe()
-	organizations.On("AddMember", mock.Anything).Return(&domain.OrganizationMember{}, nil).Maybe()
+	organizations.On("CreateWithOwner", mock.Anything, mock.Anything).Return(&domain.Organization{UUID: "personal-organization-uuid"}, nil).Maybe()
 	return organizations
 }
 
@@ -227,28 +221,11 @@ func TestUsersService_Create(t *testing.T) {
 		createErr := errors.New("db error")
 		repo.On("Create", mock.Anything).Return(created, nil).Once()
 		repo.On("IsEmailReserved", "test@example.com").Return(false, nil).Once()
-		organizations.On("Create", mock.Anything).Return(nil, createErr).Once()
+		organizations.On("CreateWithOwner", mock.Anything, "generated-uuid").Return(nil, createErr).Once()
 
 		user, err := service.Create(context.Background(), dto)
 
 		assert.ErrorIs(t, err, createErr)
-		assert.Nil(t, user)
-		organizations.AssertNotCalled(t, "AddMember", mock.Anything)
-	})
-
-	t.Run("error - personal organization owner membership fails", func(t *testing.T) {
-		repo := new(mocks.UsersRepositoryMock)
-		organizations := new(mocks.OrganizationsRepositoryMock)
-		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
-		memberErr := errors.New("db error")
-		repo.On("Create", mock.Anything).Return(created, nil).Once()
-		repo.On("IsEmailReserved", "test@example.com").Return(false, nil).Once()
-		organizations.On("Create", mock.Anything).Return(&domain.Organization{UUID: "personal-organization-uuid"}, nil).Once()
-		organizations.On("AddMember", mock.Anything).Return(nil, memberErr).Once()
-
-		user, err := service.Create(context.Background(), dto)
-
-		assert.ErrorIs(t, err, memberErr)
 		assert.Nil(t, user)
 	})
 

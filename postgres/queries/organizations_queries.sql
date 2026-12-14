@@ -1,8 +1,8 @@
--- name: CreateOrganization :one
-INSERT INTO organizations (name, personal_owner_uuid)
-    VALUES (@name, sqlc.narg(personal_owner_uuid))
-RETURNING
-    *;
+-- name: CreateOrganizationWithOwner :one
+SELECT
+    *
+FROM
+    app_create_organization(@name::text, sqlc.narg(personal_owner_uuid)::uuid, @owner_uuid::uuid);
 
 -- name: GetPersonalOrganizationByOwner :one
 SELECT

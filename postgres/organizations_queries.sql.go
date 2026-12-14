@@ -37,20 +37,21 @@ func (q *Queries) AddOrganizationMember(ctx context.Context, arg AddOrganization
 	return i, err
 }
 
-const createOrganization = `-- name: CreateOrganization :one
-INSERT INTO organizations (name, personal_owner_uuid)
-    VALUES ($1, $2)
-RETURNING
+const createOrganizationWithOwner = `-- name: CreateOrganizationWithOwner :one
+SELECT
     uuid, name, personal_owner_uuid, created_at, updated_at
+FROM
+    app_create_organization($1::text, $2::uuid, $3::uuid)
 `
 
-type CreateOrganizationParams struct {
+type CreateOrganizationWithOwnerParams struct {
 	Name              string
 	PersonalOwnerUuid pgtype.UUID
+	OwnerUuid         pgtype.UUID
 }
 
-func (q *Queries) CreateOrganization(ctx context.Context, arg CreateOrganizationParams) (Organization, error) {
-	row := q.db.QueryRow(ctx, createOrganization, arg.Name, arg.PersonalOwnerUuid)
+func (q *Queries) CreateOrganizationWithOwner(ctx context.Context, arg CreateOrganizationWithOwnerParams) (Organization, error) {
+	row := q.db.QueryRow(ctx, createOrganizationWithOwner, arg.Name, arg.PersonalOwnerUuid, arg.OwnerUuid)
 	var i Organization
 	err := row.Scan(
 		&i.Uuid,

@@ -13,6 +13,20 @@ import (
 
 type txContextKey struct{}
 
+// txState is the active transaction of a context. actorUUID is the app.user_uuid
+// that ScopedDB last applied to it, so a nested call only sets it again when the
+// actor changes.
+type txState struct {
+	tx           pgx.Tx
+	actorUUID    string
+	actorApplied bool
+}
+
+func txFromContext(ctx context.Context) (*txState, bool) {
+	state, ok := ctx.Value(txContextKey{}).(*txState)
+	return state, ok
+}
+
 type PostgresTransactor struct {
 	pool *pgxpool.Pool
 }
@@ -24,7 +38,7 @@ func NewPostgresTransactor(pool *pgxpool.Pool) *PostgresTransactor {
 }
 
 func (t *PostgresTransactor) WithinTx(ctx context.Context, fn func(ctx context.Context) error) (err error) {
-	if _, ok := ctx.Value(txContextKey{}).(pgx.Tx); ok {
+	if _, ok := txFromContext(ctx); ok {
 		return fn(ctx)
 	}
 
@@ -44,7 +58,7 @@ func (t *PostgresTransactor) WithinTx(ctx context.Context, fn func(ctx context.C
 		}
 	}()
 
-	if err := fn(context.WithValue(ctx, txContextKey{}, tx)); err != nil {
+	if err := fn(context.WithValue(ctx, txContextKey{}, &txState{tx: tx})); err != nil {
 		rollback()
 		return err
 	}
@@ -63,8 +77,8 @@ func NewTxAwareDB(pool *pgxpool.Pool) *TxAwareDB {
 }
 
 func (d *TxAwareDB) executor(ctx context.Context) postgres.DBTX {
-	if tx, ok := ctx.Value(txContextKey{}).(pgx.Tx); ok {
-		return tx
+	if state, ok := txFromContext(ctx); ok {
+		return state.tx
 	}
 	return d.pool
 }

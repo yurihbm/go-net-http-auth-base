@@ -18,7 +18,7 @@ func TestSessionLifecycle(t *testing.T) {
 	}
 
 	t.Run("refresh rotates tokens and invalidates the old refresh token", func(t *testing.T) {
-		truncateTables(t, context.Background(), testDB)
+		truncateTables(t, context.Background(), ownerDB)
 		user := seedUser(t)
 		c := newClient(t)
 		require.Equal(t, http.StatusOK, c.login(user.Email, user.Password).Status)
@@ -39,7 +39,7 @@ func TestSessionLifecycle(t *testing.T) {
 	})
 
 	t.Run("logout only ends the current device session", func(t *testing.T) {
-		truncateTables(t, context.Background(), testDB)
+		truncateTables(t, context.Background(), ownerDB)
 		user := seedUser(t)
 		phone, laptop := newClient(t), newClient(t)
 		require.Equal(t, http.StatusOK, phone.login(user.Email, user.Password).Status)
@@ -61,7 +61,7 @@ func TestConcurrentRefresh(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 	user := seedUser(t)
 	c := newClient(t)
 	require.Equal(t, http.StatusOK, c.login(user.Email, user.Password).Status)
