@@ -151,7 +151,8 @@ Defined in `internal/domain/errors.go`, these types represent **what** went wron
 | `audit.internalServerError` | `InternalServerError` | Unexpected `AuditRepository` failures |
 | `audit.list.badRequest` | `ValidationError` | `AuditController.List`: invalid `limit`, date or cursor query parameter |
 | `users.delete.soleOrganizationOwner` | `ConflictError` | `UsersService.Delete`: the user is the only owner of a shared organization that has other members (promote another owner or remove the members first) |
-| `organizations.notFound` | `NotFoundError` | `OrganizationsRepository` (no rows, or the organization of a new member does not exist): the organization does not exist |
+| `organizations.notFound` | `NotFoundError` | `OrganizationsRepository` (no rows, the organization of a new member does not exist, or row-level security rejected the new member because the caller is neither a member nor an admin): the organization does not exist or is not visible |
+| `organizations.forbidden` | `ForbiddenError` | `OrganizationsRepository.CreateWithOwner`: the owner is not the current user of the transaction (`app_create_organization`, ADR-019) |
 | `organizations.members.notFound` | `NotFoundError` | `OrganizationsRepository.FindMember`: the user is not a member of the organization |
 | `organizations.members.conflict` | `ConflictError` | `OrganizationsRepository.AddMember`: the user is already a member of the organization |
 | `organizations.personal.conflict` | `ConflictError` | `OrganizationsRepository.Create`: the user already has a personal organization |
