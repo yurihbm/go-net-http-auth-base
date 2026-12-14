@@ -54,6 +54,8 @@ type Config struct {
 	SessionMaxAge      time.Duration
 	MaxSessionsPerUser int
 
+	OrganizationsEnabled bool
+
 	Database  DatabaseConfig
 	OAuth     OAuthConfig
 	CORS      CORSConfig
@@ -177,6 +179,8 @@ func Load() (*Config, error) {
 		JWTSecret:          jwtSecret,
 		SessionMaxAge:      read(r, env.LookupDuration, "SESSION_MAX_AGE", defaultSessionMaxAge),
 		MaxSessionsPerUser: read(r, env.LookupInt, "MAX_SESSIONS_PER_USER", defaultMaxSessionsPerUser),
+
+		OrganizationsEnabled: read(r, env.LookupBool, "ORGANIZATIONS_ENABLED", false),
 
 		Database: dbCfg,
 
