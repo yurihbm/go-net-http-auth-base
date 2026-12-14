@@ -20,7 +20,7 @@ func setupPasswordResetsRepoTest(t *testing.T) (domain.PasswordResetRepository, 
 		t.Skip("Skipping repository tests in short mode.")
 	}
 
-	truncateTables(context.Background(), testDB)
+	truncateTables(context.Background(), ownerDB)
 
 	user := seedUser(t, repositories.NewUsersPostgresRepository(testDB))
 	return repositories.NewPasswordResetsPostgresRepository(testDB), user

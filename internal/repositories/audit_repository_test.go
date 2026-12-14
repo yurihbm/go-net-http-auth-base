@@ -21,7 +21,7 @@ func setupAuditRepoTest(t *testing.T) domain.AuditRepository {
 	repo := repositories.NewAuditPostgresRepository(testDB)
 	require.NotNil(t, repo)
 
-	truncateTables(ctx, testDB)
+	truncateTables(ctx, ownerDB)
 
 	return repo
 }

@@ -13,7 +13,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var testDB *pgxpool.Pool
+var (
+	testDB  *pgxpool.Pool
+	ownerDB *pgxpool.Pool
+)
 
 func TestMain(m *testing.M) {
 	flag.Parse()
@@ -23,11 +26,11 @@ func TestMain(m *testing.M) {
 
 	ctx := context.Background()
 
-	pool, cleanup, err := postgres.NewTestPool(ctx)
+	pools, cleanup, err := postgres.NewTestPool(ctx)
 	if err != nil {
 		log.Fatalf("Could not start testing database: %v", err)
 	}
-	testDB = pool
+	testDB, ownerDB = pools.App, pools.Owner
 
 	code := m.Run()
 

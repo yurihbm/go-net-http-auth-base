@@ -106,19 +106,14 @@ func (s *usersService) createUnreserved(ctx context.Context, user domain.User) (
 	return created, nil
 }
 
+// The new user becomes the actor of the rest of the transaction: the database
+// only lets the current user own the organization it creates (ADR-019).
 func (s *usersService) createPersonalOrganization(ctx context.Context, user domain.User) error {
-	organization, err := s.organizations.Create(ctx, domain.Organization{
+	ctx = domain.ContextWithActor(ctx, domain.Actor{UUID: user.UUID, Role: user.Role})
+	_, err := s.organizations.CreateWithOwner(ctx, domain.Organization{
 		Name:              user.Name,
 		PersonalOwnerUUID: user.UUID,
-	})
-	if err != nil {
-		return err
-	}
-	_, err = s.organizations.AddMember(ctx, domain.OrganizationMember{
-		OrganizationUUID: organization.UUID,
-		UserUUID:         user.UUID,
-		Role:             domain.OrganizationRoleOwner,
-	})
+	}, user.UUID)
 	return err
 }
 

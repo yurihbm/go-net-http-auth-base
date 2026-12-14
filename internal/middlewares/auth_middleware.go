@@ -44,7 +44,8 @@ func (m *AuthMiddleware) Use(next http.HandlerFunc) http.HandlerFunc {
 			reqContextData.SessionUUID = tokenData.SessionID
 		}
 
-		next.ServeHTTP(w, r)
+		actor := domain.Actor{UUID: tokenData.Subject, Role: tokenData.Role}
+		next.ServeHTTP(w, r.WithContext(domain.ContextWithActor(r.Context(), actor)))
 	}
 }
 
