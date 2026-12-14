@@ -16,7 +16,7 @@ Go with standard `net/http` (Go 1.22+ method patterns), PostgreSQL, `golang-migr
 - `internal/services/`: business logic.
 - `internal/repositories/`: data access on `sqlc` queries.
 - `internal/providers/`: adapters for external services (OAuth providers, email).
-- `internal/middlewares/`: request context data, client IP, security headers, request UUID, telemetry, logger, recover, CORS, rate limit (global and credentials), auth, step-up, role.
+- `internal/middlewares/`: request context data, client IP, security headers, request UUID, telemetry, logger, recover, CORS, rate limit (global and credentials), auth, step-up, role, organization (`X-Organization-ID`).
 - `internal/domain/`: entities, DTOs, errors and every service/repository interface.
 - `internal/factories/`: composition root. `dependencies.go` (`NewDependencies`) builds the shared graph once; thin per-controller factories wire it into controllers; `handler.go` (`NewHandler`) builds the mux, registers every controller and applies the global middleware chain (used by `cmd/api` and the E2E suite, so tests run the production wiring).
 - `internal/mocks/`: testify mocks of the domain interfaces.
@@ -27,7 +27,7 @@ Go with standard `net/http` (Go 1.22+ method patterns), PostgreSQL, `golang-migr
 - `internal/env/`: typed environment variable lookups used by `config`.
 - `postgres/`: connection, migrations, `queries/` and generated `sqlc` code, query tracers, pool metrics, the integration test helper (`NewTestPool`, app and owner pools), the startup role check (`EnsureRuntimeRole`).
 - `docker/`: Dockerfile, dev compose (PostgreSQL, pgAdmin, Grafana LGTM), prod compose, Grafana dashboards.
-- `docs/`: ADRs (`adr/`), generated Swagger spec (`swagger/`), `AUTH.md`, `ERRORS.md`, `AUDIT.md`.
+- `docs/`: ADRs (`adr/`), generated Swagger spec (`swagger/`), `AUTH.md`, `ERRORS.md`, `AUDIT.md`, `ORGANIZATIONS.md`.
 
 ## Skills
 
@@ -108,9 +108,11 @@ Local choices (naming, a new helper, a refactor that keeps behavior) go without 
 | Tests, mocks, E2E | `.claude/rules/testing.md` | `**/*_test.go`, `internal/mocks/**`, `internal/tests/**` |
 | Telemetry, logging, dashboards | `.claude/rules/telemetry.md` | telemetry, middlewares, logger, tracers, Grafana, `cmd/**` |
 | Auth and email invariants | `.claude/rules/auth.md` | auth, users, sessions, step-up, sign-up and email files |
+| Organizations invariants | `.claude/rules/organizations.md` | organizations domain, repository, service, controller, middleware |
 | Environment variables | `.claude/rules/config.md` | `config/**`, `internal/env/**`, `cmd/*/main.go`, compose files, E2E `TestMain` |
 | CI, Docker, compose, Traefik | `.claude/rules/ops.md` | `docker/**`, `.github/**`, `.dockerignore`, `Makefile` |
 | Sign-up, OAuth, sessions, step-up, email change | `docs/AUTH.md` | read on demand |
 | Error keys and mapping | `docs/ERRORS.md` | read on demand |
 | Audit log actions | `docs/AUDIT.md` | read on demand |
+| Organizations, roles, `X-Organization-ID`, scoped entities | `docs/ORGANIZATIONS.md` | read on demand |
 | Decisions | `docs/adr/README.md` | read on demand |
