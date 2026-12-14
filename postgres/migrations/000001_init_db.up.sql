@@ -75,6 +75,22 @@ BEFORE UPDATE ON organization_members
 FOR EACH ROW
 EXECUTE PROCEDURE update_updated_at_column();
 
+CREATE TABLE organization_invitations (
+    uuid uuid DEFAULT uuidv7() NOT NULL PRIMARY KEY,
+    organization_uuid uuid NOT NULL REFERENCES organizations (uuid) ON DELETE CASCADE,
+    email text NOT NULL,
+    role organization_role NOT NULL CHECK (role <> 'owner'),
+    invited_by_uuid uuid REFERENCES users (uuid) ON DELETE SET NULL,
+    expires_at timestamptz NOT NULL,
+    created_at timestamptz DEFAULT now() NOT NULL
+);
+
+CREATE UNIQUE INDEX idx_organization_invitations_organization_email ON organization_invitations (organization_uuid, lower(email));
+
+CREATE INDEX idx_organization_invitations_email ON organization_invitations (lower(email));
+
+CREATE INDEX idx_organization_invitations_expires_at ON organization_invitations (expires_at);
+
 CREATE TYPE oauth_provider AS ENUM (
     'google',
     'microsoft',
@@ -330,6 +346,93 @@ BEGIN
 END
 $$;
 
+CREATE FUNCTION app_user_email()
+RETURNS text
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+    SELECT lower(email) FROM users WHERE uuid = app_current_user()
+$$;
+
+-- The invitee is not a member yet, so the policies would reject the new
+-- membership. Only the current user can accept, and only a pending invitation
+-- sent to their email; the invitation is consumed in the same statement.
+CREATE FUNCTION app_accept_organization_invitation(invitation uuid)
+RETURNS organization_members
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    accepted organization_invitations;
+    member organization_members;
+BEGIN
+    DELETE FROM organization_invitations
+    WHERE uuid = invitation
+        AND lower(email) = app_user_email()
+        AND expires_at > now()
+    RETURNING * INTO accepted;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'invitation not found' USING ERRCODE = 'no_data_found';
+    END IF;
+
+    INSERT INTO organization_members (organization_uuid, user_uuid, role)
+        VALUES (accepted.organization_uuid, app_current_user(), accepted.role)
+    RETURNING * INTO member;
+
+    RETURN member;
+END
+$$;
+
+-- The invitee cannot read the organization before accepting, so the pending
+-- invitations of the current user come with the organization name from here.
+CREATE FUNCTION app_list_my_organization_invitations()
+RETURNS TABLE (
+    uuid uuid,
+    organization_uuid uuid,
+    organization_name text,
+    email text,
+    role organization_role,
+    invited_by_uuid uuid,
+    expires_at timestamptz,
+    created_at timestamptz
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+    SELECT i.uuid, i.organization_uuid, o.name, i.email, i.role, i.invited_by_uuid, i.expires_at, i.created_at
+    FROM organization_invitations i
+    JOIN organizations o ON o.uuid = i.organization_uuid
+    WHERE lower(i.email) = app_user_email() AND i.expires_at > now()
+    ORDER BY i.uuid DESC
+$$;
+
+-- The sweeper runs without a current user, so row-level security would hide
+-- every invitation.
+CREATE FUNCTION app_delete_expired_organization_invitations(batch_size int)
+RETURNS bigint
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    deleted bigint;
+BEGIN
+    DELETE FROM organization_invitations
+    WHERE uuid IN (
+        SELECT i.uuid FROM organization_invitations i WHERE i.expires_at < now() LIMIT batch_size
+    );
+    GET DIAGNOSTICS deleted = ROW_COUNT;
+    RETURN deleted;
+END
+$$;
+
 -- Audit log partitions are created at runtime by a role that cannot create tables.
 CREATE FUNCTION app_ensure_audit_logs_partition(month date)
 RETURNS void
@@ -354,10 +457,18 @@ REVOKE EXECUTE ON FUNCTION app_is_admin() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION app_is_organization_member(uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION app_create_organization(text, uuid, uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION app_ensure_audit_logs_partition(date) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION app_user_email() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION app_accept_organization_invitation(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION app_list_my_organization_invitations() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION app_delete_expired_organization_invitations(int) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app_is_admin() TO app_runtime;
 GRANT EXECUTE ON FUNCTION app_is_organization_member(uuid) TO app_runtime;
 GRANT EXECUTE ON FUNCTION app_create_organization(text, uuid, uuid) TO app_runtime;
 GRANT EXECUTE ON FUNCTION app_ensure_audit_logs_partition(date) TO app_runtime;
+GRANT EXECUTE ON FUNCTION app_user_email() TO app_runtime;
+GRANT EXECUTE ON FUNCTION app_accept_organization_invitation(uuid) TO app_runtime;
+GRANT EXECUTE ON FUNCTION app_list_my_organization_invitations() TO app_runtime;
+GRANT EXECUTE ON FUNCTION app_delete_expired_organization_invitations(int) TO app_runtime;
 
 ALTER TABLE organizations ENABLE ROW LEVEL SECURITY;
 
@@ -369,4 +480,12 @@ ALTER TABLE organization_members ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY organization_members_isolation ON organization_members
     USING ((SELECT app_is_admin()) OR app_is_organization_member(organization_uuid))
+    WITH CHECK ((SELECT app_is_admin()) OR app_is_organization_member(organization_uuid));
+
+ALTER TABLE organization_invitations ENABLE ROW LEVEL SECURITY;
+
+-- The invitee reads and declines (deletes) the invitations sent to their email,
+-- but only members (and admins) write them.
+CREATE POLICY organization_invitations_isolation ON organization_invitations
+    USING ((SELECT app_is_admin()) OR app_is_organization_member(organization_uuid) OR lower(email) = (SELECT app_user_email()))
     WITH CHECK ((SELECT app_is_admin()) OR app_is_organization_member(organization_uuid));

@@ -285,6 +285,16 @@ type Organization struct {
 	UpdatedAt         pgtype.Timestamptz
 }
 
+type OrganizationInvitation struct {
+	Uuid             pgtype.UUID
+	OrganizationUuid pgtype.UUID
+	Email            string
+	Role             OrganizationRole
+	InvitedByUuid    pgtype.UUID
+	ExpiresAt        pgtype.Timestamptz
+	CreatedAt        pgtype.Timestamptz
+}
+
 type OrganizationMember struct {
 	OrganizationUuid pgtype.UUID
 	UserUuid         pgtype.UUID
