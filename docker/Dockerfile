@@ -16,7 +16,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o api ./cmd/api
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o promote-admin ./cmd/promote-admin
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 # Install ca-certificates for HTTPS requests
 RUN apk --no-cache add ca-certificates
