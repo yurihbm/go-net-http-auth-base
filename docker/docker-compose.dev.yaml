@@ -13,7 +13,7 @@ services:
       - postgres_data:/var/lib/postgresql
 
   pgadmin:
-    image: dpage/pgadmin4:9.19.0
+    image: dpage/pgadmin4:9.20.0
     container_name: ${PROJECT_NAME:-auth-base}-pgadmin-dev
     restart: always
     environment:
