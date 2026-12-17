@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TODO: These tests fail until the {{resources}} table, its queries and the
-// repository are implemented. Add "{{resources}}" to truncateTables in
+// TODO: These tests fail until the {{resources_snake}} table, its queries and the
+// repository are implemented. Add "{{resources_snake}}" to truncateTables in
 // repositories_test.go and fill the required fields of the seeded entity.
 func setup{{Resources}}RepoTest(t *testing.T) domain.{{Resources}}Repository {
 	if testing.Short() {
