@@ -22,6 +22,10 @@ function camelize(str: string): string {
     return str.charAt(0).toLowerCase() + str.slice(1);
 }
 
+function separateWords(str: string, separator: string): string {
+    return str.replace(/([a-z0-9])([A-Z])/g, `$1${separator}$2`).toLowerCase();
+}
+
 function pluralize(str: string): string {
     if (str.endsWith('y')) {
         return str.slice(0, -1) + 'ies';
@@ -39,7 +43,10 @@ if (isSingular) {
     resources = resource;
 }
 
-console.log(`Scaffolding resource: ${Resource} (Plural/File Base: ${resources})`);
+const resources_snake = separateWords(resources, '_');
+const resources_kebab = separateWords(resources, '-');
+
+console.log(`Scaffolding resource: ${Resource} (Plural/File Base: ${resources_snake})`);
 
 // Define paths
 const rootDir = process.cwd();
@@ -86,49 +93,51 @@ const replacements = {
     resource,
     Resources,
     resources,
+    resources_snake,
+    resources_kebab,
 };
 
 // Files to create
 try {
     const files = [
         {
-            path: path.join(dirs.domain, `${resources}.go`),
+            path: path.join(dirs.domain, `${resources_snake}.go`),
             content: loadTemplate('domain.go.txt', replacements),
         },
         {
-            path: path.join(dirs.repositories, `${resources}_repository.go`),
+            path: path.join(dirs.repositories, `${resources_snake}_repository.go`),
             content: loadTemplate('repository.go.txt', replacements),
         },
         {
-            path: path.join(dirs.services, `${resources}_service.go`),
+            path: path.join(dirs.services, `${resources_snake}_service.go`),
             content: loadTemplate('service.go.txt', replacements),
         },
         {
-            path: path.join(dirs.controllers, `${resources}_controller.go`),
+            path: path.join(dirs.controllers, `${resources_snake}_controller.go`),
             content: loadTemplate('controller.go.txt', replacements),
         },
         {
-            path: path.join(dirs.factories, `${resources}_factory.go`),
+            path: path.join(dirs.factories, `${resources_snake}_factory.go`),
             content: loadTemplate('factory.go.txt', replacements),
         },
         {
-            path: path.join(dirs.mocks, `${resources}_repository_mock.go`),
+            path: path.join(dirs.mocks, `${resources_snake}_repository_mock.go`),
             content: loadTemplate('repository_mock.go.txt', replacements),
         },
         {
-            path: path.join(dirs.mocks, `${resources}_service_mock.go`),
+            path: path.join(dirs.mocks, `${resources_snake}_service_mock.go`),
             content: loadTemplate('service_mock.go.txt', replacements),
         },
         {
-            path: path.join(dirs.services, `${resources}_service_test.go`),
+            path: path.join(dirs.services, `${resources_snake}_service_test.go`),
             content: loadTemplate('service_test.go.txt', replacements),
         },
         {
-            path: path.join(dirs.controllers, `${resources}_controller_test.go`),
+            path: path.join(dirs.controllers, `${resources_snake}_controller_test.go`),
             content: loadTemplate('controller_test.go.txt', replacements),
         },
         {
-            path: path.join(dirs.repositories, `${resources}_repository_test.go`),
+            path: path.join(dirs.repositories, `${resources_snake}_repository_test.go`),
             content: loadTemplate('repository_test.go.txt', replacements),
         },
     ];
@@ -150,8 +159,8 @@ try {
     console.log(`     - construction: ${resources}Service := services.New${Resources}Service(repositories.New${Resources}PostgresRepository(db))`);
     console.log(`     - literal:      ${Resources}Service: ${resources}Service,`);
     console.log(`2. Register the routes in internal/factories/handler.go (NewHandler): ${Resources}Factory(deps).RegisterRoutes(mux)`);
-    console.log(`3. Add the ${resources} table to postgres/migrations/000001_init_db.up.sql/.down.sql and "${resources}" to truncateTables in internal/repositories/repositories_test.go.`);
-    console.log(`4. Write postgres/queries/${resources}_queries.sql, run make sqlc-gen and replace the placeholders in ${resources}_repository.go (its integration tests fail until then).`);
+    console.log(`3. Add the ${resources_snake} table to postgres/migrations/000001_init_db.up.sql/.down.sql and "${resources_snake}" to truncateTables in internal/repositories/repositories_test.go.`);
+    console.log(`4. Write postgres/queries/${resources_snake}_queries.sql, run make sqlc-gen and replace the placeholders in ${resources_snake}_repository.go (its integration tests fail until then).`);
     console.log("5. Add the fields to the domain model and DTOs (with validate tags), then run make swagger-gen.");
 
 } catch (error: any) {

@@ -11,7 +11,7 @@ description: Scaffolds a new resource for this Go API as a vertical slice (domai
 npx tsx .claude/skills/go-resource-scaffolder/scripts/scaffold.ts <ResourceName> [--singular|-s]
 ```
 
-`<ResourceName>` is PascalCase (`Product`). File and type names are plural by default (`products_service.go`, `ProductsService`); `--singular` keeps them singular for inherently singular resources (`Auth` gives `auth_service.go`).
+`<ResourceName>` is PascalCase (`Product`). File and type names are plural by default (`products_service.go`, `ProductsService`); `--singular` keeps them singular for inherently singular resources (`Auth` gives `auth_service.go`). A compound name splits on its capitals: `OrganizationInvitation` gives snake_case files and table (`organization_invitations_service.go`, `organization_invitations`), kebab-case routes (`/organization-invitations`) and camelCase error keys (`organizationInvitations.notFound`).
 
 For `Product` it creates:
 
