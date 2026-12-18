@@ -38,4 +38,5 @@ type EmailVerificationService interface {
 	VerifyEmailChangeRevertToken(ctx context.Context, token string) (*EmailChangeRevert, error)
 	SendOAuthLinkedNotice(ctx context.Context, to string, revert OAuthLinkRevert) error
 	VerifyOAuthLinkRevertToken(ctx context.Context, token string) (*OAuthLinkRevert, error)
+	SendOrganizationInvitation(ctx context.Context, email string, organizationName string) error
 }
