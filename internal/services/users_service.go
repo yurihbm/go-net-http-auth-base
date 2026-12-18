@@ -10,13 +10,14 @@ import (
 var errForbiddenUserAccess = domain.NewForbiddenError("users.forbidden")
 
 type usersService struct {
-	repo       domain.UsersRepository
-	transactor domain.Transactor
-	now        func() time.Time
+	repo          domain.UsersRepository
+	organizations domain.OrganizationsRepository
+	transactor    domain.Transactor
+	now           func() time.Time
 }
 
-func NewUserService(repo domain.UsersRepository, transactor domain.Transactor, now func() time.Time) domain.UsersService {
-	return &usersService{repo: repo, transactor: transactor, now: now}
+func NewUserService(repo domain.UsersRepository, organizations domain.OrganizationsRepository, transactor domain.Transactor, now func() time.Time) domain.UsersService {
+	return &usersService{repo: repo, organizations: organizations, transactor: transactor, now: now}
 }
 
 func (s *usersService) GetByUUID(ctx context.Context, actor domain.Actor, uuid string) (*domain.User, error) {
@@ -94,12 +95,31 @@ func (s *usersService) createUnreserved(ctx context.Context, user domain.User) (
 		if err != nil {
 			return err
 		}
-		return ensureEmailNotReserved(ctx, s.repo, user.Email)
+		if err := ensureEmailNotReserved(ctx, s.repo, user.Email); err != nil {
+			return err
+		}
+		return s.createPersonalOrganization(ctx, *created)
 	})
 	if err != nil {
 		return nil, err
 	}
 	return created, nil
+}
+
+func (s *usersService) createPersonalOrganization(ctx context.Context, user domain.User) error {
+	organization, err := s.organizations.Create(ctx, domain.Organization{
+		Name:              user.Name,
+		PersonalOwnerUUID: user.UUID,
+	})
+	if err != nil {
+		return err
+	}
+	_, err = s.organizations.AddMember(ctx, domain.OrganizationMember{
+		OrganizationUUID: organization.UUID,
+		UserUUID:         user.UUID,
+		Role:             domain.OrganizationRoleOwner,
+	})
+	return err
 }
 
 // A recently changed email stays reserved for its previous owner during the
@@ -134,7 +154,19 @@ func (s *usersService) Delete(ctx context.Context, actor domain.Actor, uuid stri
 		}
 	}
 
-	return s.repo.Delete(ctx, uuid)
+	return s.transactor.WithinTx(ctx, func(ctx context.Context) error {
+		soleOwner, err := s.organizations.IsSoleOwnerWithMembers(ctx, uuid)
+		if err != nil {
+			return err
+		}
+		if soleOwner {
+			return domain.NewConflictError("users.delete.soleOrganizationOwner")
+		}
+		if err := s.organizations.DeleteSharedWithOnlyMember(ctx, uuid); err != nil {
+			return err
+		}
+		return s.repo.Delete(ctx, uuid)
+	})
 }
 
 func (s *usersService) List(ctx context.Context, dto domain.ListUsersDTO) (*domain.Page[domain.User], error) {

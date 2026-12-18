@@ -51,7 +51,7 @@ func TestAuthService_CredentialsLogin(t *testing.T) {
 		}
 
 		service := services.NewAuthService(
-			services.NewUserService(usersRepo, repositories.NewPostgresTransactor(testDB), time.Now),
+			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), repositories.NewPostgresTransactor(testDB), time.Now),
 			nil,
 			repositories.NewAuthPostgresRepository(db),
 			serviceSessionsRepo,
@@ -141,7 +141,7 @@ func TestAuthService_OAuthLogin(t *testing.T) {
 		registry.On("Get", provider).Return(providerMock, nil)
 
 		service := services.NewAuthService(
-			services.NewUserService(usersRepo, repositories.NewPostgresTransactor(testDB), time.Now),
+			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), repositories.NewPostgresTransactor(testDB), time.Now),
 			nil,
 			serviceAuthRepo,
 			repositories.NewSessionsPostgresRepository(db),
@@ -292,7 +292,7 @@ func completeSignupCredentialsTests(t *testing.T) {
 			time.Now,
 		)
 		service := services.NewAuthService(
-			services.NewUserService(usersRepo, transactor, time.Now),
+			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), transactor, time.Now),
 			pendingSignups,
 			repositories.NewAuthPostgresRepository(db),
 			sessionsRepo,
@@ -427,7 +427,7 @@ func completeSignupOAuthTests(t *testing.T) {
 			time.Now,
 		)
 		service := services.NewAuthService(
-			services.NewUserService(usersRepo, transactor, time.Now),
+			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), transactor, time.Now),
 			pendingSignups,
 			serviceAuthRepo,
 			repositories.NewSessionsPostgresRepository(db),
