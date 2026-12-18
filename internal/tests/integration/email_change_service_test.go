@@ -40,7 +40,7 @@ type emailChangeFixture struct {
 func newEmailChangeFixture(t *testing.T, sessionsErr error, providersErr error) emailChangeFixture {
 	t.Helper()
 	ctx := context.Background()
-	truncateTables(ctx, testDB)
+	truncateTables(ctx, ownerDB)
 
 	db := repositories.NewTxAwareDB(testDB)
 	usersRepo := repositories.NewUsersPostgresRepository(db)
@@ -65,7 +65,7 @@ func newEmailChangeFixture(t *testing.T, sessionsErr error, providersErr error) 
 
 	return emailChangeFixture{
 		service:           services.NewEmailChangeService(usersRepo, emailVerification, serviceSessionsRepo, serviceAuthRepo, emailChanges, limiter, repositories.NewPostgresTransactor(testDB), emailChangeKey, time.Now),
-		users:             services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), repositories.NewPostgresTransactor(testDB), time.Now),
+		users:             services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(repositories.NewScopedDB(testDB)), repositories.NewPostgresTransactor(testDB), time.Now),
 		emailChanges:      emailChanges,
 		limiter:           limiter,
 		usersRepo:         usersRepo,

@@ -24,6 +24,7 @@ Status, Context, Decision and Consequences.
 | [ADR-016](ADR-016-injected-clock-in-services.md)            | Injected Clock in Services                             | Accepted |
 | [ADR-017](ADR-017-feature-flags.md)                         | Feature Flags                                          | Accepted |
 | [ADR-018](ADR-018-organizations.md)                         | Organizations                                          | Accepted |
+| [ADR-019](ADR-019-row-level-security.md)                    | Row-Level Security and the API Database Role           | Accepted |
 
 ## Writing a new ADR
 

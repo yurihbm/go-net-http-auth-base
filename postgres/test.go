@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/netip"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -32,29 +33,42 @@ const (
 	testDBUser     = "testuser"
 	testDBPassword = "testpassword"
 
+	testAppUser     = "testapp"
+	testAppPassword = "testapppassword"
+
 	defaultTestDBPortStart = 15432
 	defaultTestDBPortEnd   = 15499
 )
 
-// NewTestPool starts an ephemeral PostgreSQL container, applies all migrations,
-// and returns a connection pool ready for integration tests.
+// TestPools are the two connection pools of an integration test database.
+// App connects as a member of app_runtime, like the API in production, so
+// row-level security applies to it; Owner connects as the schema owner and
+// bypasses it, for truncating tables and asserting rows regardless of policy.
+type TestPools struct {
+	App   *pgxpool.Pool
+	Owner *pgxpool.Pool
+}
+
+// NewTestPool starts an ephemeral PostgreSQL container, applies all migrations
+// as the owner, creates a login role in app_runtime and returns both pools.
+// DATABASE_URL is set to the app role's URL.
 //
-// The returned cleanup function closes the pool and terminates the container.
+// The returned cleanup function closes the pools and terminates the container.
 // Callers are responsible for invoking it (typically deferred in TestMain right
 // after m.Run()).
 //
 //	func TestMain(m *testing.M) {
 //	    ctx := context.Background()
-//	    pool, cleanup, err := postgres.NewTestPool(ctx)
+//	    pools, cleanup, err := postgres.NewTestPool(ctx)
 //	    if err != nil {
 //	        log.Fatalf("could not start test database: %v", err)
 //	    }
-//	    testDB = pool
+//	    testDB, ownerDB = pools.App, pools.Owner
 //	    code := m.Run()
 //	    cleanup()
 //	    os.Exit(code)
 //	}
-func NewTestPool(ctx context.Context) (*pgxpool.Pool, func(), error) {
+func NewTestPool(ctx context.Context) (*TestPools, func(), error) {
 	pgContainer, err := runTestPostgresContainer(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -66,40 +80,71 @@ func NewTestPool(ctx context.Context) (*pgxpool.Pool, func(), error) {
 		}
 	}
 
-	dbURL, err := pgContainer.ConnectionString(ctx, "sslmode=disable")
+	ownerURL, err := pgContainer.ConnectionString(ctx, "sslmode=disable")
 	if err != nil {
 		terminate()
 		return nil, nil, fmt.Errorf("failed to get connection string: %w", err)
 	}
 
-	if err := runTestMigrations(dbURL); err != nil {
+	if err := runTestMigrations(ownerURL); err != nil {
 		terminate()
 		return nil, nil, fmt.Errorf("failed to run migrations: %w", err)
 	}
 
-	if err := os.Setenv("DATABASE_URL", dbURL); err != nil {
+	owner, err := pgxpool.New(ctx, ownerURL)
+	if err != nil {
+		terminate()
+		return nil, nil, fmt.Errorf("failed to create owner pool: %w", err)
+	}
+
+	appURL, err := createTestAppRole(ctx, owner, ownerURL)
+	if err != nil {
+		owner.Close()
+		terminate()
+		return nil, nil, err
+	}
+
+	if err := os.Setenv("DATABASE_URL", appURL); err != nil {
+		owner.Close()
 		terminate()
 		return nil, nil, fmt.Errorf("failed to set DATABASE_URL: %w", err)
 	}
 
 	dbCfg, err := config.LoadDatabaseConfig()
 	if err != nil {
+		owner.Close()
 		terminate()
 		return nil, nil, fmt.Errorf("failed to load database config: %w", err)
 	}
 
-	pool, err := NewConnectionPool(ctx, dbCfg)
+	app, err := NewConnectionPool(ctx, dbCfg)
 	if err != nil {
+		owner.Close()
 		terminate()
 		return nil, nil, fmt.Errorf("failed to create connection pool: %w", err)
 	}
 
 	cleanup := func() {
-		pool.Close()
+		app.Close()
+		owner.Close()
 		terminate()
 	}
 
-	return pool, cleanup, nil
+	return &TestPools{App: app, Owner: owner}, cleanup, nil
+}
+
+func createTestAppRole(ctx context.Context, owner *pgxpool.Pool, ownerURL string) (string, error) {
+	query := fmt.Sprintf("CREATE ROLE %s LOGIN PASSWORD '%s' IN ROLE app_runtime", testAppUser, testAppPassword)
+	if _, err := owner.Exec(ctx, query); err != nil {
+		return "", fmt.Errorf("failed to create the app role: %w", err)
+	}
+
+	appURL, err := url.Parse(ownerURL)
+	if err != nil {
+		return "", fmt.Errorf("failed to parse connection string: %w", err)
+	}
+	appURL.User = url.UserPassword(testAppUser, testAppPassword)
+	return appURL.String(), nil
 }
 
 func runTestPostgresContainer(ctx context.Context) (*testContainerPg.PostgresContainer, error) {

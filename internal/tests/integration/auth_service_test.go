@@ -31,7 +31,7 @@ func TestAuthService_CredentialsLogin(t *testing.T) {
 	setup := func(t *testing.T, trimErr error) (domain.AuthService, domain.SessionsRepository, *domain.UserSession) {
 		t.Helper()
 		ctx := context.Background()
-		truncateTables(ctx, testDB)
+		truncateTables(ctx, ownerDB)
 
 		db := repositories.NewTxAwareDB(testDB)
 		usersRepo := repositories.NewUsersPostgresRepository(db)
@@ -51,7 +51,7 @@ func TestAuthService_CredentialsLogin(t *testing.T) {
 		}
 
 		service := services.NewAuthService(
-			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), repositories.NewPostgresTransactor(testDB), time.Now),
+			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(repositories.NewScopedDB(testDB)), repositories.NewPostgresTransactor(testDB), time.Now),
 			nil,
 			repositories.NewAuthPostgresRepository(db),
 			serviceSessionsRepo,
@@ -118,7 +118,7 @@ func TestAuthService_OAuthLogin(t *testing.T) {
 	var emails *mocks.EmailVerificationServiceMock
 	setup := func(t *testing.T, linkErr error) (domain.AuthService, domain.UsersRepository, domain.AuthRepository, string) {
 		t.Helper()
-		truncateTables(context.Background(), testDB)
+		truncateTables(context.Background(), ownerDB)
 		emails = new(mocks.EmailVerificationServiceMock)
 
 		db := repositories.NewTxAwareDB(testDB)
@@ -141,7 +141,7 @@ func TestAuthService_OAuthLogin(t *testing.T) {
 		registry.On("Get", provider).Return(providerMock, nil)
 
 		service := services.NewAuthService(
-			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), repositories.NewPostgresTransactor(testDB), time.Now),
+			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(repositories.NewScopedDB(testDB)), repositories.NewPostgresTransactor(testDB), time.Now),
 			nil,
 			serviceAuthRepo,
 			repositories.NewSessionsPostgresRepository(db),
@@ -266,7 +266,7 @@ func completeSignupCredentialsTests(t *testing.T) {
 	setup := func(t *testing.T, trimErr error) fixture {
 		t.Helper()
 		ctx := context.Background()
-		truncateTables(ctx, testDB)
+		truncateTables(ctx, ownerDB)
 
 		db := repositories.NewTxAwareDB(testDB)
 		transactor := repositories.NewPostgresTransactor(testDB)
@@ -292,7 +292,7 @@ func completeSignupCredentialsTests(t *testing.T) {
 			time.Now,
 		)
 		service := services.NewAuthService(
-			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), transactor, time.Now),
+			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(repositories.NewScopedDB(testDB)), transactor, time.Now),
 			pendingSignups,
 			repositories.NewAuthPostgresRepository(db),
 			sessionsRepo,
@@ -399,7 +399,7 @@ func completeSignupOAuthTests(t *testing.T) {
 	setup := func(t *testing.T, linkErr error) fixture {
 		t.Helper()
 		ctx := context.Background()
-		truncateTables(ctx, testDB)
+		truncateTables(ctx, ownerDB)
 
 		db := repositories.NewTxAwareDB(testDB)
 		transactor := repositories.NewPostgresTransactor(testDB)
@@ -427,7 +427,7 @@ func completeSignupOAuthTests(t *testing.T) {
 			time.Now,
 		)
 		service := services.NewAuthService(
-			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(db), transactor, time.Now),
+			services.NewUserService(usersRepo, repositories.NewOrganizationsPostgresRepository(repositories.NewScopedDB(testDB)), transactor, time.Now),
 			pendingSignups,
 			serviceAuthRepo,
 			repositories.NewSessionsPostgresRepository(db),

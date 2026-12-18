@@ -89,6 +89,9 @@ defaults must be safe. The main threats considered:
   ([ADR-015](ADR-015-http-edge-hardening.md)).
 - Security-relevant actions (login, logout, user changes) are written to the
   audit log ([`docs/AUDIT.md`](../AUDIT.md)).
+- The API connects to PostgreSQL as a role subject to row-level security, never
+  as the schema owner, and organization data is isolated by policies on top of
+  the service checks ([ADR-019](ADR-019-row-level-security.md)).
 
 ## Consequences
 

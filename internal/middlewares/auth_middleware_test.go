@@ -53,8 +53,11 @@ func TestAuthMiddleware_Use(t *testing.T) {
 
 		// Create a test handler that will be wrapped by the middleware
 		handlerCalled := false
+		var actor domain.Actor
+		var hasActor bool
 		nextHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			handlerCalled = true
+			actor, hasActor = domain.ActorFromContext(r.Context())
 			w.WriteHeader(http.StatusOK)
 		})
 
@@ -76,6 +79,8 @@ func TestAuthMiddleware_Use(t *testing.T) {
 
 		assert.True(t, handlerCalled)
 		assert.Equal(t, http.StatusOK, w.Code)
+		assert.True(t, hasActor)
+		assert.Equal(t, domain.Actor{UUID: userUUID, Role: domain.RoleAdmin}, actor)
 		// Verify that the user UUID was added to the shared request context data
 		assert.Equal(t, userUUID, reqContextData.UserUUID)
 		assert.Equal(t, domain.RoleAdmin, reqContextData.UserRole)

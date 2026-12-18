@@ -25,7 +25,7 @@ func setupAuthRepoTest(t *testing.T) (domain.AuthRepository, domain.UsersReposit
 	usersRepo := repositories.NewUsersPostgresRepository(testDB)
 	require.NotNil(t, usersRepo)
 
-	truncateTables(ctx, testDB)
+	truncateTables(ctx, ownerDB)
 
 	// Create a test user first
 	user := domain.User{

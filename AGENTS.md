@@ -25,7 +25,7 @@ Go with standard `net/http` (Go 1.22+ method patterns), PostgreSQL, `golang-migr
 - `internal/logger/`, `internal/telemetry/`: `slog` setup and the OpenTelemetry SDK bootstrap.
 - `internal/shared/`: request context data (`RequestContextData`) shared by middlewares, `api` and controllers.
 - `internal/env/`: typed environment variable lookups used by `config`.
-- `postgres/`: connection, migrations, `queries/` and generated `sqlc` code, query tracers, pool metrics, the integration test helper (`NewTestPool`).
+- `postgres/`: connection, migrations, `queries/` and generated `sqlc` code, query tracers, pool metrics, the integration test helper (`NewTestPool`, app and owner pools), the startup role check (`EnsureRuntimeRole`).
 - `docker/`: Dockerfile, dev compose (PostgreSQL, pgAdmin, Grafana LGTM), prod compose, Grafana dashboards.
 - `docs/`: ADRs (`adr/`), generated Swagger spec (`swagger/`), `AUTH.md`, `ERRORS.md`, `AUDIT.md`.
 
@@ -44,6 +44,7 @@ make setup                 # install the required tools (air, migrate, sqlc, swa
 air                        # run with live reload
 make build                 # production binary in bin/
 docker compose --env-file .env -f docker/docker-compose.dev.yaml up -d   # dev PostgreSQL, pgAdmin, Grafana
+make db-app-user           # create the API's database role on a dev volume that predates it (ADR-019)
 make migrate-up            # apply pending migrations
 make migrate-down          # revert the last migration
 make migrate-create name=<migration_name>   # new migration (not during the template phase)
@@ -71,6 +72,7 @@ make check                 # build, vet, lint, full tests and swagger/sqlc drift
 - Layers: controllers decode, validate and call services; services hold business rules; repositories only persist. Program to the interfaces in `internal/domain`, so everything can be mocked.
 - Dependency Injection: every dependency comes through a constructor. Shared instances are built once in `internal/factories/dependencies.go` and handed to the per-controller factories. Services get the clock as `now func() time.Time` and read the time with `s.now()` (ADR-016).
 - Transactions: in `WithinTx(ctx, func(ctx context.Context) error { ... })` always name the closure parameter `ctx` so it shadows the outer one; the outer context silently runs queries outside the transaction.
+- Row-Level Security: the API connects as a member of `app_runtime`, never the owner (`cmd/api` refuses to start otherwise). Tables scoped to an organization get an RLS isolation policy and repositories on `repositories.ScopedDB`, which sets `app.user_uuid` from the context actor (`domain.ContextWithActor`, set by `AuthMiddleware`) per transaction (ADR-019, `.claude/rules/repositories.md`).
 - IDs: always UUIDv7. Tables use a `uuid uuid DEFAULT uuidv7()` primary key; IDs generated in Go (persisted rows, request UUIDs) use `uuid.NewV7()`.
 - Errors: dot-separated keys (e.g., `"users.email.conflict"`) for i18n, starting with the module name (`users.*`, `auth.*`, `audit.*`) for success messages and errors alike, cross-cutting packages use their own prefix (`request.*` for `internal/api` decoding, `rateLimit.*` for the rate limiter), documented in `docs/ERRORS.md`. Return errors as-is unless wrapping adds real context.
 - Pointers: services and repositories take DTOs and entities by value and return pointers (`*domain.User`), so a `nil` result pairs with an error.
