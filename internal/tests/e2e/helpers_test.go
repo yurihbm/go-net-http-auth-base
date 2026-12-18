@@ -68,6 +68,11 @@ func seedUser(t *testing.T) seededUser {
 	})
 	require.NoError(t, err)
 
+	actorCtx := domain.ContextWithActor(context.Background(), domain.Actor{UUID: created.UUID, Role: created.Role})
+	_, err = repositories.NewOrganizationsPostgresRepository(repositories.NewScopedDB(testDB)).
+		CreateWithOwner(actorCtx, domain.Organization{Name: created.Name, PersonalOwnerUUID: created.UUID}, created.UUID)
+	require.NoError(t, err)
+
 	return seededUser{UUID: created.UUID, Email: email, Password: seedPassword}
 }
 

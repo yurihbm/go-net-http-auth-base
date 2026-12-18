@@ -274,6 +274,43 @@ func TestLoad(t *testing.T) {
 		}, cfg.Telemetry)
 	})
 
+	t.Run("organizations are disabled by default", func(t *testing.T) {
+		t.Setenv("JWT_SECRET", validJWTSecret)
+		t.Setenv("DATABASE_URL", "postgres://user:pass@localhost:5432/db")
+		t.Setenv("API_ENV", "development")
+		t.Setenv("ORGANIZATIONS_ENABLED", "")
+
+		cfg, err := config.Load()
+
+		require.NoError(t, err)
+		assert.False(t, cfg.OrganizationsEnabled)
+	})
+
+	t.Run("reads ORGANIZATIONS_ENABLED", func(t *testing.T) {
+		t.Setenv("JWT_SECRET", validJWTSecret)
+		t.Setenv("DATABASE_URL", "postgres://user:pass@localhost:5432/db")
+		t.Setenv("API_ENV", "development")
+		t.Setenv("ORGANIZATIONS_ENABLED", "true")
+
+		cfg, err := config.Load()
+
+		require.NoError(t, err)
+		assert.True(t, cfg.OrganizationsEnabled)
+	})
+
+	t.Run("error - ORGANIZATIONS_ENABLED is invalid", func(t *testing.T) {
+		t.Setenv("JWT_SECRET", validJWTSecret)
+		t.Setenv("DATABASE_URL", "postgres://user:pass@localhost:5432/db")
+		t.Setenv("API_ENV", "development")
+		t.Setenv("ORGANIZATIONS_ENABLED", "maybe")
+
+		cfg, err := config.Load()
+
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "ORGANIZATIONS_ENABLED")
+		assert.Nil(t, cfg)
+	})
+
 	telemetryErrors := []struct{ name, value, errVar string }{
 		{"OTEL_ENABLED", "maybe", "OTEL_ENABLED"},
 		{"OTEL_TRACES_SAMPLER_ARG", "abc", "OTEL_TRACES_SAMPLER_ARG"},

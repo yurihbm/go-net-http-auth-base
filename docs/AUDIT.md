@@ -102,12 +102,18 @@ The domain package defines type-safe constants for common values:
 - `AuditActionFeatureFlagDelete` (`FEATURE_FLAG_DELETE`): Feature flag deleted (`DELETE /feature-flags/{uuid}`)
 - `AuditActionFeatureFlagUserAdd` (`FEATURE_FLAG_USER_ADD`): User added to a flag's allow-list (`PUT /feature-flags/{uuid}/users/{userUuid}`); the resource is the flag and `changes.user_uuid` the user
 - `AuditActionFeatureFlagUserRemove` (`FEATURE_FLAG_USER_REMOVE`): User removed from a flag's allow-list (`DELETE /feature-flags/{uuid}/users/{userUuid}`); the resource is the flag and `changes.user_uuid` the user
+- `AuditActionOrganizationCreate` (`ORGANIZATION_CREATE`): Shared organization created (`POST /organizations`); the resource is the new organization (empty on failure) and `changes` holds the request body
+- `AuditActionOrganizationUpdate` (`ORGANIZATION_UPDATE`): Organization renamed (`PATCH /organizations/{organizationUUID}`); `changes` holds the request body
+- `AuditActionOrganizationDelete` (`ORGANIZATION_DELETE`): Organization deleted (`DELETE /organizations/{organizationUUID}`)
+- `AuditActionOrganizationMemberRoleChange` (`ORGANIZATION_MEMBER_ROLE_CHANGE`): Member role changed (`PATCH /organizations/{organizationUUID}/members/{userUUID}`); the resource is the organization, `changes.user_uuid` the member and `changes.role` the new role
+- `AuditActionOrganizationMemberRemove` (`ORGANIZATION_MEMBER_REMOVE`): Member removed or left (`DELETE /organizations/{organizationUUID}/members/{userUUID}`); the resource is the organization and `changes.user_uuid` the member
 
 **Resources:**
 
 - `AuditResourceUser`: User-related actions
 - `AuditResourceAuth`: Authentication-related actions
 - `AuditResourceFeatureFlag` (`feature_flag`): Feature flag and allow-list actions
+- `AuditResourceOrganization` (`organization`): Organization and membership actions
 
 ## Listing Audit Logs
 
