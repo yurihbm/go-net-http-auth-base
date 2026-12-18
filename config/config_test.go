@@ -253,6 +253,7 @@ func TestLoad(t *testing.T) {
 		t.Setenv("EMAIL_FROM", "no-reply@example.com")
 		t.Setenv("EMAIL_CHANGE_REVERT_URL", "https://app.example.com/revert-email-change")
 		t.Setenv("EMAIL_OAUTH_LINK_REVERT_URL", "https://app.example.com/revert-oauth-link")
+		t.Setenv("ORGANIZATION_INVITATION_URL", "https://app.example.com/invitations")
 
 		cfg, err := config.Load()
 
@@ -275,10 +276,11 @@ func TestLoad(t *testing.T) {
 		assert.Equal(t, 3, cfg.RateLimit.CredentialsBurst)
 		assert.Equal(t, time.Minute, cfg.DBStatsLogInterval)
 		assert.Equal(t, config.EmailConfig{
-			ResendAPIKey:       "re_key",
-			From:               "no-reply@example.com",
-			ChangeRevertURL:    "https://app.example.com/revert-email-change",
-			OAuthLinkRevertURL: "https://app.example.com/revert-oauth-link",
+			ResendAPIKey:              "re_key",
+			From:                      "no-reply@example.com",
+			ChangeRevertURL:           "https://app.example.com/revert-email-change",
+			OAuthLinkRevertURL:        "https://app.example.com/revert-oauth-link",
+			OrganizationInvitationURL: "https://app.example.com/invitations",
 		}, cfg.Email)
 	})
 
@@ -632,6 +634,7 @@ func TestLoad(t *testing.T) {
 		t.Setenv("EMAIL_FROM", "")
 		t.Setenv("EMAIL_CHANGE_REVERT_URL", "")
 		t.Setenv("EMAIL_OAUTH_LINK_REVERT_URL", "")
+		t.Setenv("ORGANIZATION_INVITATION_URL", "")
 
 		cfg, err := config.Load()
 
