@@ -18,7 +18,7 @@ func TestFeatureFlagsAdmin(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	user, admin := seedUser(t), seedAdmin(t)
 	anonymous, userClient, adminClient := newClient(t), newClient(t), newClient(t)
@@ -134,7 +134,7 @@ func TestFeatureFlagsEnabled(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	listed, other, admin := seedUser(t), seedUser(t), seedAdmin(t)
 	anonymous, listedClient, otherClient, adminClient := newClient(t), newClient(t), newClient(t), newClient(t)

@@ -16,7 +16,7 @@ func TestAuthorization(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	userA, userB, admin := seedUser(t), seedUser(t), seedAdmin(t)
 	clientA, clientAdmin := newClient(t), newClient(t)

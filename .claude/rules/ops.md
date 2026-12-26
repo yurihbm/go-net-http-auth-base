@@ -26,6 +26,7 @@ paths:
 - `docker/Dockerfile` builds both binaries, `api` and `promote-admin`, with `CGO_ENABLED=0`, `-trimpath` and `-ldflags="-s -w"`, and runs them as the non-root user `1000`. A new `cmd/` binary gets the same build line and `COPY`.
 - `.dockerignore` keeps `docs/swagger/` and `internal/controllers/assets/` in the build context: `DocsController` imports the generated spec and embeds the assets. Exclude new paths only when no Go package needs them.
 - Least-privilege env: only the prod `api` service gets `env_file: ../.env`; every other service lists the `${VAR}`s it uses under `environment:` (details in `.claude/rules/config.md`).
+- Both compose files mount `docker/postgres/init` into the `db` service's `/docker-entrypoint-initdb.d`; `01-app-user.sh` creates the API's login role in `app_runtime` when a volume is initialized (`make db-app-user` runs it on an existing dev volume, ADR-019).
 - Dev compose (`docker-compose.dev.yaml`) binds every published port to `127.0.0.1`. In prod only Traefik publishes ports; other services use `expose:` and the `edge`/`internal` networks.
 
 ## Traefik

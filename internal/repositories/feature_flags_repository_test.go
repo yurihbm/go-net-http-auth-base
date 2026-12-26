@@ -21,7 +21,7 @@ func setupFeatureFlagsRepoTest(t *testing.T) (domain.FeatureFlagsRepository, dom
 	repo := repositories.NewFeatureFlagsPostgresRepository(testDB)
 	require.NotNil(t, repo)
 
-	truncateTables(context.Background(), testDB)
+	truncateTables(context.Background(), ownerDB)
 
 	return repo, repositories.NewUsersPostgresRepository(testDB)
 }

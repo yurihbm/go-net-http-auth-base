@@ -19,6 +19,7 @@ import (
 
 var (
 	testDB    *pgxpool.Pool
+	ownerDB   *pgxpool.Pool
 	serverURL string
 	mailbox   = newCapturingEmailProvider()
 )
@@ -36,13 +37,14 @@ func run(m *testing.M) int {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	pool, cleanup, err := postgres.NewTestPool(ctx)
+	pools, cleanup, err := postgres.NewTestPool(ctx)
 	if err != nil {
 		log.Printf("Could not start testing database: %v", err)
 		return 1
 	}
 	defer cleanup()
-	testDB = pool
+	testDB, ownerDB = pools.App, pools.Owner
+	pool := pools.App
 
 	for key, value := range map[string]string{
 		"API_ENV":                           "development",

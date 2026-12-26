@@ -24,6 +24,7 @@ SWAG_VERSION = v1.16.6
 	promote-admin \
 	rename \
 	migrate-up \
+	db-app-user \
 	migrate-down \
 	sqlc-gen \
 	swagger-gen \
@@ -107,17 +108,23 @@ promote-admin:
 # Run database migrations
 migrate-up:
 	@echo "Running database migrations..."
-	migrate -database $(DATABASE_URL) -path postgres/migrations up
+	migrate -database $(MIGRATE_DATABASE_URL) -path postgres/migrations up
+
+# Create the API's database login role (APP_DB_USER, member of app_runtime) in
+# the dev database. The init script does this when the volume is created; run
+# it once for a volume created before the role existed (ADR-019).
+db-app-user:
+	docker compose --env-file .env -f docker/docker-compose.dev.yaml exec -T db sh /docker-entrypoint-initdb.d/01-app-user.sh
 
 # Run last database migration
 migrate-down:
 	@echo "Reverting last database migration..."
-	migrate -database $(DATABASE_URL) -path postgres/migrations down 1
+	migrate -database $(MIGRATE_DATABASE_URL) -path postgres/migrations down 1
 
 # Generate code with sqlc
 sqlc-gen:
 	@echo "Generating code with sqlc..."
-	DATABASE_URL=$(DATABASE_URL) sqlc generate
+	DATABASE_URL=$(MIGRATE_DATABASE_URL) sqlc generate
 
 # Run every pre-PR check: build, vet, lint, full tests (Docker) and generated code drift.
 # sqlc needs a database with the schema, so the drift check uses a throwaway PostgreSQL container, like the sqlc-drift CI job.

@@ -16,7 +16,10 @@ import (
 	"go-net-http-auth-base/postgres"
 )
 
-var testDB *pgxpool.Pool
+var (
+	testDB  *pgxpool.Pool
+	ownerDB *pgxpool.Pool
+)
 
 func TestMain(m *testing.M) {
 	flag.Parse()
@@ -26,11 +29,11 @@ func TestMain(m *testing.M) {
 
 	ctx := context.Background()
 
-	pool, cleanup, err := postgres.NewTestPool(ctx)
+	pools, cleanup, err := postgres.NewTestPool(ctx)
 	if err != nil {
 		log.Fatalf("Could not start infra testing database: %v", err)
 	}
-	testDB = pool
+	testDB, ownerDB = pools.App, pools.Owner
 
 	code := m.Run()
 
@@ -73,8 +76,34 @@ func TestAuditLogsPartitionManager_EnsurePartition(t *testing.T) {
 		require.NoError(t, err)
 	})
 
-	t.Run("error - database does not support transactions", func(t *testing.T) {
-		assert.Error(t, infra.NewAuditLogsPartitionManager(nil).EnsurePartition(context.Background(), time.Now()))
+	t.Run("success - concurrent calls create the partition once", func(t *testing.T) {
+		futureDate := time.Date(2030, 3, 15, 0, 0, 0, 0, time.UTC)
+		errs := make(chan error, 5)
+		for range 5 {
+			go func() { errs <- pm.EnsurePartition(ctx, futureDate) }()
+		}
+		for range 5 {
+			require.NoError(t, <-errs)
+		}
+
+		var exists bool
+		err := testDB.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_class WHERE relname = 'audit_logs_2030_03')").Scan(&exists)
+		require.NoError(t, err)
+		assert.True(t, exists)
+	})
+
+	t.Run("success - rows written through the parent land in the new partition", func(t *testing.T) {
+		futureDate := time.Date(2030, 4, 15, 0, 0, 0, 0, time.UTC)
+		require.NoError(t, pm.EnsurePartition(ctx, futureDate))
+
+		_, err := testDB.Exec(ctx, `INSERT INTO audit_logs (action, resource_type, resource_uuid, request_uuid, status, created_at)
+			VALUES ('TEST', 'test', 'resource', uuidv7(), 'success', $1)`, futureDate)
+		require.NoError(t, err)
+
+		var count int
+		err = ownerDB.QueryRow(ctx, "SELECT count(*) FROM audit_logs_2030_04").Scan(&count)
+		require.NoError(t, err)
+		assert.Equal(t, 1, count)
 	})
 	t.Run("error - canceled context", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
