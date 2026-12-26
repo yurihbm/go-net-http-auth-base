@@ -13,37 +13,37 @@ import (
 var ErrStepUpInvalidCode = domain.NewUnauthorizedError("auth.stepUp.invalidCode")
 
 type stepUpService struct {
-	challenges domain.SessionChallengeRepository
-	sessions   domain.SessionsRepository
-	users      domain.UsersRepository
-	transactor domain.Transactor
-	emails     domain.EmailVerificationService
-	hmacKey    []byte
-	now        func() time.Time
+	sessionChallengeRepository domain.SessionChallengeRepository
+	sessionsRepository         domain.SessionsRepository
+	usersRepository            domain.UsersRepository
+	transactor                 domain.Transactor
+	emails                     domain.EmailVerificationService
+	hmacKey                    []byte
+	now                        func() time.Time
 }
 
 func NewStepUpService(
-	challenges domain.SessionChallengeRepository,
-	sessions domain.SessionsRepository,
-	users domain.UsersRepository,
+	sessionChallengeRepository domain.SessionChallengeRepository,
+	sessionsRepository domain.SessionsRepository,
+	usersRepository domain.UsersRepository,
 	transactor domain.Transactor,
 	emails domain.EmailVerificationService,
 	hmacKey []byte,
 	now func() time.Time,
 ) domain.StepUpService {
 	return &stepUpService{
-		challenges: challenges,
-		sessions:   sessions,
-		users:      users,
-		transactor: transactor,
-		emails:     emails,
-		hmacKey:    hmacKey,
-		now:        now,
+		sessionChallengeRepository: sessionChallengeRepository,
+		sessionsRepository:         sessionsRepository,
+		usersRepository:            usersRepository,
+		transactor:                 transactor,
+		emails:                     emails,
+		hmacKey:                    hmacKey,
+		now:                        now,
 	}
 }
 
 func (s *stepUpService) RequestCode(ctx context.Context, userUUID string, sessionUUID string) error {
-	session, err := s.sessions.FindByUUID(ctx, userUUID, sessionUUID)
+	session, err := s.sessionsRepository.FindByUUID(ctx, userUUID, sessionUUID)
 	if err != nil {
 		return err
 	}
@@ -51,7 +51,7 @@ func (s *stepUpService) RequestCode(ctx context.Context, userUUID string, sessio
 		return ErrInvalidToken
 	}
 
-	user, err := s.users.FindByUUID(ctx, userUUID)
+	user, err := s.usersRepository.FindByUUID(ctx, userUUID)
 	if err != nil {
 		return err
 	}
@@ -64,7 +64,7 @@ func (s *stepUpService) RequestCode(ctx context.Context, userUUID string, sessio
 		return domain.NewInternalServerError("auth.stepUp.codeGenerationFailed", err)
 	}
 
-	err = s.challenges.Upsert(ctx, domain.SessionChallenge{
+	err = s.sessionChallengeRepository.Upsert(ctx, domain.SessionChallenge{
 		UserUUID:    userUUID,
 		SessionUUID: sessionUUID,
 		Purpose:     domain.SessionChallengeStepUp,
@@ -77,16 +77,18 @@ func (s *stepUpService) RequestCode(ctx context.Context, userUUID string, sessio
 
 	return sendOrRollback(ctx, "auth.stepUp.sendFailed",
 		func() error { return s.emails.SendStepUpCode(ctx, user.Email, code) },
-		func() error { return s.challenges.Delete(ctx, sessionUUID, domain.SessionChallengeStepUp) },
+		func() error {
+			return s.sessionChallengeRepository.Delete(ctx, sessionUUID, domain.SessionChallengeStepUp)
+		},
 	)
 }
 
 func (s *stepUpService) VerifyCode(ctx context.Context, userUUID string, sessionUUID string, code string) (int64, error) {
-	if err := s.users.ReserveStepUpGuess(ctx, userUUID, domain.StepUpUserFailureWindow); err != nil {
+	if err := s.usersRepository.ReserveStepUpGuess(ctx, userUUID, domain.StepUpUserFailureWindow); err != nil {
 		return 0, err
 	}
 
-	challenge, err := s.challenges.Attempt(ctx, userUUID, sessionUUID, domain.SessionChallengeStepUp, domain.StepUpMaxAttempts)
+	challenge, err := s.sessionChallengeRepository.Attempt(ctx, userUUID, sessionUUID, domain.SessionChallengeStepUp, domain.StepUpMaxAttempts)
 	if err != nil {
 		s.refundGuess(ctx, userUUID)
 		return 0, err
@@ -99,10 +101,10 @@ func (s *stepUpService) VerifyCode(ctx context.Context, userUUID string, session
 
 	until := s.now().Add(domain.StepUpElevationWindow)
 	err = s.transactor.WithinTx(ctx, func(ctx context.Context) error {
-		if err := s.challenges.Delete(ctx, sessionUUID, domain.SessionChallengeStepUp); err != nil {
+		if err := s.sessionChallengeRepository.Delete(ctx, sessionUUID, domain.SessionChallengeStepUp); err != nil {
 			return err
 		}
-		return s.sessions.SetStepUpUntil(ctx, userUUID, sessionUUID, until)
+		return s.sessionsRepository.SetStepUpUntil(ctx, userUUID, sessionUUID, until)
 	})
 	if err != nil {
 		return 0, err
@@ -111,7 +113,7 @@ func (s *stepUpService) VerifyCode(ctx context.Context, userUUID string, session
 }
 
 func (s *stepUpService) IsElevated(ctx context.Context, userUUID string, sessionUUID string) (bool, error) {
-	session, err := s.sessions.FindByUUID(ctx, userUUID, sessionUUID)
+	session, err := s.sessionsRepository.FindByUUID(ctx, userUUID, sessionUUID)
 	if err != nil {
 		if _, ok := errors.AsType[*domain.NotFoundError](err); ok {
 			return false, nil
@@ -124,7 +126,7 @@ func (s *stepUpService) IsElevated(ctx context.Context, userUUID string, session
 }
 
 func (s *stepUpService) rejectWrongCode(ctx context.Context, userUUID string, sessionUUID string) error {
-	failures, err := s.sessions.IncrementStepUpFailures(ctx, userUUID, sessionUUID)
+	failures, err := s.sessionsRepository.IncrementStepUpFailures(ctx, userUUID, sessionUUID)
 	if err != nil {
 		return err
 	}
@@ -132,14 +134,14 @@ func (s *stepUpService) rejectWrongCode(ctx context.Context, userUUID string, se
 		return ErrStepUpInvalidCode
 	}
 
-	if err := s.sessions.Delete(ctx, userUUID, sessionUUID); err != nil {
+	if err := s.sessionsRepository.Delete(ctx, userUUID, sessionUUID); err != nil {
 		return err
 	}
 	return domain.ErrStepUpSessionRevoked
 }
 
 func (s *stepUpService) refundGuess(ctx context.Context, userUUID string) {
-	if err := s.users.RefundStepUpGuess(ctx, userUUID); err != nil {
+	if err := s.usersRepository.RefundStepUpGuess(ctx, userUUID); err != nil {
 		slog.ErrorContext(ctx, "step-up guess refund failed", "error", err, "user_uuid", userUUID)
 	}
 }
