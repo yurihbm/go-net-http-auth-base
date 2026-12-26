@@ -12,7 +12,7 @@ import (
 const organizationInvitationSendKeyPrefix = "organization-invitation:"
 
 type organizationInvitationsService struct {
-	repo          domain.OrganizationInvitationsRepository
+	repository    domain.OrganizationInvitationsRepository
 	organizations domain.OrganizationsService
 	limiter       domain.EmailSendLimiter
 	emails        domain.EmailVerificationService
@@ -22,14 +22,14 @@ type organizationInvitationsService struct {
 var _ domain.OrganizationInvitationsService = (*organizationInvitationsService)(nil)
 
 func NewOrganizationInvitationsService(
-	repo domain.OrganizationInvitationsRepository,
+	repository domain.OrganizationInvitationsRepository,
 	organizations domain.OrganizationsService,
 	limiter domain.EmailSendLimiter,
 	emails domain.EmailVerificationService,
 	now func() time.Time,
 ) domain.OrganizationInvitationsService {
 	return &organizationInvitationsService{
-		repo:          repo,
+		repository:    repository,
 		organizations: organizations,
 		limiter:       limiter,
 		emails:        emails,
@@ -55,7 +55,7 @@ func (s *organizationInvitationsService) Create(ctx context.Context, actor domai
 		return nil, err
 	}
 
-	invitation, err := s.repo.Upsert(ctx, domain.OrganizationInvitation{
+	invitation, err := s.repository.Upsert(ctx, domain.OrganizationInvitation{
 		OrganizationUUID: organizationUUID,
 		Email:            email,
 		Role:             dto.Role,
@@ -68,7 +68,7 @@ func (s *organizationInvitationsService) Create(ctx context.Context, actor domai
 
 	err = sendOrRollback(ctx, "organizations.invitations.sendFailed",
 		func() error { return s.emails.SendOrganizationInvitation(ctx, email, organization.Name) },
-		func() error { return s.repo.Delete(ctx, organizationUUID, invitation.UUID) },
+		func() error { return s.repository.Delete(ctx, organizationUUID, invitation.UUID) },
 	)
 	if err != nil {
 		return nil, err
@@ -83,7 +83,7 @@ func (s *organizationInvitationsService) List(ctx context.Context, actor domain.
 
 	limit := dto.Limit
 	dto.Limit++
-	invitations, total, err := s.repo.List(ctx, organizationUUID, dto)
+	invitations, total, err := s.repository.List(ctx, organizationUUID, dto)
 	if err != nil {
 		return nil, err
 	}
@@ -95,19 +95,19 @@ func (s *organizationInvitationsService) Delete(ctx context.Context, actor domai
 	if err := s.ensureCanManage(ctx, actor, organizationUUID); err != nil {
 		return err
 	}
-	return s.repo.Delete(ctx, organizationUUID, invitationUUID)
+	return s.repository.Delete(ctx, organizationUUID, invitationUUID)
 }
 
 func (s *organizationInvitationsService) ListMine(ctx context.Context) ([]domain.OrganizationInvitationDetails, error) {
-	return s.repo.ListForCurrentUser(ctx)
+	return s.repository.ListForCurrentUser(ctx)
 }
 
 func (s *organizationInvitationsService) Accept(ctx context.Context, invitationUUID string) (*domain.OrganizationMember, error) {
-	return s.repo.Accept(ctx, invitationUUID)
+	return s.repository.Accept(ctx, invitationUUID)
 }
 
 func (s *organizationInvitationsService) Decline(ctx context.Context, invitationUUID string) error {
-	return s.repo.Decline(ctx, invitationUUID)
+	return s.repository.Decline(ctx, invitationUUID)
 }
 
 func (s *organizationInvitationsService) ensureCanManage(ctx context.Context, actor domain.Actor, organizationUUID string) error {
