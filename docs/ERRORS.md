@@ -156,7 +156,7 @@ Defined in `internal/domain/errors.go`, these types represent **what** went wron
 | `organizations.members.notFound` | `NotFoundError` | `OrganizationsRepository.FindMember`, `UpdateMemberRole`, `RemoveMember`: the user is not a member of the organization |
 | `organizations.members.lastOwner` | `ConflictError` | `OrganizationsService.UpdateMemberRole`/`RemoveMember`: the change would leave the organization without an owner (promote another owner first) |
 | `organizations.members.conflict` | `ConflictError` | `OrganizationsRepository.AddMember` and `OrganizationInvitationsRepository.Accept`: the user is already a member of the organization |
-| `organizations.invitations.notFound` | `NotFoundError` | `OrganizationInvitationsRepository`: the invitation does not exist, belongs to another organization, was sent to another email or expired |
+| `organizations.invitations.notFound` | `NotFoundError` | `OrganizationInvitationsRepository`: the invitation does not exist, belongs to another organization, was sent to another email or expired; `Accept` also when the account or the organization is deleted while accepting |
 | `organizations.invitations.invalidUUID` | `ValidationError` | `OrganizationInvitationsRepository` and `OrganizationInvitationsController` (path): the invitation UUID is malformed |
 | `organizations.invitations.sendFailed` | `InternalServerError` | `OrganizationInvitationsService.Create`: the invitation email could not be sent; the invitation was deleted |
 | `organizations.invitations.list.badRequest` | `ValidationError` | `OrganizationInvitationsController.ListOrganizationInvitations`: invalid `limit` query parameter |

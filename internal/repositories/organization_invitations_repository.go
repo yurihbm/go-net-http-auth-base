@@ -146,6 +146,10 @@ func (r *OrganizationInvitationsPostgresRepository) Accept(ctx context.Context, 
 		if conflictErr := isConflictError(err, "organizations.members.conflict"); conflictErr != nil {
 			return nil, conflictErr
 		}
+		// The account (or the organization) was deleted while accepting.
+		if fkErr := isForeignKeyViolationError(err, "organizations.invitations.notFound"); fkErr != nil {
+			return nil, fkErr
+		}
 		return nil, domain.NewInternalServerError("organizations.internalServerError", err)
 	}
 

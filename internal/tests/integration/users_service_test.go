@@ -309,13 +309,13 @@ func TestUsersService_Delete(t *testing.T) {
 		require.NoError(t, err)
 		otherActor := domain.Actor{UUID: other.UUID, Role: other.Role}
 
+		var acceptErr error
 		deleteErr, changesErr := raceAccountDeletion(t,
 			func(s domain.UsersService) error { return deleteAs(s, user, user) },
 			func() error {
-				_, acceptErr := invitations.Accept(asActor(user), invitation.UUID)
+				_, acceptErr = invitations.Accept(asActor(user), invitation.UUID)
 				_, promoteErr := organizationsService.UpdateMemberRole(asActor(other), otherActor, organization.UUID, user.UUID, domain.UpdateOrganizationMemberDTO{Role: domain.OrganizationRoleOwner})
 				leaveErr := organizationsService.RemoveMember(asActor(other), otherActor, organization.UUID, other.UUID)
-				t.Logf("accept: %v", acceptErr)
 				return errors.Join(acceptErr, promoteErr, leaveErr)
 			},
 		)
@@ -323,6 +323,9 @@ func TestUsersService_Delete(t *testing.T) {
 		require.NoError(t, deleteErr)
 		require.Equal(t, 1, countOwners(t, organization))
 		assert.Error(t, changesErr)
+		var notFoundErr *domain.NotFoundError
+		require.ErrorAs(t, acceptErr, &notFoundErr)
+		assert.Equal(t, "organizations.invitations.notFound", notFoundErr.Error())
 	})
 }
 

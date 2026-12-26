@@ -1,6 +1,7 @@
 package repositories_test
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -248,6 +249,33 @@ func TestOrganizationInvitationsPostgresRepository_Accept(t *testing.T) {
 		require.ErrorAs(t, err, &conflictErr)
 		assert.Equal(t, "organizations.members.conflict", conflictErr.Error())
 		assert.Nil(t, member)
+	})
+
+	t.Run("error - the account is deleted while accepting", func(t *testing.T) {
+		ctx := context.Background()
+		leaving := f.seedUser(t, "accept-leaving@example.com")
+		invitation := f.seedInvitation(t, owner, organization.UUID, leaving.Email, inAWeek())
+		tx, err := ownerDB.Begin(ctx)
+		require.NoError(t, err)
+		t.Cleanup(func() { _ = tx.Rollback(ctx) })
+		_, err = tx.Exec(ctx, "DELETE FROM users WHERE uuid = $1", leaving.UUID)
+		require.NoError(t, err)
+
+		accepted := make(chan error, 1)
+		go func() {
+			_, err := f.invitations.Accept(as(leaving), invitation.UUID)
+			accepted <- err
+		}()
+		require.Eventually(t, func() bool {
+			var waiting int
+			assert.NoError(t, testDB.QueryRow(ctx, "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'").Scan(&waiting))
+			return waiting > 0
+		}, 10*time.Second, 10*time.Millisecond)
+		require.NoError(t, tx.Commit(ctx))
+
+		var notFoundErr *domain.NotFoundError
+		require.ErrorAs(t, <-accepted, &notFoundErr)
+		assert.Equal(t, "organizations.invitations.notFound", notFoundErr.Error())
 	})
 
 	t.Run("error - sent to another email", func(t *testing.T) {
