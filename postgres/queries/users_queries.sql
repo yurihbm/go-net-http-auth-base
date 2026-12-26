@@ -112,6 +112,15 @@ SELECT
             AND email_changed_at > now() - make_interval(secs => sqlc.arg(lock_seconds)::float8)
     );
 
+-- name: LockUserByUUID :exec
+SELECT
+    uuid
+FROM
+    users
+WHERE
+    uuid = $1
+FOR UPDATE;
+
 -- name: DeleteUser :exec
 DELETE FROM 
     users

@@ -68,6 +68,11 @@ func (m *UsersRepositoryMock) IsEmailReserved(ctx context.Context, email string)
 	return args.Bool(0), args.Error(1)
 }
 
+func (m *UsersRepositoryMock) LockByUUID(ctx context.Context, uuid string) error {
+	args := m.Called(uuid)
+	return args.Error(0)
+}
+
 func (m *UsersRepositoryMock) Delete(ctx context.Context, uuid string) error {
 	args := m.Called(uuid)
 	return args.Error(0)

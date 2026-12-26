@@ -48,6 +48,57 @@ definitions:
       meta:
         $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
     type: object
+  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_Organization:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/go-net-http-auth-base_internal_domain.Organization'
+        type: array
+      details:
+        additionalProperties:
+          type: string
+        type: object
+      error:
+        type: string
+      message:
+        type: string
+      meta:
+        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
+    type: object
+  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMemberDetails:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationMemberDetails'
+        type: array
+      details:
+        additionalProperties:
+          type: string
+        type: object
+      error:
+        type: string
+      message:
+        type: string
+      meta:
+        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
+    type: object
+  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMembership:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationMembership'
+        type: array
+      details:
+        additionalProperties:
+          type: string
+        type: object
+      error:
+        type: string
+      message:
+        type: string
+      meta:
+        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
+    type: object
   go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_User:
     properties:
       data:
@@ -101,6 +152,36 @@ definitions:
     properties:
       data:
         $ref: '#/definitions/go-net-http-auth-base_internal_domain.FeatureFlagDetails'
+      details:
+        additionalProperties:
+          type: string
+        type: object
+      error:
+        type: string
+      message:
+        type: string
+      meta:
+        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
+    type: object
+  go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization:
+    properties:
+      data:
+        $ref: '#/definitions/go-net-http-auth-base_internal_domain.Organization'
+      details:
+        additionalProperties:
+          type: string
+        type: object
+      error:
+        type: string
+      message:
+        type: string
+      meta:
+        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
+    type: object
+  go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember:
+    properties:
+      data:
+        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationMember'
       details:
         additionalProperties:
           type: string
@@ -222,6 +303,15 @@ definitions:
     required:
     - key
     type: object
+  go-net-http-auth-base_internal_domain.CreateOrganizationDTO:
+    properties:
+      name:
+        maxLength: 100
+        minLength: 3
+        type: string
+    required:
+    - name
+    type: object
   go-net-http-auth-base_internal_domain.CreateUserDTO:
     properties:
       email:
@@ -290,6 +380,74 @@ definitions:
     required:
     - email
     type: object
+  go-net-http-auth-base_internal_domain.Organization:
+    properties:
+      created_at:
+        type: integer
+      name:
+        type: string
+      personal:
+        type: boolean
+      updated_at:
+        type: integer
+      uuid:
+        type: string
+    type: object
+  go-net-http-auth-base_internal_domain.OrganizationMember:
+    properties:
+      created_at:
+        type: integer
+      organization_uuid:
+        type: string
+      role:
+        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
+      updated_at:
+        type: integer
+      user_uuid:
+        type: string
+    type: object
+  go-net-http-auth-base_internal_domain.OrganizationMemberDetails:
+    properties:
+      created_at:
+        type: integer
+      email:
+        type: string
+      name:
+        type: string
+      organization_uuid:
+        type: string
+      role:
+        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
+      updated_at:
+        type: integer
+      user_uuid:
+        type: string
+    type: object
+  go-net-http-auth-base_internal_domain.OrganizationMembership:
+    properties:
+      created_at:
+        type: integer
+      name:
+        type: string
+      personal:
+        type: boolean
+      role:
+        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
+      updated_at:
+        type: integer
+      uuid:
+        type: string
+    type: object
+  go-net-http-auth-base_internal_domain.OrganizationRole:
+    enum:
+    - owner
+    - editor
+    - viewer
+    type: string
+    x-enum-varnames:
+    - OrganizationRoleOwner
+    - OrganizationRoleEditor
+    - OrganizationRoleViewer
   go-net-http-auth-base_internal_domain.RequestEmailChangeDTO:
     properties:
       email:
@@ -330,6 +488,25 @@ definitions:
         type: string
       enabled_globally:
         type: boolean
+    type: object
+  go-net-http-auth-base_internal_domain.UpdateOrganizationDTO:
+    properties:
+      name:
+        maxLength: 100
+        minLength: 3
+        type: string
+    type: object
+  go-net-http-auth-base_internal_domain.UpdateOrganizationMemberDTO:
+    properties:
+      role:
+        allOf:
+        - $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
+        enum:
+        - owner
+        - editor
+        - viewer
+    required:
+    - role
     type: object
   go-net-http-auth-base_internal_domain.User:
     properties:
@@ -1249,6 +1426,368 @@ paths:
       summary: Liveness check
       tags:
       - health
+  /organizations:
+    get:
+      description: Lists every organization, newest first. Requires the `access_token`
+        cookie set by POST /auth/login and the admin role.
+      parameters:
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        type: string
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Organization page
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_Organization'
+        "400":
+          description: Validation error (organizations.list.badRequest, organizations.invalidCursor)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: List all organizations
+      tags:
+      - organizations
+    post:
+      consumes:
+      - application/json
+      description: Creates a shared organization with the caller as its owner. Requires
+        the `access_token` cookie set by POST /auth/login.
+      parameters:
+      - description: Organization data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CreateOrganizationDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Organization created
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: Create an organization
+      tags:
+      - organizations
+  /organizations/{organizationUUID}:
+    delete:
+      description: Deletes a shared organization with its memberships. The personal
+        organization is deleted only with the account. Requires the `access_token`
+        cookie set by POST /auth/login, a recent step-up (POST /auth/step-up, then
+        POST /auth/step-up/verify) and the owner role in the organization (or the
+        admin role).
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Organization deleted
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "403":
+          description: Not an owner (organizations.forbidden), or step-up required
+            (auth.stepUp.required)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "404":
+          description: Not found, or not a member
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "409":
+          description: Personal organization (organizations.personal.delete)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: Delete an organization
+      tags:
+      - organizations
+    get:
+      description: Requires the `access_token` cookie set by POST /auth/login and
+        membership in the organization (admins see any organization).
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Organization
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "404":
+          description: Not found, or not a member
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: Get an organization
+      tags:
+      - organizations
+    patch:
+      consumes:
+      - application/json
+      description: Renames the organization, the personal one included. Requires the
+        `access_token` cookie set by POST /auth/login and the owner role in the organization
+        (or the admin role).
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        type: string
+      - description: Fields to update
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/go-net-http-auth-base_internal_domain.UpdateOrganizationDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Organization updated
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "403":
+          description: Not an owner (organizations.forbidden)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "404":
+          description: Not found, or not a member
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: Update an organization
+      tags:
+      - organizations
+  /organizations/{organizationUUID}/members:
+    get:
+      description: Lists the members with their role, name and email, newest user
+        first. Requires the `access_token` cookie set by POST /auth/login and membership
+        in the organization (admins see any organization).
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        type: string
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        type: string
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Member page
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMemberDetails'
+        "400":
+          description: Validation error (organizations.members.list.badRequest, organizations.invalidCursor)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "404":
+          description: Not found, or not a member
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: List the members of an organization
+      tags:
+      - organizations
+  /organizations/{organizationUUID}/members/{userUUID}:
+    delete:
+      description: Removes a member, or lets the caller leave the organization when
+        userUUID is their own UUID. The last owner cannot leave or be removed. Requires
+        the `access_token` cookie set by POST /auth/login and the owner role in the
+        organization (or the admin role), except to leave.
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        type: string
+      - description: Member user UUID
+        in: path
+        name: userUUID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Member removed
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "403":
+          description: Not an owner (organizations.forbidden)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "404":
+          description: Organization or member not found
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "409":
+          description: Last owner (organizations.members.lastOwner) or personal organization
+            (organizations.personal.members)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: Remove a member
+      tags:
+      - organizations
+    patch:
+      consumes:
+      - application/json
+      description: Changes a member's role. Ownership is transferred by promoting
+        another member to owner and then demoting yourself; the last owner cannot
+        be demoted. Requires the `access_token` cookie set by POST /auth/login and
+        the owner role in the organization (or the admin role).
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        type: string
+      - description: Member user UUID
+        in: path
+        name: userUUID
+        required: true
+        type: string
+      - description: New role
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/go-net-http-auth-base_internal_domain.UpdateOrganizationMemberDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Member updated
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "403":
+          description: Not an owner (organizations.forbidden)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "404":
+          description: Organization or member not found
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "409":
+          description: Last owner (organizations.members.lastOwner) or personal organization
+            (organizations.personal.members)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: Change the role of a member
+      tags:
+      - organizations
   /ready:
     get:
       description: Pings the database.
@@ -1615,6 +2154,45 @@ paths:
       summary: Confirm an email change
       tags:
       - users
+  /users/me/organizations:
+    get:
+      description: Lists the organizations the caller is a member of, with the caller's
+        role, newest first; the personal organization is always one of them. Requires
+        the `access_token` cookie set by POST /auth/login.
+      parameters:
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        type: string
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Organization page
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMembership'
+        "400":
+          description: Validation error (organizations.list.badRequest, organizations.invalidCursor)
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
+      summary: List my organizations
+      tags:
+      - organizations
   /users/me/password:
     post:
       consumes:

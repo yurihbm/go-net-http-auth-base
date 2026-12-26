@@ -45,6 +45,8 @@ func TestNewDependencies(t *testing.T) {
 	assert.NotNil(t, deps.AuditService)
 	assert.NotNil(t, deps.AuthMiddleware)
 	assert.NotNil(t, deps.AdminRoleMiddleware)
+	assert.NotNil(t, deps.OrganizationsService)
+	assert.NotNil(t, deps.OrganizationMiddleware)
 }
 
 func TestAuthFactory(t *testing.T) {
@@ -75,6 +77,12 @@ func TestFeatureFlagsFactory(t *testing.T) {
 	controller := factories.FeatureFlagsFactory(newTestDependencies(t))
 	assert.NotNil(t, controller)
 	assert.IsType(t, &controllers.FeatureFlagsController{}, controller)
+}
+
+func TestOrganizationsFactory(t *testing.T) {
+	controller := factories.OrganizationsFactory(newTestDependencies(t))
+	assert.NotNil(t, controller)
+	assert.IsType(t, &controllers.OrganizationsController{}, controller)
 }
 
 func TestDocsFactory(t *testing.T) {
@@ -128,6 +136,7 @@ func TestCORSFactory(t *testing.T) {
 
 		assert.Equal(t, origin, w.Header().Get("Access-Control-Allow-Origin"))
 		assert.Equal(t, "GET, POST", w.Header().Get("Access-Control-Allow-Methods"))
+		assert.Equal(t, "Content-Type, Authorization, X-Organization-ID", w.Header().Get("Access-Control-Allow-Headers"))
 		assert.Equal(t, "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After", w.Header().Get("Access-Control-Expose-Headers"))
 	})
 }

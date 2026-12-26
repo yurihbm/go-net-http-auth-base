@@ -15,12 +15,13 @@ import (
 type Dependencies struct {
 	Pool *pgxpool.Pool
 
-	UsersService        domain.UsersService
-	EmailChangeService  domain.EmailChangeService
-	AuthService         domain.AuthService
-	AuditService        domain.AuditService
-	StepUpService       domain.StepUpService
-	FeatureFlagsService domain.FeatureFlagsService
+	UsersService         domain.UsersService
+	EmailChangeService   domain.EmailChangeService
+	AuthService          domain.AuthService
+	AuditService         domain.AuditService
+	StepUpService        domain.StepUpService
+	FeatureFlagsService  domain.FeatureFlagsService
+	OrganizationsService domain.OrganizationsService
 
 	PendingSignupService domain.PendingSignupService
 	PasswordService      domain.PasswordService
@@ -31,6 +32,7 @@ type Dependencies struct {
 	OptionalAuthMiddleware middlewares.HandlerMiddleware
 	StepUpMiddleware       middlewares.HandlerMiddleware
 	AdminRoleMiddleware    middlewares.HandlerMiddleware
+	OrganizationMiddleware middlewares.HandlerMiddleware
 }
 
 type Option func(*options)
@@ -139,6 +141,7 @@ func NewDependencies(pool *pgxpool.Pool, cfg *config.Config, opts ...Option) (*D
 	auditRepository := repositories.NewAuditPostgresRepository(db)
 	auditService := services.NewAuditService(auditRepository)
 	featureFlagsService := services.NewFeatureFlagsService(repositories.NewFeatureFlagsPostgresRepository(db))
+	organizationsService := services.NewOrganizationsService(organizationsRepository, transactor)
 
 	return &Dependencies{
 		Pool:                   pool,
@@ -148,6 +151,7 @@ func NewDependencies(pool *pgxpool.Pool, cfg *config.Config, opts ...Option) (*D
 		AuditService:           auditService,
 		StepUpService:          stepUpService,
 		FeatureFlagsService:    featureFlagsService,
+		OrganizationsService:   organizationsService,
 		PendingSignupService:   pendingSignupService,
 		PasswordService:        passwordService,
 		EmailProvider:          emailProvider,
@@ -155,6 +159,7 @@ func NewDependencies(pool *pgxpool.Pool, cfg *config.Config, opts ...Option) (*D
 		OptionalAuthMiddleware: middlewares.NewOptionalAuthMiddleware(authService),
 		StepUpMiddleware:       middlewares.NewStepUpMiddleware(stepUpService),
 		AdminRoleMiddleware:    middlewares.NewRoleMiddleware([]domain.UserRole{domain.RoleAdmin}),
+		OrganizationMiddleware: middlewares.NewOrganizationMiddleware(organizationsService),
 	}, nil
 }
 

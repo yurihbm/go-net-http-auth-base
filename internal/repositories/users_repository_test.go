@@ -475,6 +475,51 @@ func TestUsersPostgresRepository_RefundStepUpGuess(t *testing.T) {
 	})
 }
 
+func TestUsersPostgresRepository_LockByUUID(t *testing.T) {
+	repo := setupUsersRepoTest(t)
+	user := seedUser(t, repo)
+	transactor := repositories.NewPostgresTransactor(testDB)
+	txRepo := repositories.NewUsersPostgresRepository(repositories.NewTxAwareDB(testDB))
+
+	t.Run("success - locks the user row until the transaction ends", func(t *testing.T) {
+		isLocked := func() bool {
+			tag, err := ownerDB.Exec(context.Background(), "SELECT 1 FROM users WHERE uuid = $1 FOR KEY SHARE SKIP LOCKED", user.UUID)
+			require.NoError(t, err)
+			return tag.RowsAffected() == 0
+		}
+
+		err := transactor.WithinTx(context.Background(), func(ctx context.Context) error {
+			require.NoError(t, txRepo.LockByUUID(ctx, user.UUID))
+			assert.True(t, isLocked())
+			return nil
+		})
+
+		require.NoError(t, err)
+		assert.False(t, isLocked())
+	})
+
+	t.Run("success - an unknown user locks nothing", func(t *testing.T) {
+		assert.NoError(t, repo.LockByUUID(context.Background(), uuid.Must(uuid.NewV7()).String()))
+	})
+
+	t.Run("error - invalid uuid", func(t *testing.T) {
+		err := repo.LockByUUID(context.Background(), "invalid-uuid")
+
+		var validationErr *domain.ValidationError
+		assert.ErrorAs(t, err, &validationErr)
+	})
+
+	t.Run("error - database failure", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+
+		err := repo.LockByUUID(ctx, user.UUID)
+
+		var internalErr *domain.InternalServerError
+		assert.ErrorAs(t, err, &internalErr)
+	})
+}
+
 func TestUsersPostgresRepository_Delete(t *testing.T) {
 	repo := setupUsersRepoTest(t)
 	createdUser := seedUser(t, repo)
