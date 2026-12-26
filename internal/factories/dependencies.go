@@ -59,12 +59,13 @@ func NewDependencies(pool *pgxpool.Pool, cfg *config.Config, opts ...Option) (*D
 	emailVerificationService := services.NewEmailVerificationService(tokenService, emailProvider, cfg.Email.ChangeRevertURL, cfg.Email.OAuthLinkRevertURL)
 
 	usersRepository := repositories.NewUsersPostgresRepository(db)
+	organizationsRepository := repositories.NewOrganizationsPostgresRepository(db)
 	authRepository := repositories.NewAuthPostgresRepository(db)
 	sessionsRepository := repositories.NewSessionsPostgresRepository(db)
 	emailSendLimits := repositories.NewEmailSendLimitsPostgresRepository(db)
 	sessionChallenges := repositories.NewSessionChallengesPostgresRepository(db)
 	transactor := repositories.NewPostgresTransactor(pool)
-	usersService := services.NewUserService(usersRepository, transactor, time.Now)
+	usersService := services.NewUserService(usersRepository, organizationsRepository, transactor, time.Now)
 	emailChangeService := services.NewEmailChangeService(
 		usersRepository,
 		emailVerificationService,

@@ -8,15 +8,15 @@ import (
 )
 
 type featureFlagsService struct {
-	repo domain.FeatureFlagsRepository
+	repository domain.FeatureFlagsRepository
 }
 
-func NewFeatureFlagsService(repo domain.FeatureFlagsRepository) domain.FeatureFlagsService {
-	return &featureFlagsService{repo: repo}
+func NewFeatureFlagsService(repository domain.FeatureFlagsRepository) domain.FeatureFlagsService {
+	return &featureFlagsService{repository: repository}
 }
 
 func (s *featureFlagsService) Create(ctx context.Context, dto domain.CreateFeatureFlagDTO) (*domain.FeatureFlag, error) {
-	return s.repo.Create(ctx, domain.FeatureFlag{
+	return s.repository.Create(ctx, domain.FeatureFlag{
 		Key:             dto.Key,
 		Description:     dto.Description,
 		EnabledGlobally: dto.EnabledGlobally,
@@ -24,21 +24,21 @@ func (s *featureFlagsService) Create(ctx context.Context, dto domain.CreateFeatu
 }
 
 func (s *featureFlagsService) GetByUUID(ctx context.Context, uuid string) (*domain.FeatureFlagDetails, error) {
-	return s.repo.FindDetailsByUUID(ctx, uuid)
+	return s.repository.FindDetailsByUUID(ctx, uuid)
 }
 
 func (s *featureFlagsService) Update(ctx context.Context, uuid string, dto domain.UpdateFeatureFlagDTO) (*domain.FeatureFlag, error) {
-	return s.repo.Update(ctx, uuid, dto)
+	return s.repository.Update(ctx, uuid, dto)
 }
 
 func (s *featureFlagsService) Delete(ctx context.Context, uuid string) error {
-	return s.repo.Delete(ctx, uuid)
+	return s.repository.Delete(ctx, uuid)
 }
 
 func (s *featureFlagsService) List(ctx context.Context, dto domain.ListFeatureFlagsDTO) (*domain.Page[domain.FeatureFlag], error) {
 	limit := dto.Limit
 	dto.Limit++
-	flags, total, err := s.repo.List(ctx, dto)
+	flags, total, err := s.repository.List(ctx, dto)
 	if err != nil {
 		return nil, err
 	}
@@ -47,11 +47,11 @@ func (s *featureFlagsService) List(ctx context.Context, dto domain.ListFeatureFl
 }
 
 func (s *featureFlagsService) AddUser(ctx context.Context, flagUUID string, userUUID string) error {
-	return s.repo.AddUser(ctx, flagUUID, userUUID)
+	return s.repository.AddUser(ctx, flagUUID, userUUID)
 }
 
 func (s *featureFlagsService) RemoveUser(ctx context.Context, flagUUID string, userUUID string) error {
-	return s.repo.RemoveUser(ctx, flagUUID, userUUID)
+	return s.repository.RemoveUser(ctx, flagUUID, userUUID)
 }
 
 func (s *featureFlagsService) ListEnabledKeys(ctx context.Context, userUUID string) ([]string, error) {
@@ -60,7 +60,7 @@ func (s *featureFlagsService) ListEnabledKeys(ctx context.Context, userUUID stri
 		user = &userUUID
 	}
 
-	keys, err := s.repo.ListEnabledKeys(ctx, user)
+	keys, err := s.repository.ListEnabledKeys(ctx, user)
 	if err != nil {
 		return nil, err
 	}

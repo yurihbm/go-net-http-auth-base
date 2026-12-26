@@ -24,6 +24,16 @@ DROP TABLE IF EXISTS user_oauth_providers;
 
 DROP TYPE IF EXISTS oauth_provider;
 
+DROP TRIGGER IF EXISTS update_organization_members_updated_at ON organization_members;
+
+DROP TABLE IF EXISTS organization_members;
+
+DROP TRIGGER IF EXISTS update_organizations_updated_at ON organizations;
+
+DROP TABLE IF EXISTS organizations;
+
+DROP TYPE IF EXISTS organization_role;
+
 DROP TRIGGER IF EXISTS update_users_updated_at ON users;
 
 DROP FUNCTION IF EXISTS update_updated_at_column;

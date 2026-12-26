@@ -12,32 +12,32 @@ import (
 )
 
 type pendingSignupService struct {
-	pending    domain.PendingSignupRepository
-	limiter    domain.EmailSendLimiter
-	users      domain.UsersRepository
-	transactor domain.Transactor
-	emails     domain.EmailVerificationService
-	hmacKey    []byte
-	now        func() time.Time
+	pendingSignupRepository domain.PendingSignupRepository
+	limiter                 domain.EmailSendLimiter
+	usersRepository         domain.UsersRepository
+	transactor              domain.Transactor
+	emails                  domain.EmailVerificationService
+	hmacKey                 []byte
+	now                     func() time.Time
 }
 
 func NewPendingSignupService(
-	pending domain.PendingSignupRepository,
+	pendingSignupRepository domain.PendingSignupRepository,
 	limiter domain.EmailSendLimiter,
-	users domain.UsersRepository,
+	usersRepository domain.UsersRepository,
 	transactor domain.Transactor,
 	emails domain.EmailVerificationService,
 	hmacKey []byte,
 	now func() time.Time,
 ) domain.PendingSignupService {
 	return &pendingSignupService{
-		pending:    pending,
-		limiter:    limiter,
-		users:      users,
-		transactor: transactor,
-		emails:     emails,
-		hmacKey:    hmacKey,
-		now:        now,
+		pendingSignupRepository: pendingSignupRepository,
+		limiter:                 limiter,
+		usersRepository:         usersRepository,
+		transactor:              transactor,
+		emails:                  emails,
+		hmacKey:                 hmacKey,
+		now:                     now,
 	}
 }
 
@@ -80,7 +80,7 @@ func (s *pendingSignupService) StartOAuth(ctx context.Context, dto domain.StartO
 }
 
 func (s *pendingSignupService) Resend(ctx context.Context, pendingUUID string) error {
-	pending, err := s.pending.FindByUUID(ctx, pendingUUID)
+	pending, err := s.pendingSignupRepository.FindByUUID(ctx, pendingUUID)
 	if err != nil {
 		return err
 	}
@@ -92,7 +92,7 @@ func (s *pendingSignupService) Resend(ctx context.Context, pendingUUID string) e
 
 	// The new code only replaces the old one when the address may receive another email.
 	err = s.transactor.WithinTx(ctx, func(ctx context.Context) error {
-		if _, err := s.pending.Resend(ctx, pendingUUID, s.hashCode(pendingUUID, code), domain.SignupCodeTTL); err != nil {
+		if _, err := s.pendingSignupRepository.Resend(ctx, pendingUUID, s.hashCode(pendingUUID, code), domain.SignupCodeTTL); err != nil {
 			return err
 		}
 		return s.reserveSend(ctx, pending.Email)
@@ -108,13 +108,13 @@ func (s *pendingSignupService) Resend(ctx context.Context, pendingUUID string) e
 }
 
 func (s *pendingSignupService) Attempt(ctx context.Context, pendingUUID string, code string) error {
-	pending, err := s.pending.FindByUUID(ctx, pendingUUID)
+	pending, err := s.pendingSignupRepository.FindByUUID(ctx, pendingUUID)
 	if err != nil {
 		return err
 	}
 
 	return guessCode(ctx, s.limiter, pending.Email, s.hashCode(pendingUUID, code), domain.ErrSignupInvalidCode, func() (string, error) {
-		attempted, err := s.pending.Attempt(ctx, pendingUUID, domain.SignupMaxAttempts)
+		attempted, err := s.pendingSignupRepository.Attempt(ctx, pendingUUID, domain.SignupMaxAttempts)
 		if err != nil {
 			return "", err
 		}
@@ -123,7 +123,7 @@ func (s *pendingSignupService) Attempt(ctx context.Context, pendingUUID string, 
 }
 
 func (s *pendingSignupService) Consume(ctx context.Context, pendingUUID string, code string) (*domain.PendingSignup, error) {
-	return s.pending.Consume(ctx, pendingUUID, s.hashCode(pendingUUID, code))
+	return s.pendingSignupRepository.Consume(ctx, pendingUUID, s.hashCode(pendingUUID, code))
 }
 
 func (s *pendingSignupService) start(ctx context.Context, pending domain.PendingSignup) (string, error) {
@@ -142,14 +142,14 @@ func (s *pendingSignupService) start(ctx context.Context, pending domain.Pending
 	pending.CodeExpiresAt = now.Add(domain.SignupCodeTTL).Unix()
 	pending.ExpiresAt = now.Add(domain.PendingSignupTTL).Unix()
 
-	created, err := s.pending.Create(ctx, pending)
+	created, err := s.pendingSignupRepository.Create(ctx, pending)
 	if err != nil {
 		return "", err
 	}
 
 	err = sendOrRollback(ctx, "auth.signup.sendFailed",
 		func() error { return s.sendCode(ctx, pending, code) },
-		func() error { return s.pending.Delete(ctx, created.UUID) },
+		func() error { return s.pendingSignupRepository.Delete(ctx, created.UUID) },
 	)
 	if err != nil {
 		return "", err
@@ -169,7 +169,7 @@ func (s *pendingSignupService) reserveSend(ctx context.Context, email string) er
 }
 
 func (s *pendingSignupService) ensureEmailAvailable(ctx context.Context, email string) error {
-	existing, err := s.users.FindByEmail(ctx, email)
+	existing, err := s.usersRepository.FindByEmail(ctx, email)
 	var notFoundErr *domain.NotFoundError
 	if err != nil && !errors.As(err, &notFoundErr) {
 		return err
@@ -178,7 +178,7 @@ func (s *pendingSignupService) ensureEmailAvailable(ctx context.Context, email s
 		return domain.NewConflictError("users.email.conflict")
 	}
 
-	reserved, err := s.users.IsEmailReserved(ctx, email)
+	reserved, err := s.usersRepository.IsEmailReserved(ctx, email)
 	if err != nil {
 		return err
 	}
