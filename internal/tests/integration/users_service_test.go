@@ -293,6 +293,37 @@ func TestUsersService_Delete(t *testing.T) {
 		var notFoundErr *domain.NotFoundError
 		assert.ErrorAs(t, changesErr, &notFoundErr)
 	})
+	t.Run("error - an invitation accepted during the deletion cannot make the user the only owner", func(t *testing.T) {
+		truncateTables(ctx, ownerDB)
+		user, other, admin := seedUsers(t)
+		organization := seedSharedOrganization(t, other, map[*domain.User]domain.OrganizationRole{admin: domain.OrganizationRoleViewer})
+		organizationsService := services.NewOrganizationsService(f.organizations, f.transactor)
+		invitations := repositories.NewOrganizationInvitationsPostgresRepository(repositories.NewScopedDB(testDB))
+		invitation, err := invitations.Upsert(asActor(other), domain.OrganizationInvitation{
+			OrganizationUUID: organization.UUID,
+			Email:            user.Email,
+			Role:             domain.OrganizationRoleEditor,
+			InvitedByUUID:    other.UUID,
+			ExpiresAt:        time.Now().Add(time.Hour).Unix(),
+		})
+		require.NoError(t, err)
+		otherActor := domain.Actor{UUID: other.UUID, Role: other.Role}
+
+		deleteErr, changesErr := raceAccountDeletion(t,
+			func(s domain.UsersService) error { return deleteAs(s, user, user) },
+			func() error {
+				_, acceptErr := invitations.Accept(asActor(user), invitation.UUID)
+				_, promoteErr := organizationsService.UpdateMemberRole(asActor(other), otherActor, organization.UUID, user.UUID, domain.UpdateOrganizationMemberDTO{Role: domain.OrganizationRoleOwner})
+				leaveErr := organizationsService.RemoveMember(asActor(other), otherActor, organization.UUID, other.UUID)
+				t.Logf("accept: %v", acceptErr)
+				return errors.Join(acceptErr, promoteErr, leaveErr)
+			},
+		)
+
+		require.NoError(t, deleteErr)
+		require.Equal(t, 1, countOwners(t, organization))
+		assert.Error(t, changesErr)
+	})
 }
 
 type blockingOrganizationsRepository struct {
