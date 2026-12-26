@@ -51,6 +51,9 @@ The alternatives considered were:
   visible and writable to members of the organization and to admins. Roles
   inside the organization (`owner`, `editor`, `viewer`) stay in the services.
   Every new table with an `organization_uuid` gets the same policy.
+  `organization_invitations` adds one reader: the invitee (the row's email
+  equals `app_user_email()`) can read and delete it, but only members and
+  admins write it.
 - **`SECURITY DEFINER` functions** run as the schema owner, which bypasses the
   policies (they are not forced), with a fixed `search_path` and `EXECUTE`
   granted only to `app_runtime`:
@@ -61,6 +64,14 @@ The alternatives considered were:
     and only lets the current user be that owner;
   - `app_ensure_audit_logs_partition`, because the API role cannot create
     tables.
+  - `app_user_email`, the current user's email for the invitation policy;
+  - `app_accept_organization_invitation`, which consumes a pending invitation
+    sent to the current user's email and adds the membership (the invitee is
+    not a member yet, so the policies would reject it);
+  - `app_list_my_organization_invitations`, which returns the current user's
+    invitations with the organization name the invitee cannot read yet;
+  - `app_delete_expired_organization_invitations`, for the sweeper, which runs
+    without a current user.
 - Foreign key actions (cascades) are not subject to RLS, so deleting a user
   still removes their memberships and personal organization.
 

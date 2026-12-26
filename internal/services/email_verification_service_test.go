@@ -21,12 +21,14 @@ import (
 const (
 	emailChangeRevertURL = "https://app.test/revert-email-change"
 	oauthLinkRevertURL   = "https://app.test/revert-oauth-link"
+
+	organizationInvitationURL = "https://app.test/invitations"
 )
 
 func TestEmailVerificationService_SendEmailChangeCode(t *testing.T) {
 	t.Run("sends the code to the new address with a warning not to share it", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -43,7 +45,7 @@ func TestEmailVerificationService_SendEmailChangeCode(t *testing.T) {
 
 	t.Run("error - returns provider error", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		sendErr := errors.New("smtp down")
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
 
@@ -59,7 +61,7 @@ func TestEmailVerificationService_SendEmailChangedNotice(t *testing.T) {
 	t.Run("notifies the previous address with an undo link", func(t *testing.T) {
 		tokens := services.NewTokenService(tokenSecret, testClock)
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(tokens, emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(tokens, emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -86,7 +88,7 @@ func TestEmailVerificationService_SendEmailChangedNotice(t *testing.T) {
 	t.Run("error - returns token error", func(t *testing.T) {
 		tokens := new(mocks.TokenServiceMock)
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(tokens, emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(tokens, emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		tokenErr := errors.New("sign failed")
 		tokens.On("GenerateToken", mock.Anything).Return("", tokenErr).Once()
 
@@ -98,7 +100,7 @@ func TestEmailVerificationService_SendEmailChangedNotice(t *testing.T) {
 
 	t.Run("error - returns provider error", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		sendErr := errors.New("smtp down")
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
 
@@ -109,7 +111,7 @@ func TestEmailVerificationService_SendEmailChangedNotice(t *testing.T) {
 }
 
 func TestEmailVerificationService_VerifyEmailChangeRevertToken(t *testing.T) {
-	service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), new(mocks.EmailProviderMock), emailChangeRevertURL, oauthLinkRevertURL)
+	service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), new(mocks.EmailProviderMock), emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 	sign := func(t *testing.T, claims jwt.MapClaims) string {
 		t.Helper()
 		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(tokenSecret))
@@ -170,7 +172,7 @@ func TestEmailVerificationService_VerifyEmailChangeRevertToken(t *testing.T) {
 func TestEmailVerificationService_SendStepUpCode(t *testing.T) {
 	t.Run("sends the code to the given address", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -187,7 +189,7 @@ func TestEmailVerificationService_SendStepUpCode(t *testing.T) {
 
 	t.Run("error - returns provider error", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		sendErr := errors.New("smtp down")
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
 
@@ -200,7 +202,7 @@ func TestEmailVerificationService_SendStepUpCode(t *testing.T) {
 func TestEmailVerificationService_SendSignupCode(t *testing.T) {
 	t.Run("sends the code with a warning not to share it", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -217,7 +219,7 @@ func TestEmailVerificationService_SendSignupCode(t *testing.T) {
 
 	t.Run("error - returns provider error", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		sendErr := errors.New("smtp down")
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
 
@@ -230,7 +232,7 @@ func TestEmailVerificationService_SendSignupCode(t *testing.T) {
 func TestEmailVerificationService_SendOAuthSignupCode(t *testing.T) {
 	t.Run("says the code signs in or links the provider and must not be shared", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -247,7 +249,7 @@ func TestEmailVerificationService_SendOAuthSignupCode(t *testing.T) {
 
 	t.Run("error - returns provider error", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		sendErr := errors.New("smtp down")
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
 
@@ -262,7 +264,7 @@ func TestEmailVerificationService_SendOAuthLinkedNotice(t *testing.T) {
 
 	t.Run("notifies the owner with an undo link", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -287,7 +289,7 @@ func TestEmailVerificationService_SendOAuthLinkedNotice(t *testing.T) {
 
 	t.Run("escapes the link in the HTML body", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL+"?a=1&b=2")
+		service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL+"?a=1&b=2", organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -303,7 +305,7 @@ func TestEmailVerificationService_SendOAuthLinkedNotice(t *testing.T) {
 	t.Run("error - returns token error", func(t *testing.T) {
 		tokens := new(mocks.TokenServiceMock)
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(tokens, emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(tokens, emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		tokenErr := errors.New("sign failed")
 		tokens.On("GenerateToken", mock.Anything).Return("", tokenErr).Once()
 
@@ -315,7 +317,7 @@ func TestEmailVerificationService_SendOAuthLinkedNotice(t *testing.T) {
 
 	t.Run("error - returns provider error", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		sendErr := errors.New("smtp down")
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
 
@@ -326,7 +328,7 @@ func TestEmailVerificationService_SendOAuthLinkedNotice(t *testing.T) {
 }
 
 func TestEmailVerificationService_VerifyOAuthLinkRevertToken(t *testing.T) {
-	service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), new(mocks.EmailProviderMock), emailChangeRevertURL, oauthLinkRevertURL)
+	service := services.NewEmailVerificationService(services.NewTokenService(tokenSecret, testClock), new(mocks.EmailProviderMock), emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 	sign := func(t *testing.T, aud domain.TokenAudience, payload map[string]any) string {
 		t.Helper()
 		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"sub": "user-uuid", "aud": aud, "exp": testNow.Add(time.Hour).Unix(), "payload": payload}).SignedString([]byte(tokenSecret))
@@ -379,7 +381,7 @@ func TestEmailVerificationService_VerifyOAuthLinkRevertToken(t *testing.T) {
 func TestEmailVerificationService_SendPasswordResetCode(t *testing.T) {
 	t.Run("sends the code with a warning to ignore it when not requested", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -396,7 +398,7 @@ func TestEmailVerificationService_SendPasswordResetCode(t *testing.T) {
 
 	t.Run("error - returns provider error", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		sendErr := errors.New("smtp down")
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
 
@@ -409,7 +411,7 @@ func TestEmailVerificationService_SendPasswordResetCode(t *testing.T) {
 func TestEmailVerificationService_SendPasswordChangedNotice(t *testing.T) {
 	t.Run("tells the owner the password changed", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		var sent domain.EmailMessage
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
 			sent = args.Get(1).(domain.EmailMessage)
@@ -425,11 +427,41 @@ func TestEmailVerificationService_SendPasswordChangedNotice(t *testing.T) {
 
 	t.Run("error - returns provider error", func(t *testing.T) {
 		emailProvider := new(mocks.EmailProviderMock)
-		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
 		sendErr := errors.New("smtp down")
 		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
 
 		err := service.SendPasswordChangedNotice(context.Background(), "user@example.com")
+
+		assert.ErrorIs(t, err, sendErr)
+	})
+}
+
+func TestEmailVerificationService_SendOrganizationInvitation(t *testing.T) {
+	t.Run("success - links to the invitations page without a secret", func(t *testing.T) {
+		emailProvider := new(mocks.EmailProviderMock)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
+		var sent domain.EmailMessage
+		emailProvider.On("Send", mock.Anything, mock.Anything).Return(nil).Once().Run(func(args mock.Arguments) {
+			sent = args.Get(1).(domain.EmailMessage)
+		})
+
+		err := service.SendOrganizationInvitation(context.Background(), "invitee@example.com", "Acme <Inc>")
+
+		require.NoError(t, err)
+		assert.Equal(t, "invitee@example.com", sent.To)
+		assert.Equal(t, "You were invited to join Acme <Inc>", sent.Subject)
+		assert.Equal(t, "You were invited to join Acme <Inc>. Sign in or create an account with this email address to accept or decline the invitation: https://app.test/invitations. The invitation expires in 7 days.", sent.Text)
+		assert.Equal(t, `<p>You were invited to join <strong>Acme &lt;Inc&gt;</strong>. <a href="https://app.test/invitations">Sign in or create an account</a> with this email address to accept or decline the invitation. The invitation expires in 7 days.</p>`, sent.HTML)
+	})
+
+	t.Run("error - returns provider error", func(t *testing.T) {
+		emailProvider := new(mocks.EmailProviderMock)
+		service := services.NewEmailVerificationService(new(mocks.TokenServiceMock), emailProvider, emailChangeRevertURL, oauthLinkRevertURL, organizationInvitationURL)
+		sendErr := errors.New("smtp down")
+		emailProvider.On("Send", mock.Anything, mock.Anything).Return(sendErr).Once()
+
+		err := service.SendOrganizationInvitation(context.Background(), "invitee@example.com", "Acme")
 
 		assert.ErrorIs(t, err, sendErr)
 	})

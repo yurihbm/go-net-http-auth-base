@@ -107,6 +107,10 @@ The domain package defines type-safe constants for common values:
 - `AuditActionOrganizationDelete` (`ORGANIZATION_DELETE`): Organization deleted (`DELETE /organizations/{organizationUUID}`)
 - `AuditActionOrganizationMemberRoleChange` (`ORGANIZATION_MEMBER_ROLE_CHANGE`): Member role changed (`PATCH /organizations/{organizationUUID}/members/{userUUID}`); the resource is the organization, `changes.user_uuid` the member and `changes.role` the new role
 - `AuditActionOrganizationMemberRemove` (`ORGANIZATION_MEMBER_REMOVE`): Member removed or left (`DELETE /organizations/{organizationUUID}/members/{userUUID}`); the resource is the organization and `changes.user_uuid` the member
+- `AuditActionOrganizationInvitationCreate` (`ORGANIZATION_INVITATION_CREATE`): Invitation sent (`POST /organizations/{organizationUUID}/invitations`); the resource is the invitation (empty on failure) and `changes` holds `organization_uuid`, `email` and `role`
+- `AuditActionOrganizationInvitationDelete` (`ORGANIZATION_INVITATION_DELETE`): Invitation revoked (`DELETE /organizations/{organizationUUID}/invitations/{invitationUUID}`); `changes.organization_uuid` is the organization
+- `AuditActionOrganizationInvitationAccept` (`ORGANIZATION_INVITATION_ACCEPT`): Invitation accepted by the invitee (`POST /organizations/invitations/{invitationUUID}/accept`)
+- `AuditActionOrganizationInvitationDecline` (`ORGANIZATION_INVITATION_DECLINE`): Invitation declined by the invitee (`POST /organizations/invitations/{invitationUUID}/decline`)
 
 **Resources:**
 
@@ -114,6 +118,7 @@ The domain package defines type-safe constants for common values:
 - `AuditResourceAuth`: Authentication-related actions
 - `AuditResourceFeatureFlag` (`feature_flag`): Feature flag and allow-list actions
 - `AuditResourceOrganization` (`organization`): Organization and membership actions
+- `AuditResourceOrganizationInvitation` (`organization_invitation`): Invitation actions
 
 ## Listing Audit Logs
 

@@ -84,6 +84,54 @@ func TestLoad(t *testing.T) {
 		assert.True(t, cfg.IsProduction())
 	})
 
+	t.Run("success - production with organizations reads ORGANIZATION_INVITATION_URL", func(t *testing.T) {
+		productionEnv(t)
+		t.Setenv("ORGANIZATIONS_ENABLED", "true")
+		t.Setenv("ORGANIZATION_INVITATION_URL", "https://app.example.com/invitations")
+
+		cfg, err := config.Load()
+
+		require.NoError(t, err)
+		assert.Equal(t, "https://app.example.com/invitations", cfg.Email.OrganizationInvitationURL)
+	})
+
+	t.Run("error - production with organizations requires ORGANIZATION_INVITATION_URL", func(t *testing.T) {
+		productionEnv(t)
+		t.Setenv("ORGANIZATIONS_ENABLED", "true")
+		t.Setenv("ORGANIZATION_INVITATION_URL", "")
+
+		cfg, err := config.Load()
+
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "ORGANIZATION_INVITATION_URL")
+		assert.Nil(t, cfg)
+	})
+
+	t.Run("error - production requires an absolute https URL in ORGANIZATION_INVITATION_URL", func(t *testing.T) {
+		productionEnv(t)
+		t.Setenv("ORGANIZATIONS_ENABLED", "true")
+		t.Setenv("ORGANIZATION_INVITATION_URL", "http://app.example.com/invitations")
+
+		cfg, err := config.Load()
+
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "ORGANIZATION_INVITATION_URL")
+		assert.Nil(t, cfg)
+	})
+
+	t.Run("success - development with organizations allows no ORGANIZATION_INVITATION_URL", func(t *testing.T) {
+		t.Setenv("JWT_SECRET", validJWTSecret)
+		t.Setenv("DATABASE_URL", "postgres://user:pass@localhost:5432/db")
+		t.Setenv("API_ENV", "development")
+		t.Setenv("ORGANIZATIONS_ENABLED", "true")
+		t.Setenv("ORGANIZATION_INVITATION_URL", "")
+
+		cfg, err := config.Load()
+
+		require.NoError(t, err)
+		assert.Empty(t, cfg.Email.OrganizationInvitationURL)
+	})
+
 	t.Run("error - production rejects a wildcard in CORS_ALLOWED_ORIGINS", func(t *testing.T) {
 		productionEnv(t)
 		t.Setenv("CORS_ALLOWED_ORIGINS", "https://app.example.com, *")
@@ -205,6 +253,7 @@ func TestLoad(t *testing.T) {
 		t.Setenv("EMAIL_FROM", "no-reply@example.com")
 		t.Setenv("EMAIL_CHANGE_REVERT_URL", "https://app.example.com/revert-email-change")
 		t.Setenv("EMAIL_OAUTH_LINK_REVERT_URL", "https://app.example.com/revert-oauth-link")
+		t.Setenv("ORGANIZATION_INVITATION_URL", "https://app.example.com/invitations")
 
 		cfg, err := config.Load()
 
@@ -227,10 +276,11 @@ func TestLoad(t *testing.T) {
 		assert.Equal(t, 3, cfg.RateLimit.CredentialsBurst)
 		assert.Equal(t, time.Minute, cfg.DBStatsLogInterval)
 		assert.Equal(t, config.EmailConfig{
-			ResendAPIKey:       "re_key",
-			From:               "no-reply@example.com",
-			ChangeRevertURL:    "https://app.example.com/revert-email-change",
-			OAuthLinkRevertURL: "https://app.example.com/revert-oauth-link",
+			ResendAPIKey:              "re_key",
+			From:                      "no-reply@example.com",
+			ChangeRevertURL:           "https://app.example.com/revert-email-change",
+			OAuthLinkRevertURL:        "https://app.example.com/revert-oauth-link",
+			OrganizationInvitationURL: "https://app.example.com/invitations",
 		}, cfg.Email)
 	})
 
@@ -584,6 +634,7 @@ func TestLoad(t *testing.T) {
 		t.Setenv("EMAIL_FROM", "")
 		t.Setenv("EMAIL_CHANGE_REVERT_URL", "")
 		t.Setenv("EMAIL_OAUTH_LINK_REVERT_URL", "")
+		t.Setenv("ORGANIZATION_INVITATION_URL", "")
 
 		cfg, err := config.Load()
 
