@@ -343,6 +343,8 @@ DECLARE
     end_date date := (date_trunc('month', month) + interval '1 month')::date;
     partition_name text := 'audit_logs_' || to_char(date_trunc('month', month), 'YYYY_MM');
 BEGIN
+    -- Check-then-create is not atomic across API instances. The key is arbitrary and only
+    -- has to be unique among the database's advisory locks (see expiredRecordsSweepLockID).
     PERFORM pg_advisory_xact_lock(8374928374);
     IF to_regclass(partition_name) IS NULL THEN
         EXECUTE format('CREATE TABLE %I PARTITION OF audit_logs FOR VALUES FROM (%L) TO (%L)', partition_name, start_date, end_date);
