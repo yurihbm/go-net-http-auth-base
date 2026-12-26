@@ -134,13 +134,13 @@ func (r *OrganizationsPostgresRepository) FindMember(ctx context.Context, organi
 	return &result, nil
 }
 
-func (r *OrganizationsPostgresRepository) LockSharedByOwner(ctx context.Context, userUUIDStr string) error {
+func (r *OrganizationsPostgresRepository) LockSharedByMember(ctx context.Context, userUUIDStr string) error {
 	userUUID, err := parseOrganizationsUserUUID(userUUIDStr)
 	if err != nil {
 		return err
 	}
 
-	if err := r.q.LockSharedOrganizationsByOwner(ctx, *userUUID); err != nil {
+	if err := r.q.LockSharedOrganizationsByMember(ctx, *userUUID); err != nil {
 		return domain.NewInternalServerError("organizations.internalServerError", err)
 	}
 	return nil

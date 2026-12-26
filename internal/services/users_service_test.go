@@ -389,7 +389,7 @@ func TestUsersService_Update(t *testing.T) {
 }
 
 func expectNoSoleOrganizationOwnership(organizations *mocks.OrganizationsRepositoryMock, userUUID string) {
-	lock := organizations.On("LockSharedByOwner", userUUID).Return(nil).Once()
+	lock := organizations.On("LockSharedByMember", userUUID).Return(nil).Once()
 	organizations.On("IsSoleOwnerWithMembers", userUUID).Return(false, nil).Once().NotBefore(lock)
 	organizations.On("DeleteSharedWithOnlyMember", userUUID).Return(nil).Once()
 }
@@ -513,7 +513,7 @@ func TestUsersService_Delete(t *testing.T) {
 		organizations := new(mocks.OrganizationsRepositoryMock)
 		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
 		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid}, nil).Once()
-		organizations.On("LockSharedByOwner", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(nil).Once()
 		organizations.On("IsSoleOwnerWithMembers", uuid).Return(true, nil).Once()
 
 		err := service.Delete(context.Background(), selfActor, uuid)
@@ -529,7 +529,7 @@ func TestUsersService_Delete(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
 		organizations := new(mocks.OrganizationsRepositoryMock)
 		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
-		organizations.On("LockSharedByOwner", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(nil).Once()
 		organizations.On("IsSoleOwnerWithMembers", uuid).Return(true, nil).Once()
 
 		err := service.Delete(context.Background(), adminActor, uuid)
@@ -539,12 +539,12 @@ func TestUsersService_Delete(t *testing.T) {
 		repo.AssertNotCalled(t, "Delete", uuid)
 	})
 
-	t.Run("error - locking the owned organizations fails", func(t *testing.T) {
+	t.Run("error - locking the organizations fails", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
 		organizations := new(mocks.OrganizationsRepositoryMock)
 		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
 		lockErr := errors.New("db error")
-		organizations.On("LockSharedByOwner", uuid).Return(lockErr).Once()
+		organizations.On("LockSharedByMember", uuid).Return(lockErr).Once()
 
 		err := service.Delete(context.Background(), adminActor, uuid)
 
@@ -559,7 +559,7 @@ func TestUsersService_Delete(t *testing.T) {
 		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
 		lookupErr := errors.New("db error")
 		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid}, nil).Once()
-		organizations.On("LockSharedByOwner", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(nil).Once()
 		organizations.On("IsSoleOwnerWithMembers", uuid).Return(false, lookupErr).Once()
 
 		err := service.Delete(context.Background(), selfActor, uuid)
@@ -574,7 +574,7 @@ func TestUsersService_Delete(t *testing.T) {
 		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
 		deleteErr := errors.New("db error")
 		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid}, nil).Once()
-		organizations.On("LockSharedByOwner", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(nil).Once()
 		organizations.On("IsSoleOwnerWithMembers", uuid).Return(false, nil).Once()
 		organizations.On("DeleteSharedWithOnlyMember", uuid).Return(deleteErr).Once()
 

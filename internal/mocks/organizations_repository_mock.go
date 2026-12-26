@@ -46,7 +46,7 @@ func (m *OrganizationsRepositoryMock) FindMember(ctx context.Context, organizati
 	return nil, args.Error(1)
 }
 
-func (m *OrganizationsRepositoryMock) LockSharedByOwner(ctx context.Context, userUUID string) error {
+func (m *OrganizationsRepositoryMock) LockSharedByMember(ctx context.Context, userUUID string) error {
 	args := m.Called(userUUID)
 	return args.Error(0)
 }

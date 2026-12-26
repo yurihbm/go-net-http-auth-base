@@ -843,14 +843,15 @@ func TestOrganizationsPostgresRepository_CountOwners(t *testing.T) {
 	})
 }
 
-func TestOrganizationsPostgresRepository_LockSharedByOwner(t *testing.T) {
+func TestOrganizationsPostgresRepository_LockSharedByMember(t *testing.T) {
 	f := setupOrganizationsRepoTest(t)
 	transactor := repositories.NewPostgresTransactor(testDB)
 	owner := f.seedUser(t, "lock-owner@example.com")
 	other := f.seedUser(t, "lock-other@example.com")
 	owned := f.seedOrganization(t, owner, false, nil)
 	personal := f.seedOrganization(t, owner, true, nil)
-	joined := f.seedOrganization(t, other, false, map[*domain.User]domain.OrganizationRole{owner: domain.OrganizationRoleEditor})
+	joined := f.seedOrganization(t, other, false, map[*domain.User]domain.OrganizationRole{owner: domain.OrganizationRoleViewer})
+	unrelated := f.seedOrganization(t, other, false, nil)
 
 	isLocked := func(t *testing.T, organizationUUID string) bool {
 		t.Helper()
@@ -859,13 +860,14 @@ func TestOrganizationsPostgresRepository_LockSharedByOwner(t *testing.T) {
 		return tag.RowsAffected() == 0
 	}
 
-	t.Run("success - locks only the shared organizations the user owns", func(t *testing.T) {
+	t.Run("success - locks every shared organization of the user", func(t *testing.T) {
 		err := transactor.WithinTx(as(owner), func(ctx context.Context) error {
-			require.NoError(t, f.repo.LockSharedByOwner(ctx, owner.UUID))
+			require.NoError(t, f.repo.LockSharedByMember(ctx, owner.UUID))
 
 			assert.True(t, isLocked(t, owned.UUID))
 			assert.False(t, isLocked(t, personal.UUID))
-			assert.False(t, isLocked(t, joined.UUID))
+			assert.True(t, isLocked(t, joined.UUID))
+			assert.False(t, isLocked(t, unrelated.UUID))
 			return nil
 		})
 
@@ -873,7 +875,7 @@ func TestOrganizationsPostgresRepository_LockSharedByOwner(t *testing.T) {
 	})
 
 	t.Run("error - invalid user UUID", func(t *testing.T) {
-		err := f.repo.LockSharedByOwner(as(owner), "invalid-uuid")
+		err := f.repo.LockSharedByMember(as(owner), "invalid-uuid")
 
 		var validationErr *domain.ValidationError
 		assert.ErrorAs(t, err, &validationErr)
@@ -883,7 +885,7 @@ func TestOrganizationsPostgresRepository_LockSharedByOwner(t *testing.T) {
 		ctx, cancel := context.WithCancel(as(owner))
 		cancel()
 
-		err := f.repo.LockSharedByOwner(ctx, owner.UUID)
+		err := f.repo.LockSharedByMember(ctx, owner.UUID)
 
 		var internalErr *domain.InternalServerError
 		assert.ErrorAs(t, err, &internalErr)

@@ -27,7 +27,7 @@ WHERE
     organization_uuid = @organization_uuid
     AND user_uuid = @user_uuid;
 
--- name: LockSharedOrganizationsByOwner :exec
+-- name: LockSharedOrganizationsByMember :exec
 SELECT
     o.uuid
 FROM
@@ -35,7 +35,6 @@ FROM
     JOIN organization_members m ON m.organization_uuid = o.uuid
 WHERE
     m.user_uuid = @user_uuid
-    AND m.role = 'owner'
     AND o.personal_owner_uuid IS NULL
 ORDER BY
     o.uuid
