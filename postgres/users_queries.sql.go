@@ -225,6 +225,21 @@ func (q *Queries) ListUsers(ctx context.Context, arg ListUsersParams) ([]User, e
 	return items, nil
 }
 
+const lockUserByUUID = `-- name: LockUserByUUID :exec
+SELECT
+    uuid
+FROM
+    users
+WHERE
+    uuid = $1
+FOR UPDATE
+`
+
+func (q *Queries) LockUserByUUID(ctx context.Context, uuid pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, lockUserByUUID, uuid)
+	return err
+}
+
 const refundUserStepUpGuess = `-- name: RefundUserStepUpGuess :exec
 UPDATE
     users

@@ -271,6 +271,28 @@ func TestUsersService_Delete(t *testing.T) {
 		require.ErrorAs(t, changesErr, &conflictErr)
 		assert.Equal(t, "organizations.members.lastOwner", conflictErr.Error())
 	})
+	t.Run("error - a member added during the deletion cannot become the only owner", func(t *testing.T) {
+		truncateTables(ctx, ownerDB)
+		user, other, admin := seedUsers(t)
+		organization := seedSharedOrganization(t, other, map[*domain.User]domain.OrganizationRole{admin: domain.OrganizationRoleViewer})
+		organizationsService := services.NewOrganizationsService(f.organizations, f.transactor)
+		otherActor := domain.Actor{UUID: other.UUID, Role: other.Role}
+
+		deleteErr, changesErr := raceAccountDeletion(t,
+			func(s domain.UsersService) error { return deleteAs(s, user, user) },
+			func() error {
+				_, addErr := f.organizations.AddMember(asActor(other), domain.OrganizationMember{OrganizationUUID: organization.UUID, UserUUID: user.UUID, Role: domain.OrganizationRoleEditor})
+				_, promoteErr := organizationsService.UpdateMemberRole(asActor(other), otherActor, organization.UUID, user.UUID, domain.UpdateOrganizationMemberDTO{Role: domain.OrganizationRoleOwner})
+				leaveErr := organizationsService.RemoveMember(asActor(other), otherActor, organization.UUID, other.UUID)
+				return errors.Join(addErr, promoteErr, leaveErr)
+			},
+		)
+
+		require.NoError(t, deleteErr)
+		require.Equal(t, 1, countOwners(t, organization))
+		var notFoundErr *domain.NotFoundError
+		assert.ErrorAs(t, changesErr, &notFoundErr)
+	})
 }
 
 type blockingOrganizationsRepository struct {
