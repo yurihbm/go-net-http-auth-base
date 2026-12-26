@@ -7,19 +7,19 @@ import (
 )
 
 type auditService struct {
-	auditRepository domain.AuditRepository
+	repository domain.AuditRepository
 }
 
 func NewAuditService(
-	auditRepository domain.AuditRepository,
+	repository domain.AuditRepository,
 ) domain.AuditService {
 	return &auditService{
-		auditRepository,
+		repository,
 	}
 }
 
 func (s *auditService) Log(ctx context.Context, dto domain.CreateAuditLogDTO) error {
-	return s.auditRepository.Create(ctx, &domain.AuditLog{
+	return s.repository.Create(ctx, &domain.AuditLog{
 		ActorUUID:     dto.ActorUUID,
 		IPAddress:     dto.IPAddress,
 		UserAgent:     dto.UserAgent,
@@ -36,7 +36,7 @@ func (s *auditService) Log(ctx context.Context, dto domain.CreateAuditLogDTO) er
 func (s *auditService) List(ctx context.Context, dto domain.ListAuditLogsDTO) (*domain.Page[domain.AuditLog], error) {
 	limit := dto.Limit
 	dto.Limit++
-	logs, total, err := s.auditRepository.List(ctx, dto)
+	logs, total, err := s.repository.List(ctx, dto)
 	if err != nil {
 		return nil, err
 	}
