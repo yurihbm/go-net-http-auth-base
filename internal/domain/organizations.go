@@ -123,6 +123,9 @@ type OrganizationsRepository interface {
 	UpdateMemberRole(ctx context.Context, organizationUUID string, userUUID string, role OrganizationRole) (*OrganizationMember, error)
 	RemoveMember(ctx context.Context, organizationUUID string, userUUID string) error
 	CountOwners(ctx context.Context, organizationUUID string) (int64, error)
+	// LockSharedByOwner locks, until the transaction ends, the shared
+	// organizations the user owns.
+	LockSharedByOwner(ctx context.Context, userUUID string) error
 	IsSoleOwnerWithMembers(ctx context.Context, userUUID string) (bool, error)
 	DeleteSharedWithOnlyMember(ctx context.Context, userUUID string) error
 }

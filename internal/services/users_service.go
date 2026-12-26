@@ -150,6 +150,11 @@ func (s *usersService) Delete(ctx context.Context, actor domain.Actor, uuid stri
 	}
 
 	return s.transactor.WithinTx(ctx, func(ctx context.Context) error {
+		// Member changes lock the organization too, so no other owner can
+		// leave between the check and the deletion.
+		if err := s.organizationsRepository.LockSharedByOwner(ctx, uuid); err != nil {
+			return err
+		}
 		soleOwner, err := s.organizationsRepository.IsSoleOwnerWithMembers(ctx, uuid)
 		if err != nil {
 			return err

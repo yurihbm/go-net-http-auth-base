@@ -452,6 +452,27 @@ func (q *Queries) LockOrganizationByUUID(ctx context.Context, uuid pgtype.UUID) 
 	return i, err
 }
 
+const lockSharedOrganizationsByOwner = `-- name: LockSharedOrganizationsByOwner :exec
+SELECT
+    o.uuid
+FROM
+    organizations o
+    JOIN organization_members m ON m.organization_uuid = o.uuid
+WHERE
+    m.user_uuid = $1
+    AND m.role = 'owner'
+    AND o.personal_owner_uuid IS NULL
+ORDER BY
+    o.uuid
+FOR UPDATE
+    OF o
+`
+
+func (q *Queries) LockSharedOrganizationsByOwner(ctx context.Context, userUuid pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, lockSharedOrganizationsByOwner, userUuid)
+	return err
+}
+
 const removeOrganizationMember = `-- name: RemoveOrganizationMember :execrows
 DELETE FROM organization_members
 WHERE organization_uuid = $1

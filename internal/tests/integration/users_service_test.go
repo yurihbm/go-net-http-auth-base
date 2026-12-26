@@ -3,6 +3,7 @@ package integration_test
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -153,4 +154,106 @@ func TestUsersService_Delete(t *testing.T) {
 		assert.Equal(t, 3, countRows(t, "users"))
 		assert.Equal(t, 4, countRows(t, "organizations"))
 	})
+
+	// holds the first deletion open after its ownership check, so the second
+	// change runs while the first is uncommitted.
+	raceAccountDeletion := func(t *testing.T, deleteFirst func(service domain.UsersService) error, second func() error) (error, error) {
+		t.Helper()
+		blocking := blockingOrganizationsRepository{OrganizationsRepository: f.organizations, reached: make(chan struct{}), release: make(chan struct{})}
+		release := sync.OnceFunc(func() { close(blocking.release) })
+		t.Cleanup(release)
+
+		firstDone := make(chan error, 1)
+		go func() {
+			firstDone <- deleteFirst(services.NewUserService(f.users, blocking, f.transactor, time.Now))
+		}()
+		<-blocking.reached
+
+		secondDone := make(chan error, 1)
+		go func() { secondDone <- second() }()
+		require.Eventually(t, func() bool {
+			var waiting int
+			assert.NoError(t, testDB.QueryRow(ctx, "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'").Scan(&waiting))
+			return waiting > 0 || len(secondDone) > 0
+		}, 10*time.Second, 10*time.Millisecond)
+		release()
+
+		return <-firstDone, <-secondDone
+	}
+
+	countOwners := func(t *testing.T, organization *domain.Organization) int {
+		t.Helper()
+		var owners int
+		require.NoError(t, ownerDB.QueryRow(ctx, "SELECT count(*) FROM organization_members WHERE organization_uuid = $1 AND role = 'owner'", organization.UUID).Scan(&owners))
+		return owners
+	}
+
+	seedTwoOwners := func(t *testing.T) (user, other, admin *domain.User, organization *domain.Organization) {
+		t.Helper()
+		truncateTables(ctx, ownerDB)
+		user, other, admin = seedUsers(t)
+		organization = seedSharedOrganization(t, user, map[*domain.User]domain.OrganizationRole{
+			other: domain.OrganizationRoleOwner,
+			admin: domain.OrganizationRoleViewer,
+		})
+		return user, other, admin, organization
+	}
+
+	deleteAs := func(service domain.UsersService, actor, target *domain.User) error {
+		return service.Delete(asActor(actor), domain.Actor{UUID: actor.UUID, Role: actor.Role}, target.UUID)
+	}
+
+	for name, byAdmin := range map[string]bool{
+		"error - two owners deleting their accounts at once keep one owner": false,
+		"error - an admin deleting both owners at once keeps one owner":     true,
+	} {
+		t.Run(name, func(t *testing.T) {
+			user, other, admin, organization := seedTwoOwners(t)
+			firstActor, secondActor := user, other
+			if byAdmin {
+				firstActor, secondActor = admin, admin
+			}
+
+			firstErr, secondErr := raceAccountDeletion(t,
+				func(s domain.UsersService) error { return deleteAs(s, firstActor, user) },
+				func() error { return deleteAs(service, secondActor, other) },
+			)
+
+			require.NoError(t, firstErr)
+			var conflictErr *domain.ConflictError
+			require.ErrorAs(t, secondErr, &conflictErr)
+			assert.Equal(t, "users.delete.soleOrganizationOwner", conflictErr.Error())
+			assert.Equal(t, 1, countOwners(t, organization))
+		})
+	}
+
+	t.Run("error - an owner leaving while the other deletes their account stays", func(t *testing.T) {
+		user, other, _, organization := seedTwoOwners(t)
+		organizationsService := services.NewOrganizationsService(f.organizations, f.transactor)
+
+		deleteErr, leaveErr := raceAccountDeletion(t,
+			func(s domain.UsersService) error { return deleteAs(s, user, user) },
+			func() error {
+				return organizationsService.RemoveMember(asActor(other), domain.Actor{UUID: other.UUID, Role: other.Role}, organization.UUID, other.UUID)
+			},
+		)
+
+		require.NoError(t, deleteErr)
+		var conflictErr *domain.ConflictError
+		require.ErrorAs(t, leaveErr, &conflictErr)
+		assert.Equal(t, "organizations.members.lastOwner", conflictErr.Error())
+		assert.Equal(t, 1, countOwners(t, organization))
+	})
+}
+
+type blockingOrganizationsRepository struct {
+	domain.OrganizationsRepository
+	reached chan struct{}
+	release chan struct{}
+}
+
+func (r blockingOrganizationsRepository) DeleteSharedWithOnlyMember(ctx context.Context, userUUID string) error {
+	close(r.reached)
+	<-r.release
+	return r.OrganizationsRepository.DeleteSharedWithOnlyMember(ctx, userUUID)
 }
