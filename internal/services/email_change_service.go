@@ -10,38 +10,38 @@ import (
 )
 
 type emailChangeService struct {
-	repo              domain.UsersRepository
-	emailVerification domain.EmailVerificationService
-	sessionsRepo      domain.SessionsRepository
-	authRepo          domain.AuthRepository
-	challenges        domain.SessionChallengeRepository
-	limiter           domain.EmailSendLimiter
-	transactor        domain.Transactor
-	hmacKey           []byte
-	now               func() time.Time
+	usersRepository            domain.UsersRepository
+	emailVerification          domain.EmailVerificationService
+	sessionsRepository         domain.SessionsRepository
+	authRepository             domain.AuthRepository
+	sessionChallengeRepository domain.SessionChallengeRepository
+	limiter                    domain.EmailSendLimiter
+	transactor                 domain.Transactor
+	hmacKey                    []byte
+	now                        func() time.Time
 }
 
 func NewEmailChangeService(
-	repo domain.UsersRepository,
+	usersRepository domain.UsersRepository,
 	emailVerification domain.EmailVerificationService,
-	sessionsRepo domain.SessionsRepository,
-	authRepo domain.AuthRepository,
-	challenges domain.SessionChallengeRepository,
+	sessionsRepository domain.SessionsRepository,
+	authRepository domain.AuthRepository,
+	sessionChallengeRepository domain.SessionChallengeRepository,
 	limiter domain.EmailSendLimiter,
 	transactor domain.Transactor,
 	hmacKey []byte,
 	now func() time.Time,
 ) domain.EmailChangeService {
 	return &emailChangeService{
-		repo:              repo,
-		emailVerification: emailVerification,
-		sessionsRepo:      sessionsRepo,
-		authRepo:          authRepo,
-		challenges:        challenges,
-		limiter:           limiter,
-		transactor:        transactor,
-		hmacKey:           hmacKey,
-		now:               now,
+		usersRepository:            usersRepository,
+		emailVerification:          emailVerification,
+		sessionsRepository:         sessionsRepository,
+		authRepository:             authRepository,
+		sessionChallengeRepository: sessionChallengeRepository,
+		limiter:                    limiter,
+		transactor:                 transactor,
+		hmacKey:                    hmacKey,
+		now:                        now,
 	}
 }
 
@@ -50,7 +50,7 @@ func (s *emailChangeService) RequestEmailChange(ctx context.Context, actor domai
 		return domain.NewUnauthorizedError("users.emailChange.unauthorized")
 	}
 
-	user, err := s.repo.FindByUUID(ctx, actor.UUID)
+	user, err := s.usersRepository.FindByUUID(ctx, actor.UUID)
 	if err != nil {
 		return err
 	}
@@ -66,7 +66,7 @@ func (s *emailChangeService) RequestEmailChange(ctx context.Context, actor domai
 		})
 	}
 
-	existing, err := s.repo.FindByEmail(ctx, newEmail)
+	existing, err := s.usersRepository.FindByEmail(ctx, newEmail)
 	var notFoundErr *domain.NotFoundError
 	if err != nil && !errors.As(err, &notFoundErr) {
 		return err
@@ -75,7 +75,7 @@ func (s *emailChangeService) RequestEmailChange(ctx context.Context, actor domai
 		return domain.NewConflictError("users.email.conflict")
 	}
 
-	if err := ensureEmailNotReserved(ctx, s.repo, newEmail); err != nil {
+	if err := ensureEmailNotReserved(ctx, s.usersRepository, newEmail); err != nil {
 		return err
 	}
 
@@ -86,7 +86,7 @@ func (s *emailChangeService) RequestEmailChange(ctx context.Context, actor domai
 
 	// The new code only replaces the old one when the address may receive another email.
 	err = s.transactor.WithinTx(ctx, func(ctx context.Context) error {
-		err := s.challenges.Upsert(ctx, domain.SessionChallenge{
+		err := s.sessionChallengeRepository.Upsert(ctx, domain.SessionChallenge{
 			UserUUID:     user.UUID,
 			SessionUUID:  sessionUUID,
 			Purpose:      domain.SessionChallengeEmailChange,
@@ -106,7 +106,9 @@ func (s *emailChangeService) RequestEmailChange(ctx context.Context, actor domai
 
 	return sendOrRollback(ctx, "users.emailChange.sendFailed",
 		func() error { return s.emailVerification.SendEmailChangeCode(ctx, newEmail, code) },
-		func() error { return s.challenges.Delete(ctx, sessionUUID, domain.SessionChallengeEmailChange) },
+		func() error {
+			return s.sessionChallengeRepository.Delete(ctx, sessionUUID, domain.SessionChallengeEmailChange)
+		},
 	)
 }
 
@@ -116,14 +118,14 @@ func (s *emailChangeService) ConfirmEmailChange(ctx context.Context, actor domai
 	}
 
 	// The challenge is read first only to know which address the guess counts against.
-	found, err := s.challenges.Find(ctx, actor.UUID, sessionUUID, domain.SessionChallengeEmailChange)
+	found, err := s.sessionChallengeRepository.Find(ctx, actor.UUID, sessionUUID, domain.SessionChallengeEmailChange)
 	if err != nil {
 		return nil, err
 	}
 
 	var challenge *domain.SessionChallenge
 	err = guessCode(ctx, s.limiter, found.NewEmail, s.hashEmailChangeCode(sessionUUID, code), domain.ErrEmailChangeInvalidCode, func() (string, error) {
-		attempted, err := s.challenges.Attempt(ctx, actor.UUID, sessionUUID, domain.SessionChallengeEmailChange, domain.EmailChangeMaxAttempts)
+		attempted, err := s.sessionChallengeRepository.Attempt(ctx, actor.UUID, sessionUUID, domain.SessionChallengeEmailChange, domain.EmailChangeMaxAttempts)
 		if err != nil {
 			return "", err
 		}
@@ -137,7 +139,7 @@ func (s *emailChangeService) ConfirmEmailChange(ctx context.Context, actor domai
 		return nil, err
 	}
 
-	user, err := s.repo.FindByUUID(ctx, actor.UUID)
+	user, err := s.usersRepository.FindByUUID(ctx, actor.UUID)
 	if err != nil {
 		return nil, err
 	}
@@ -156,14 +158,14 @@ func (s *emailChangeService) ConfirmEmailChange(ctx context.Context, actor domai
 	var updated *domain.User
 	err = s.transactor.WithinTx(ctx, func(ctx context.Context) error {
 		var err error
-		updated, err = s.repo.UpdateEmail(ctx, user.UUID, challenge.NewEmail, challenge.EmailVersion, &now)
+		updated, err = s.usersRepository.UpdateEmail(ctx, user.UUID, challenge.NewEmail, challenge.EmailVersion, &now)
 		if err != nil {
 			return err
 		}
-		if err := ensureEmailNotReserved(ctx, s.repo, challenge.NewEmail); err != nil {
+		if err := ensureEmailNotReserved(ctx, s.usersRepository, challenge.NewEmail); err != nil {
 			return err
 		}
-		return s.sessionsRepo.DeleteAllByUser(ctx, user.UUID)
+		return s.sessionsRepository.DeleteAllByUser(ctx, user.UUID)
 	})
 	if err != nil {
 		return nil, err
@@ -191,7 +193,7 @@ func (s *emailChangeService) RevertEmailChange(ctx context.Context, token string
 		return nil, err
 	}
 
-	user, err := s.repo.FindByUUID(ctx, revert.UserUUID)
+	user, err := s.usersRepository.FindByUUID(ctx, revert.UserUUID)
 	if err != nil {
 		return nil, err
 	}
@@ -203,14 +205,14 @@ func (s *emailChangeService) RevertEmailChange(ctx context.Context, token string
 	var restored *domain.User
 	err = s.transactor.WithinTx(ctx, func(ctx context.Context) error {
 		var err error
-		restored, err = s.repo.UpdateEmail(ctx, user.UUID, revert.OldEmail, revert.Version, nil)
+		restored, err = s.usersRepository.UpdateEmail(ctx, user.UUID, revert.OldEmail, revert.Version, nil)
 		if err != nil {
 			return err
 		}
-		if err := s.sessionsRepo.DeleteAllByUser(ctx, user.UUID); err != nil {
+		if err := s.sessionsRepository.DeleteAllByUser(ctx, user.UUID); err != nil {
 			return err
 		}
-		return s.authRepo.DeleteOAuthProvidersCreatedSince(ctx, user.UUID, time.Unix(revert.ChangedAt, 0))
+		return s.authRepository.DeleteOAuthProvidersCreatedSince(ctx, user.UUID, time.Unix(revert.ChangedAt, 0))
 	})
 	if err != nil {
 		return nil, err

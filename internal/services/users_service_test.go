@@ -22,15 +22,26 @@ var (
 	otherActor = domain.Actor{UUID: "other-uuid", Role: domain.RoleUser}
 )
 
+func expectPersonalOrganization(organizations *mocks.OrganizationsRepositoryMock, userUUID string, name string) {
+	organizations.On("CreateWithOwner", domain.Organization{Name: name, PersonalOwnerUUID: userUUID}, userUUID).
+		Return(&domain.Organization{UUID: "personal-organization-uuid", Name: name, PersonalOwnerUUID: userUUID, Personal: true}, nil).Once()
+}
+
+func newPersonalOrganizationsMock() *mocks.OrganizationsRepositoryMock {
+	organizations := new(mocks.OrganizationsRepositoryMock)
+	organizations.On("CreateWithOwner", mock.Anything, mock.Anything).Return(&domain.Organization{UUID: "personal-organization-uuid"}, nil).Maybe()
+	return organizations
+}
+
 func TestNewUserService(t *testing.T) {
 	repo := new(mocks.UsersRepositoryMock)
-	service := services.NewUserService(repo, newTransactorMock(), testClock)
+	service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 	assert.NotNil(t, service)
 }
 
 func TestUsersService_GetByUUID(t *testing.T) {
 	repo := new(mocks.UsersRepositoryMock)
-	service := services.NewUserService(repo, newTransactorMock(), testClock)
+	service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 
 	t.Run("self is allowed", func(t *testing.T) {
 		user := &domain.User{UUID: "some-uuid", Name: "Test User"}
@@ -56,7 +67,7 @@ func TestUsersService_GetByUUID(t *testing.T) {
 
 	t.Run("other user is forbidden", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 
 		result, err := service.GetByUUID(context.Background(), otherActor, "some-uuid")
 
@@ -79,7 +90,7 @@ func TestUsersService_GetByUUID(t *testing.T) {
 
 func TestUsersService_GetByEmail(t *testing.T) {
 	repo := new(mocks.UsersRepositoryMock)
-	service := services.NewUserService(repo, newTransactorMock(), testClock)
+	service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 
 	t.Run("success", func(t *testing.T) {
 		user := &domain.User{UUID: "some-uuid", Name: "Test User", Email: "test@example.com"}
@@ -108,7 +119,7 @@ func TestUsersService_PromoteToAdmin(t *testing.T) {
 
 	t.Run("success", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		user := &domain.User{UUID: "some-uuid", Email: "test@example.com", Role: domain.RoleUser}
 		promoted := &domain.User{UUID: "some-uuid", Email: "test@example.com", Role: domain.RoleAdmin}
 		repo.On("FindByEmail", "test@example.com").Return(user, nil).Once()
@@ -124,7 +135,7 @@ func TestUsersService_PromoteToAdmin(t *testing.T) {
 
 	t.Run("success - already admin", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		admin := &domain.User{UUID: "some-uuid", Email: "test@example.com", Role: domain.RoleAdmin}
 		repo.On("FindByEmail", "test@example.com").Return(admin, nil).Once()
 
@@ -138,7 +149,7 @@ func TestUsersService_PromoteToAdmin(t *testing.T) {
 
 	t.Run("error - user not found", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		repo.On("FindByEmail", "ghost@example.com").Return(nil, notFoundErr).Once()
 
 		result, changed, err := service.PromoteToAdmin(context.Background(), "ghost@example.com")
@@ -151,7 +162,7 @@ func TestUsersService_PromoteToAdmin(t *testing.T) {
 
 	t.Run("error - update fails", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		user := &domain.User{UUID: "some-uuid", Email: "test@example.com", Role: domain.RoleUser}
 		updateErr := errors.New("update failed")
 		repo.On("FindByEmail", "test@example.com").Return(user, nil).Once()
@@ -182,8 +193,9 @@ func TestUsersService_Create(t *testing.T) {
 
 	t.Run("success stores the given hash without sending email", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
 		sender := new(mocks.EmailVerificationServiceMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
 		repo.On("IsEmailReserved", "test@example.com").Return(false, nil).Once()
 		repo.On("Create", domain.User{
 			Name:         "Test User",
@@ -191,19 +203,36 @@ func TestUsersService_Create(t *testing.T) {
 			PasswordHash: "hashed-password",
 			Role:         domain.RoleUser,
 		}).Return(created, nil).Once()
+		expectPersonalOrganization(organizations, "generated-uuid", "Test User")
 
 		user, err := service.Create(context.Background(), dto)
 
 		assert.NoError(t, err)
 		assert.Equal(t, created, user)
 		repo.AssertExpectations(t)
+		organizations.AssertExpectations(t)
 		assert.Empty(t, sender.Calls)
+	})
+
+	t.Run("error - personal organization creation fails", func(t *testing.T) {
+		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		createErr := errors.New("db error")
+		repo.On("Create", mock.Anything).Return(created, nil).Once()
+		repo.On("IsEmailReserved", "test@example.com").Return(false, nil).Once()
+		organizations.On("CreateWithOwner", mock.Anything, "generated-uuid").Return(nil, createErr).Once()
+
+		user, err := service.Create(context.Background(), dto)
+
+		assert.ErrorIs(t, err, createErr)
+		assert.Nil(t, user)
 	})
 
 	t.Run("success oauth (no password)", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
 		sender := new(mocks.EmailVerificationServiceMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, newPersonalOrganizationsMock(), newTransactorMock(), testClock)
 		dto := domain.CreateOAuthUserDTO{
 			Name:  "Test User",
 			Email: "test@example.com",
@@ -237,7 +266,7 @@ func TestUsersService_Create(t *testing.T) {
 
 	t.Run("repository create error", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		repo.On("IsEmailReserved", mock.Anything).Return(false, nil).Maybe()
 		repo.On("Create", mock.AnythingOfType("domain.User")).Return(nil, errors.New("db error")).Once()
 
@@ -251,7 +280,7 @@ func TestUsersService_Create(t *testing.T) {
 
 	t.Run("error - email reserved during another user's change lock", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		repo.On("Create", mock.Anything).Return(&domain.User{UUID: "squatter-uuid", Email: "taken@example.com"}, nil).Once()
 		repo.On("IsEmailReserved", "taken@example.com").Return(true, nil).Once()
 
@@ -266,7 +295,7 @@ func TestUsersService_Create(t *testing.T) {
 
 	t.Run("error - reservation lookup fails", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		lookupErr := errors.New("db error")
 		repo.On("Create", mock.Anything).Return(&domain.User{UUID: "squatter-uuid"}, nil).Once()
 		repo.On("IsEmailReserved", "taken@example.com").Return(false, lookupErr).Once()
@@ -279,7 +308,7 @@ func TestUsersService_Create(t *testing.T) {
 
 func TestUsersService_Update(t *testing.T) {
 	repo := new(mocks.UsersRepositoryMock)
-	service := services.NewUserService(repo, newTransactorMock(), testClock)
+	service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 	uuid := "some-uuid"
 	originalUser := &domain.User{
 		UUID:  uuid,
@@ -345,7 +374,7 @@ func TestUsersService_Update(t *testing.T) {
 
 	t.Run("other user is forbidden", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		name := "New Name"
 		dto := domain.UserUpdateDTO{Name: &name}
 
@@ -359,12 +388,21 @@ func TestUsersService_Update(t *testing.T) {
 	})
 }
 
+func expectNoSoleOrganizationOwnership(organizations *mocks.OrganizationsRepositoryMock, userUUID string) {
+	lock := organizations.On("LockSharedByMember", userUUID).Return(nil).Once()
+	organizations.On("IsSoleOwnerWithMembers", userUUID).Return(false, nil).Once().NotBefore(lock)
+	organizations.On("DeleteSharedWithOnlyMember", userUUID).Return(nil).Once()
+}
+
 func TestUsersService_Delete(t *testing.T) {
 	repo := new(mocks.UsersRepositoryMock)
-	service := services.NewUserService(repo, newTransactorMock(), testClock)
+	organizations := new(mocks.OrganizationsRepositoryMock)
+	service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
 	uuid := "some-uuid"
 
 	t.Run("success", func(t *testing.T) {
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		expectNoSoleOrganizationOwnership(organizations, uuid)
 		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid}, nil).Once()
 		repo.On("Delete", uuid).Return(nil).Once()
 
@@ -375,6 +413,8 @@ func TestUsersService_Delete(t *testing.T) {
 	})
 
 	t.Run("delete fails", func(t *testing.T) {
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		expectNoSoleOrganizationOwnership(organizations, uuid)
 		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid}, nil).Once()
 		repo.On("Delete", uuid).Return(errors.New("db error")).Once()
 
@@ -386,6 +426,8 @@ func TestUsersService_Delete(t *testing.T) {
 	})
 
 	t.Run("admin is allowed", func(t *testing.T) {
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		expectNoSoleOrganizationOwnership(organizations, uuid)
 		repo.On("Delete", uuid).Return(nil).Once()
 
 		err := service.Delete(context.Background(), adminActor, uuid)
@@ -396,7 +438,7 @@ func TestUsersService_Delete(t *testing.T) {
 
 	t.Run("error - self deletion is blocked during the email change lock", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid, EmailChangedAt: testNow.Add(-time.Hour).Unix()}, nil).Once()
 
 		err := service.Delete(context.Background(), selfActor, uuid)
@@ -409,7 +451,7 @@ func TestUsersService_Delete(t *testing.T) {
 
 	t.Run("error - self deletion is blocked one second before the email change lock ends", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid, EmailChangedAt: testNow.Add(-domain.EmailChangeLock + time.Second).Unix()}, nil).Once()
 
 		err := service.Delete(context.Background(), selfActor, uuid)
@@ -421,7 +463,10 @@ func TestUsersService_Delete(t *testing.T) {
 
 	t.Run("success - self deletion is allowed when the email change lock ends", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		expectNoSoleOrganizationOwnership(organizations, uuid)
 		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid, EmailChangedAt: testNow.Add(-domain.EmailChangeLock).Unix()}, nil).Once()
 		repo.On("Delete", uuid).Return(nil).Once()
 
@@ -433,7 +478,10 @@ func TestUsersService_Delete(t *testing.T) {
 
 	t.Run("admin deleting another locked user is allowed", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		expectNoSoleOrganizationOwnership(organizations, uuid)
 		repo.On("Delete", uuid).Return(nil).Once()
 
 		err := service.Delete(context.Background(), adminActor, uuid)
@@ -444,7 +492,7 @@ func TestUsersService_Delete(t *testing.T) {
 
 	t.Run("error - lookup fails", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 		lookupErr := errors.New("db error")
 		repo.On("FindByUUID", uuid).Return(nil, lookupErr).Once()
 
@@ -456,12 +504,123 @@ func TestUsersService_Delete(t *testing.T) {
 
 	t.Run("other user is forbidden", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 
 		err := service.Delete(context.Background(), otherActor, uuid)
 
 		var forbiddenErr *domain.ForbiddenError
 		assert.True(t, errors.As(err, &forbiddenErr))
+		repo.AssertNotCalled(t, "Delete", uuid)
+	})
+
+	t.Run("error - sole owner of an organization with other members", func(t *testing.T) {
+		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid}, nil).Once()
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(nil).Once()
+		organizations.On("IsSoleOwnerWithMembers", uuid).Return(true, nil).Once()
+
+		err := service.Delete(context.Background(), selfActor, uuid)
+
+		var conflictErr *domain.ConflictError
+		require.ErrorAs(t, err, &conflictErr)
+		assert.Equal(t, "users.delete.soleOrganizationOwner", conflictErr.Error())
+		organizations.AssertNotCalled(t, "DeleteSharedWithOnlyMember", mock.Anything)
+		repo.AssertNotCalled(t, "Delete", uuid)
+	})
+
+	t.Run("error - admin cannot delete the sole owner of an organization with other members", func(t *testing.T) {
+		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(nil).Once()
+		organizations.On("IsSoleOwnerWithMembers", uuid).Return(true, nil).Once()
+
+		err := service.Delete(context.Background(), adminActor, uuid)
+
+		var conflictErr *domain.ConflictError
+		require.ErrorAs(t, err, &conflictErr)
+		repo.AssertNotCalled(t, "Delete", uuid)
+	})
+
+	t.Run("success - locks the user before the organizations", func(t *testing.T) {
+		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		userLock := repo.On("LockByUUID", uuid).Return(nil).Once()
+		organizationsLock := organizations.On("LockSharedByMember", uuid).Return(nil).Once().NotBefore(userLock)
+		organizations.On("IsSoleOwnerWithMembers", uuid).Return(false, nil).Once().NotBefore(organizationsLock)
+		organizations.On("DeleteSharedWithOnlyMember", uuid).Return(nil).Once()
+		repo.On("Delete", uuid).Return(nil).Once()
+
+		require.NoError(t, service.Delete(context.Background(), adminActor, uuid))
+
+		repo.AssertExpectations(t)
+		organizations.AssertExpectations(t)
+	})
+
+	t.Run("error - locking the user fails", func(t *testing.T) {
+		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		lockErr := errors.New("db error")
+		repo.On("LockByUUID", uuid).Return(lockErr).Once()
+
+		err := service.Delete(context.Background(), adminActor, uuid)
+
+		assert.ErrorIs(t, err, lockErr)
+		organizations.AssertNotCalled(t, "LockSharedByMember", mock.Anything)
+		repo.AssertNotCalled(t, "Delete", uuid)
+	})
+
+	t.Run("error - locking the organizations fails", func(t *testing.T) {
+		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		lockErr := errors.New("db error")
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(lockErr).Once()
+
+		err := service.Delete(context.Background(), adminActor, uuid)
+
+		assert.ErrorIs(t, err, lockErr)
+		organizations.AssertNotCalled(t, "IsSoleOwnerWithMembers", mock.Anything)
+		repo.AssertNotCalled(t, "Delete", uuid)
+	})
+
+	t.Run("error - sole ownership lookup fails", func(t *testing.T) {
+		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		lookupErr := errors.New("db error")
+		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid}, nil).Once()
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(nil).Once()
+		organizations.On("IsSoleOwnerWithMembers", uuid).Return(false, lookupErr).Once()
+
+		err := service.Delete(context.Background(), selfActor, uuid)
+
+		assert.ErrorIs(t, err, lookupErr)
+		repo.AssertNotCalled(t, "Delete", uuid)
+	})
+
+	t.Run("error - deleting the organizations where the user is the only member fails", func(t *testing.T) {
+		repo := new(mocks.UsersRepositoryMock)
+		organizations := new(mocks.OrganizationsRepositoryMock)
+		service := services.NewUserService(repo, organizations, newTransactorMock(), testClock)
+		deleteErr := errors.New("db error")
+		repo.On("FindByUUID", uuid).Return(&domain.User{UUID: uuid}, nil).Once()
+		repo.On("LockByUUID", uuid).Return(nil).Once()
+		organizations.On("LockSharedByMember", uuid).Return(nil).Once()
+		organizations.On("IsSoleOwnerWithMembers", uuid).Return(false, nil).Once()
+		organizations.On("DeleteSharedWithOnlyMember", uuid).Return(deleteErr).Once()
+
+		err := service.Delete(context.Background(), selfActor, uuid)
+
+		assert.ErrorIs(t, err, deleteErr)
 		repo.AssertNotCalled(t, "Delete", uuid)
 	})
 }
@@ -481,7 +640,7 @@ func TestUsersService_CreateOAuth(t *testing.T) {
 	for _, tc := range nameCases {
 		t.Run("success - "+tc.name, func(t *testing.T) {
 			repo := new(mocks.UsersRepositoryMock)
-			service := services.NewUserService(repo, newTransactorMock(), testClock)
+			service := services.NewUserService(repo, newPersonalOrganizationsMock(), newTransactorMock(), testClock)
 			repo.On("IsEmailReserved", mock.Anything).Return(false, nil).Maybe()
 			repo.On("Create", mock.MatchedBy(func(u domain.User) bool {
 				return u.Name == tc.want
@@ -496,7 +655,7 @@ func TestUsersService_CreateOAuth(t *testing.T) {
 
 	t.Run("error - email reserved during another user's change lock", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, newPersonalOrganizationsMock(), newTransactorMock(), testClock)
 		repo.On("Create", mock.Anything).Return(&domain.User{UUID: "squatter-uuid"}, nil).Once()
 		repo.On("IsEmailReserved", "taken@example.com").Return(true, nil).Once()
 
@@ -518,7 +677,7 @@ func TestUsersService_List(t *testing.T) {
 	t.Run("success - no results, NextCursor is nil", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
 		repo.On("List", probeDTO).Return([]domain.User{}, int64(0), nil)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 
 		page, err := service.List(context.Background(), dto)
 
@@ -532,7 +691,7 @@ func TestUsersService_List(t *testing.T) {
 	t.Run("success - more rows than limit, items trimmed and NextCursor is last kept UUID", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
 		repo.On("List", probeDTO).Return([]domain.User{makeUser("uuid-1"), makeUser("uuid-2"), makeUser("uuid-3")}, int64(5), nil)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 
 		page, err := service.List(context.Background(), dto)
 
@@ -548,7 +707,7 @@ func TestUsersService_List(t *testing.T) {
 	t.Run("success - exactly limit rows left, NextCursor is nil even when total is larger", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
 		repo.On("List", probeDTO).Return([]domain.User{makeUser("uuid-1"), makeUser("uuid-2")}, int64(5), nil)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 
 		page, err := service.List(context.Background(), dto)
 
@@ -562,7 +721,7 @@ func TestUsersService_List(t *testing.T) {
 	t.Run("error - repository error is propagated", func(t *testing.T) {
 		repo := new(mocks.UsersRepositoryMock)
 		repo.On("List", probeDTO).Return(nil, int64(0), assert.AnError)
-		service := services.NewUserService(repo, newTransactorMock(), testClock)
+		service := services.NewUserService(repo, new(mocks.OrganizationsRepositoryMock), newTransactorMock(), testClock)
 
 		page, err := service.List(context.Background(), dto)
 

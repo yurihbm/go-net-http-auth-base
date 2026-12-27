@@ -69,3 +69,8 @@ func (m *EmailVerificationServiceMock) SendPasswordChangedNotice(ctx context.Con
 	args := m.Called(email)
 	return args.Error(0)
 }
+
+func (m *EmailVerificationServiceMock) SendOrganizationInvitation(ctx context.Context, email string, organizationName string) error {
+	args := m.Called(email, organizationName)
+	return args.Error(0)
+}

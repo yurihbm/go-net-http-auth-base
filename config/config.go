@@ -54,6 +54,8 @@ type Config struct {
 	SessionMaxAge      time.Duration
 	MaxSessionsPerUser int
 
+	OrganizationsEnabled bool
+
 	Database  DatabaseConfig
 	OAuth     OAuthConfig
 	CORS      CORSConfig
@@ -102,6 +104,8 @@ type EmailConfig struct {
 	From               string
 	ChangeRevertURL    string
 	OAuthLinkRevertURL string
+
+	OrganizationInvitationURL string
 }
 
 type TelemetryConfig struct {
@@ -178,6 +182,8 @@ func Load() (*Config, error) {
 		SessionMaxAge:      read(r, env.LookupDuration, "SESSION_MAX_AGE", defaultSessionMaxAge),
 		MaxSessionsPerUser: read(r, env.LookupInt, "MAX_SESSIONS_PER_USER", defaultMaxSessionsPerUser),
 
+		OrganizationsEnabled: read(r, env.LookupBool, "ORGANIZATIONS_ENABLED", false),
+
 		Database: dbCfg,
 
 		OAuth: OAuthConfig{
@@ -214,6 +220,8 @@ func Load() (*Config, error) {
 			From:               os.Getenv("EMAIL_FROM"),
 			ChangeRevertURL:    os.Getenv("EMAIL_CHANGE_REVERT_URL"),
 			OAuthLinkRevertURL: os.Getenv("EMAIL_OAUTH_LINK_REVERT_URL"),
+
+			OrganizationInvitationURL: os.Getenv("ORGANIZATION_INVITATION_URL"),
 		},
 
 		Telemetry: TelemetryConfig{
@@ -282,6 +290,9 @@ func Load() (*Config, error) {
 			{"EMAIL_CHANGE_REVERT_URL", cfg.Email.ChangeRevertURL},
 			{"EMAIL_OAUTH_LINK_REVERT_URL", cfg.Email.OAuthLinkRevertURL},
 		}
+		if cfg.OrganizationsEnabled {
+			required = append(required, struct{ name, value string }{"ORGANIZATION_INVITATION_URL", cfg.Email.OrganizationInvitationURL})
+		}
 		for _, v := range required {
 			if v.value == "" {
 				return nil, fmt.Errorf("%s not set in environment", v.name)
@@ -302,6 +313,12 @@ func Load() (*Config, error) {
 			{"EMAIL_CHANGE_REVERT_URL", []string{cfg.Email.ChangeRevertURL}},
 			{"EMAIL_OAUTH_LINK_REVERT_URL", []string{cfg.Email.OAuthLinkRevertURL}},
 			{"OAUTH_CALLBACK_ALLOW_LIST", cfg.OAuth.CallbackAllowList},
+		}
+		if cfg.OrganizationsEnabled {
+			httpsURLs = append(httpsURLs, struct {
+				name   string
+				values []string
+			}{"ORGANIZATION_INVITATION_URL", []string{cfg.Email.OrganizationInvitationURL}})
 		}
 		for _, v := range httpsURLs {
 			for _, value := range v.values {

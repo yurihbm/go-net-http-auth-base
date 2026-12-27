@@ -15,12 +15,15 @@ import (
 type Dependencies struct {
 	Pool *pgxpool.Pool
 
-	UsersService        domain.UsersService
-	EmailChangeService  domain.EmailChangeService
-	AuthService         domain.AuthService
-	AuditService        domain.AuditService
-	StepUpService       domain.StepUpService
-	FeatureFlagsService domain.FeatureFlagsService
+	UsersService         domain.UsersService
+	EmailChangeService   domain.EmailChangeService
+	AuthService          domain.AuthService
+	AuditService         domain.AuditService
+	StepUpService        domain.StepUpService
+	FeatureFlagsService  domain.FeatureFlagsService
+	OrganizationsService domain.OrganizationsService
+
+	OrganizationInvitationsService domain.OrganizationInvitationsService
 
 	PendingSignupService domain.PendingSignupService
 	PasswordService      domain.PasswordService
@@ -31,6 +34,7 @@ type Dependencies struct {
 	OptionalAuthMiddleware middlewares.HandlerMiddleware
 	StepUpMiddleware       middlewares.HandlerMiddleware
 	AdminRoleMiddleware    middlewares.HandlerMiddleware
+	OrganizationMiddleware middlewares.HandlerMiddleware
 }
 
 type Option func(*options)
@@ -56,15 +60,16 @@ func NewDependencies(pool *pgxpool.Pool, cfg *config.Config, opts ...Option) (*D
 	if emailProvider == nil {
 		emailProvider = newEmailProvider(cfg.Env, cfg.Email)
 	}
-	emailVerificationService := services.NewEmailVerificationService(tokenService, emailProvider, cfg.Email.ChangeRevertURL, cfg.Email.OAuthLinkRevertURL)
+	emailVerificationService := services.NewEmailVerificationService(tokenService, emailProvider, cfg.Email.ChangeRevertURL, cfg.Email.OAuthLinkRevertURL, cfg.Email.OrganizationInvitationURL)
 
 	usersRepository := repositories.NewUsersPostgresRepository(db)
+	organizationsRepository := repositories.NewOrganizationsPostgresRepository(repositories.NewScopedDB(pool))
 	authRepository := repositories.NewAuthPostgresRepository(db)
 	sessionsRepository := repositories.NewSessionsPostgresRepository(db)
 	emailSendLimits := repositories.NewEmailSendLimitsPostgresRepository(db)
 	sessionChallenges := repositories.NewSessionChallengesPostgresRepository(db)
 	transactor := repositories.NewPostgresTransactor(pool)
-	usersService := services.NewUserService(usersRepository, transactor, time.Now)
+	usersService := services.NewUserService(usersRepository, organizationsRepository, transactor, time.Now)
 	emailChangeService := services.NewEmailChangeService(
 		usersRepository,
 		emailVerificationService,
@@ -138,22 +143,34 @@ func NewDependencies(pool *pgxpool.Pool, cfg *config.Config, opts ...Option) (*D
 	auditRepository := repositories.NewAuditPostgresRepository(db)
 	auditService := services.NewAuditService(auditRepository)
 	featureFlagsService := services.NewFeatureFlagsService(repositories.NewFeatureFlagsPostgresRepository(db))
+	organizationsService := services.NewOrganizationsService(organizationsRepository, transactor)
+	organizationInvitationsService := services.NewOrganizationInvitationsService(
+		repositories.NewOrganizationInvitationsPostgresRepository(repositories.NewScopedDB(pool)),
+		organizationsService,
+		emailSendLimits,
+		emailVerificationService,
+		time.Now,
+	)
 
 	return &Dependencies{
-		Pool:                   pool,
-		UsersService:           usersService,
-		EmailChangeService:     emailChangeService,
-		AuthService:            authService,
-		AuditService:           auditService,
-		StepUpService:          stepUpService,
-		FeatureFlagsService:    featureFlagsService,
-		PendingSignupService:   pendingSignupService,
-		PasswordService:        passwordService,
-		EmailProvider:          emailProvider,
-		AuthMiddleware:         middlewares.NewAuthMiddleware(authService),
-		OptionalAuthMiddleware: middlewares.NewOptionalAuthMiddleware(authService),
-		StepUpMiddleware:       middlewares.NewStepUpMiddleware(stepUpService),
-		AdminRoleMiddleware:    middlewares.NewRoleMiddleware([]domain.UserRole{domain.RoleAdmin}),
+		Pool:                 pool,
+		UsersService:         usersService,
+		EmailChangeService:   emailChangeService,
+		AuthService:          authService,
+		AuditService:         auditService,
+		StepUpService:        stepUpService,
+		FeatureFlagsService:  featureFlagsService,
+		OrganizationsService: organizationsService,
+
+		OrganizationInvitationsService: organizationInvitationsService,
+		PendingSignupService:           pendingSignupService,
+		PasswordService:                passwordService,
+		EmailProvider:                  emailProvider,
+		AuthMiddleware:                 middlewares.NewAuthMiddleware(authService),
+		OptionalAuthMiddleware:         middlewares.NewOptionalAuthMiddleware(authService),
+		StepUpMiddleware:               middlewares.NewStepUpMiddleware(stepUpService),
+		AdminRoleMiddleware:            middlewares.NewRoleMiddleware([]domain.UserRole{domain.RoleAdmin}),
+		OrganizationMiddleware:         middlewares.NewOrganizationMiddleware(organizationsService),
 	}, nil
 }
 

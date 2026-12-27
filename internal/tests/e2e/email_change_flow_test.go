@@ -16,7 +16,7 @@ func TestEmailChangeFlow(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	user := seedUser(t)
 	newEmail := "changed-" + user.Email
@@ -132,7 +132,7 @@ func TestLogoutOthers(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	user := seedUser(t)
 	deviceA, deviceB := newClient(t), newClient(t)

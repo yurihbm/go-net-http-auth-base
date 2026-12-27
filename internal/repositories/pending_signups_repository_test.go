@@ -19,7 +19,7 @@ func setupPendingSignupsRepoTest(t *testing.T) domain.PendingSignupRepository {
 		t.Skip("Skipping repository tests in short mode.")
 	}
 
-	truncateTables(context.Background(), testDB)
+	truncateTables(context.Background(), ownerDB)
 
 	return repositories.NewPendingSignupsPostgresRepository(testDB)
 }

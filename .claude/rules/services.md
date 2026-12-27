@@ -8,6 +8,7 @@ paths:
 Services implement business logic. Key patterns:
 
 - Constructor Pattern: Services are created using factory functions (e.g., `NewUserService`) that accept repository dependencies.
+- Repository Names: a service with two or more repositories names each one `<resource>Repository` (never `Repo`), in fields and parameters; a service with a single repository names it `repository`.
 - Interface Implementation: Services implement domain interfaces (e.g., `domain.UsersService`).
 - Private Struct, Public Interface: Service structs are lowercase (private), but implement uppercase (public) interfaces defined in the domain package.
 - Pointer Usage: Services receive DTOs and entities by value and return pointers to entities (`*domain.User`), so a `nil` result pairs with an error.
@@ -28,13 +29,13 @@ Example Structure:
 
 ```go
 type pendingSignupService struct {
-    pending    domain.PendingSignupRepository
-    limiter    domain.EmailSendLimiter
-    users      domain.UsersRepository
-    transactor domain.Transactor
-    emails     domain.EmailVerificationService
-    hmacKey    []byte
-    now        func() time.Time
+    pendingSignupRepository domain.PendingSignupRepository
+    limiter                 domain.EmailSendLimiter
+    usersRepository         domain.UsersRepository
+    transactor              domain.Transactor
+    emails                  domain.EmailVerificationService
+    hmacKey                 []byte
+    now                     func() time.Time
 }
 
 func (s *pendingSignupService) StartCredentials(ctx context.Context, dto domain.CreateUserDTO) (string, error) {

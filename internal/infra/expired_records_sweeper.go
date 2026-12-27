@@ -105,12 +105,20 @@ func (s *ExpiredRecordsSweeper) sweep(ctx context.Context, q *postgres.Queries, 
 		return err
 	}
 
+	organizationInvitations, err := sweepInBatches(batchSize, func() (int64, error) {
+		return q.DeleteExpiredOrganizationInvitationsBatch(ctx, batchSize)
+	})
+	if err != nil {
+		return err
+	}
+
 	slog.InfoContext(ctx, "expired records swept",
 		"sessions", sessions,
 		"session_challenges", challenges,
 		"pending_signups", pendingSignups,
 		"password_resets", passwordResets,
 		"email_send_limits", emailSendLimits,
+		"organization_invitations", organizationInvitations,
 	)
 	return nil
 }

@@ -49,6 +49,18 @@ func isForeignKeyViolationError(err error, message string) error {
 	return nil
 }
 
+// Row-level security rejects a write with insufficient_privilege (42501).
+func isInsufficientPrivilegeError(err error) bool {
+	pgErr, ok := errors.AsType[*pgconn.PgError](err)
+	return ok && pgErr.Code == "42501"
+}
+
+// A SECURITY DEFINER function reports a missing row with no_data_found (P0002).
+func isNoDataFoundError(err error) bool {
+	pgErr, ok := errors.AsType[*pgconn.PgError](err)
+	return ok && pgErr.Code == "P0002"
+}
+
 func toTimestamptz(t *time.Time) pgtype.Timestamptz {
 	if t == nil {
 		return pgtype.Timestamptz{}
