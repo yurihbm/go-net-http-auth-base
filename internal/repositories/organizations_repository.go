@@ -22,7 +22,12 @@ func NewOrganizationsPostgresRepository(db postgres.DBTX) domain.OrganizationsRe
 	}
 }
 
-func (r *OrganizationsPostgresRepository) Create(ctx context.Context, organization domain.Organization) (*domain.Organization, error) {
+func (r *OrganizationsPostgresRepository) CreateWithOwner(ctx context.Context, organization domain.Organization, ownerUUIDStr string) (*domain.Organization, error) {
+	ownerUUID, err := parseOrganizationsUserUUID(ownerUUIDStr)
+	if err != nil {
+		return nil, err
+	}
+
 	var personalOwner pgtype.UUID
 	if organization.PersonalOwnerUUID != "" {
 		parsed, err := parseOrganizationsUserUUID(organization.PersonalOwnerUUID)
@@ -32,9 +37,10 @@ func (r *OrganizationsPostgresRepository) Create(ctx context.Context, organizati
 		personalOwner = *parsed
 	}
 
-	created, err := r.q.CreateOrganization(ctx, postgres.CreateOrganizationParams{
+	created, err := r.q.CreateOrganizationWithOwner(ctx, postgres.CreateOrganizationWithOwnerParams{
 		Name:              organization.Name,
 		PersonalOwnerUuid: personalOwner,
+		OwnerUuid:         *ownerUUID,
 	})
 	if err != nil {
 		if conflictErr := isConflictError(err, "organizations.personal.conflict"); conflictErr != nil {
@@ -42,6 +48,9 @@ func (r *OrganizationsPostgresRepository) Create(ctx context.Context, organizati
 		}
 		if fkErr := isForeignKeyViolationError(err, "users.notFound"); fkErr != nil {
 			return nil, fkErr
+		}
+		if isInsufficientPrivilegeError(err) {
+			return nil, domain.NewForbiddenError("organizations.forbidden")
 		}
 		return nil, domain.NewInternalServerError("organizations.internalServerError", err)
 	}
@@ -89,6 +98,9 @@ func (r *OrganizationsPostgresRepository) AddMember(ctx context.Context, member 
 		}
 		if fkErr := isForeignKeyViolationError(err, "organizations.notFound"); fkErr != nil {
 			return nil, fkErr
+		}
+		if isInsufficientPrivilegeError(err) {
+			return nil, domain.NewNotFoundError("organizations.notFound")
 		}
 		return nil, domain.NewInternalServerError("organizations.internalServerError", err)
 	}

@@ -41,7 +41,7 @@ Manages database partitions to ensure optimal performance:
 
 - **`AuditLogsPartitionManager`**: Automatically creates and maintains monthly partitions
 - Runs maintenance on application startup and every 24 hours (stopped on shutdown)
-- Uses PostgreSQL advisory locks to prevent race conditions
+- Creates partitions through the `app_ensure_audit_logs_partition` SQL function, which takes a PostgreSQL advisory lock to prevent race conditions
 
 ### 6. Database Layer (`postgres/migrations/000001_init_db.up.sql`)
 
@@ -275,8 +275,7 @@ On application startup (`cmd/api/main.go`):
 ```go
 partitionManager := infra.NewAuditLogsPartitionManager(pool)
 if err := partitionManager.RunMaintenance(ctx); err != nil {
-    slog.Error("Failed to initialize audit log partitions", "error", err)
-    os.Exit(1)
+    return fmt.Errorf("initialize audit log partitions: %w", err)
 }
 ```
 
@@ -304,39 +303,31 @@ runEvery(
 1. **Ensure current month partition exists**: For incoming writes
 2. **Ensure next month partition exists**: Prevents midnight month-rollover failures
 
-### Concurrency Safety
-
-The partition manager uses **PostgreSQL advisory locks** to prevent race conditions:
-
-```go
-// Acquire transaction-level advisory lock
-_, err = tx.Exec(ctx, "SELECT pg_advisory_xact_lock($1)", auditLogsPartitionLockID)
-```
-
-**Benefits:**
-
-- Multiple application instances can run safely
-- Lock is automatically released on transaction commit/rollback
-- No external coordination required (Redis, etcd, etc.)
-
 ### Partition Creation Logic
 
+The API connects as a role that cannot create tables, so `EnsurePartition` calls the `app_ensure_audit_logs_partition` function (`postgres/migrations/000001_init_db.up.sql`). It is `SECURITY DEFINER`, so it creates the partition with the privileges of its owner (ADR-019):
+
 ```go
-func (pm *AuditLogsPartitionManager) EnsurePartition(ctx context.Context, date time.Time) error {
-    // 1. Start transaction
-    // 2. Acquire advisory lock (8374928374)
-    // 3. Check if partition exists
-    // 4. If not, create partition:
-    //    CREATE TABLE audit_logs_2026_02
-    //    PARTITION OF audit_logs
-    //    FOR VALUES FROM ('2026-02-01') TO ('2026-03-01')
-    // 5. Commit transaction (releases lock)
-}
+_, err := pm.db.Exec(ctx, "SELECT app_ensure_audit_logs_partition($1)", month)
 ```
+
+The function:
+
+1. Takes a transaction-level advisory lock (`pg_advisory_xact_lock(8374928374)`)
+2. Checks whether the month's partition exists (`to_regclass`)
+3. If not, creates it, e.g. `audit_logs_2026_02 PARTITION OF audit_logs FOR VALUES FROM ('2026-02-01') TO ('2026-03-01')`
+
+### Concurrency Safety
+
+Checking and then creating a partition is not atomic, so the advisory lock serializes concurrent calls:
+
+- Multiple application instances can run safely
+- The lock is released when the calling transaction commits or rolls back
+- No external coordination required (Redis, etcd, etc.)
 
 ### Error Handling
 
-- If partition creation fails, the transaction rolls back
+- If partition creation fails, the function call rolls back
 - The default partition (`audit_logs_default`) catches any writes that fall through
 - A failure on startup stops the application; failures of the background maintenance are logged and don't crash it
 

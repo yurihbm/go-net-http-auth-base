@@ -18,7 +18,7 @@ func TestSignupAndLogin(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	c := newClient(t)
 	dto := domain.CreateUserDTO{Name: "Jane Doe", Email: "jane.doe@example.com", Password: "password123"}

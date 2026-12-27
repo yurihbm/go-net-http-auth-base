@@ -29,7 +29,7 @@ func TestStepUpService_VerifyCode(t *testing.T) {
 	setup := func(t *testing.T, setErr error) (domain.StepUpService, domain.SessionChallengeRepository, domain.SessionsRepository, *domain.UserSession) {
 		t.Helper()
 		ctx := context.Background()
-		truncateTables(ctx, testDB)
+		truncateTables(ctx, ownerDB)
 
 		db := repositories.NewTxAwareDB(testDB)
 		usersRepo := repositories.NewUsersPostgresRepository(db)

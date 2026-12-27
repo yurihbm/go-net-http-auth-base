@@ -3,23 +3,10 @@ package infra
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"time"
 
 	"go-net-http-auth-base/postgres"
-
-	"github.com/jackc/pgx/v5"
 )
-
-const (
-	// auditLogsPartitionLockID is a unique lock ID for audit logs partition
-	// creation. Generated arbitrarily to avoid collision with other locks.
-	auditLogsPartitionLockID = 8374928374
-)
-
-type Transactioner interface {
-	Begin(ctx context.Context) (pgx.Tx, error)
-}
 
 type AuditLogsPartitionManager struct {
 	db postgres.DBTX
@@ -30,66 +17,15 @@ func NewAuditLogsPartitionManager(db postgres.DBTX) *AuditLogsPartitionManager {
 }
 
 // EnsurePartition ensures that a partition exists for the given date's month.
-// It uses PostgreSQL advisory locks to ensure safe concurrent execution.
+// The API role cannot create tables, so the SECURITY DEFINER function
+// app_ensure_audit_logs_partition creates it, under an advisory lock that makes
+// concurrent calls safe (ADR-019).
 func (pm *AuditLogsPartitionManager) EnsurePartition(ctx context.Context, date time.Time) error {
-	txer, ok := pm.db.(Transactioner)
-	if !ok {
-		return fmt.Errorf("database connection does not support transactions")
+	month := time.Date(date.Year(), date.Month(), 1, 0, 0, 0, 0, time.UTC)
+	if _, err := pm.db.Exec(ctx, "SELECT app_ensure_audit_logs_partition($1)", month); err != nil {
+		return fmt.Errorf("failed to ensure audit log partition %s: %w", month.Format("2006_01"), err)
 	}
-
-	tx, err := txer.Begin(ctx)
-	if err != nil {
-		return fmt.Errorf("failed to begin transaction: %w", err)
-	}
-	defer func() {
-		_ = tx.Rollback(ctx)
-	}()
-
-	// 1. Acquire Transaction-level Advisory Lock
-	// This lock will be automatically released when the transaction ends.
-	_, err = tx.Exec(ctx, "SELECT pg_advisory_xact_lock($1)", auditLogsPartitionLockID)
-	if err != nil {
-		return fmt.Errorf("failed to acquire partition lock: %w", err)
-	}
-
-	// 2. Calculate partition details
-	// Partition name: audit_logs_YYYY_MM
-	monthStr := date.Format("2006_01")
-	partitionName := fmt.Sprintf("audit_logs_%s", monthStr)
-
-	// Start of month: YYYY-MM-01
-	startOfMonth := time.Date(date.Year(), date.Month(), 1, 0, 0, 0, 0, time.UTC)
-	startStr := startOfMonth.Format("2006-01-02")
-
-	// Start of next month: (YYYY-MM + 1 month)-01
-	nextMonth := startOfMonth.AddDate(0, 1, 0)
-	endStr := nextMonth.Format("2006-01-02")
-
-	// 3. Check if partition exists
-	var exists bool
-	checkQuery := "SELECT EXISTS(SELECT 1 FROM pg_class WHERE relname = $1)"
-	err = tx.QueryRow(ctx, checkQuery, partitionName).Scan(&exists)
-	if err != nil {
-		return fmt.Errorf("failed to check partition existence: %w", err)
-	}
-
-	if exists {
-		return tx.Commit(ctx)
-	}
-
-	// 4. Create Partition
-	slog.Info("Creating audit log partition", "partition", partitionName, "start", startStr, "end", endStr)
-	createAuthQuery := fmt.Sprintf(
-		"CREATE TABLE %s PARTITION OF audit_logs FOR VALUES FROM ('%s') TO ('%s')",
-		partitionName, startStr, endStr,
-	)
-
-	_, err = tx.Exec(ctx, createAuthQuery)
-	if err != nil {
-		return fmt.Errorf("failed to create partition %s: %w", partitionName, err)
-	}
-
-	return tx.Commit(ctx)
+	return nil
 }
 
 // RunMaintenance checks for current and next month partitions using current time

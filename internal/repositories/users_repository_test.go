@@ -23,7 +23,7 @@ func setupUsersRepoTest(t *testing.T) domain.UsersRepository {
 	repo := repositories.NewUsersPostgresRepository(testDB)
 	require.NotNil(t, repo)
 
-	truncateTables(ctx, testDB)
+	truncateTables(ctx, ownerDB)
 
 	return repo
 }

@@ -23,7 +23,7 @@ func TestExpiredRecordsSweeper_RunMaintenance(t *testing.T) {
 
 	reset := func(t *testing.T) string {
 		t.Helper()
-		_, err := testDB.Exec(ctx, "TRUNCATE TABLE email_send_limits, password_resets, pending_signups, session_challenges, user_sessions, users RESTART IDENTITY CASCADE")
+		_, err := ownerDB.Exec(ctx, "TRUNCATE TABLE email_send_limits, password_resets, pending_signups, session_challenges, user_sessions, users RESTART IDENTITY CASCADE")
 		require.NoError(t, err)
 		var userUUID string
 		err = testDB.QueryRow(ctx,

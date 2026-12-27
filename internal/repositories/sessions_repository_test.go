@@ -20,7 +20,7 @@ func setupSessionsRepoTest(t *testing.T) (domain.SessionsRepository, domain.User
 		t.Skip("Skipping repository tests in short mode.")
 	}
 
-	truncateTables(context.Background(), testDB)
+	truncateTables(context.Background(), ownerDB)
 
 	usersRepo := repositories.NewUsersPostgresRepository(testDB)
 	user := seedUser(t, usersRepo)

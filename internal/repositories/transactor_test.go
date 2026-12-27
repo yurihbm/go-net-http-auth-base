@@ -17,7 +17,7 @@ func setupTransactorTest(t *testing.T) (domain.Transactor, domain.UsersRepositor
 		t.Skip("Skipping repository tests in short mode.")
 	}
 
-	truncateTables(context.Background(), testDB)
+	truncateTables(context.Background(), ownerDB)
 
 	transactor := repositories.NewPostgresTransactor(testDB)
 	usersRepo := repositories.NewUsersPostgresRepository(repositories.NewTxAwareDB(testDB))

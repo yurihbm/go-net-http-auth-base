@@ -26,7 +26,10 @@ The alternatives considered were:
 - **sqlc** generates the `postgres` package from `postgres/queries/*.sql`
   against the migration schema (`make sqlc-gen`). Repositories wrap
   `postgres.Queries` and map rows to domain types (`toDomainUser`, ...).
-- **golang-migrate** manages the schema (`make migrate-up` / `migrate-down`).
+- **golang-migrate** manages the schema (`make migrate-up` / `migrate-down`), as
+  the schema owner (`MIGRATE_DATABASE_URL`); the API connects as a separate role
+  subject to row-level security (`DATABASE_URL`, see
+  [ADR-019](ADR-019-row-level-security.md)).
   While this is still a template, schema changes go into
   `000001_init_db.up.sql`/`.down.sql` instead of new migration files. New files
   start once the template is bootstrapped into a real service.
@@ -35,10 +38,13 @@ The alternatives considered were:
   `PostgresTransactor` puts the `pgx.Tx` in the context, and repositories are
   built on `TxAwareDB`, which runs on that transaction when one is present and on
   the pool otherwise. A nested `WithinTx` joins the outer transaction.
+  Repositories of tables with row-level security use `ScopedDB` instead, which
+  also sets the current user on the transaction (ADR-019).
 - **Invariants live in the database:** a unique index on `lower(email)`,
   `ON DELETE CASCADE` from users to their sessions and OAuth links, and
   `audit_logs` partitioned by month (created at startup by
-  `AuditLogsPartitionManager`, with a default partition as fallback).
+  `AuditLogsPartitionManager` through the `app_ensure_audit_logs_partition`
+  function, with a default partition as fallback).
 - **Tests:** repository tests are integration tests against a real PostgreSQL
   in Docker. Every transactional flow has a test that forces a failure and
   asserts that nothing was persisted (in `internal/tests/integration`, see

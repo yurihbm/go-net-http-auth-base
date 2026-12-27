@@ -140,6 +140,10 @@ func run() (runErr error) {
 	}
 	defer pool.Close()
 
+	if err := postgres.EnsureRuntimeRole(ctx, pool); err != nil {
+		return err
+	}
+
 	if tel.Enabled {
 		poolMetrics, err := postgres.RegisterPoolMetrics(pool, tel.MeterProvider)
 		if err != nil {

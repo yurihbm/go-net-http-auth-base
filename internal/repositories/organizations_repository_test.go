@@ -2,7 +2,6 @@ package repositories_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	"go-net-http-auth-base/internal/domain"
@@ -23,12 +22,16 @@ func setupOrganizationsRepoTest(t *testing.T) organizationsRepoFixture {
 		t.Skip("Skipping repository tests in short mode.")
 	}
 
-	truncateTables(context.Background(), testDB)
+	truncateTables(context.Background(), ownerDB)
 
 	return organizationsRepoFixture{
-		repo:  repositories.NewOrganizationsPostgresRepository(testDB),
+		repo:  repositories.NewOrganizationsPostgresRepository(repositories.NewScopedDB(testDB)),
 		users: repositories.NewUsersPostgresRepository(testDB),
 	}
+}
+
+func as(user *domain.User) context.Context {
+	return domain.ContextWithActor(context.Background(), domain.Actor{UUID: user.UUID, Role: user.Role})
 }
 
 func (f organizationsRepoFixture) seedUser(t *testing.T, email string) *domain.User {
@@ -44,27 +47,41 @@ func (f organizationsRepoFixture) seedUser(t *testing.T, email string) *domain.U
 	return user
 }
 
-func (f organizationsRepoFixture) seedOrganization(t *testing.T, personalOwnerUUID string, members map[string]domain.OrganizationRole) *domain.Organization {
+func (f organizationsRepoFixture) seedAdmin(t *testing.T, email string) *domain.User {
 	t.Helper()
 
-	organization, err := f.repo.Create(context.Background(), domain.Organization{Name: "Acme", PersonalOwnerUUID: personalOwnerUUID})
+	admin, err := f.users.UpdateRole(context.Background(), f.seedUser(t, email).UUID, domain.RoleAdmin)
 	require.NoError(t, err)
-	for userUUID, role := range members {
-		_, err := f.repo.AddMember(context.Background(), domain.OrganizationMember{
-			OrganizationUUID: organization.UUID,
-			UserUUID:         userUUID,
+	return admin
+}
+
+// seedOrganization creates an organization owned by owner (personal when
+// personal is true) and adds the other members as the owner.
+func (f organizationsRepoFixture) seedOrganization(t *testing.T, owner *domain.User, personal bool, members map[*domain.User]domain.OrganizationRole) *domain.Organization {
+	t.Helper()
+
+	organization := domain.Organization{Name: "Acme"}
+	if personal {
+		organization.PersonalOwnerUUID = owner.UUID
+	}
+	created, err := f.repo.CreateWithOwner(as(owner), organization, owner.UUID)
+	require.NoError(t, err)
+	for member, role := range members {
+		_, err := f.repo.AddMember(as(owner), domain.OrganizationMember{
+			OrganizationUUID: created.UUID,
+			UserUUID:         member.UUID,
 			Role:             role,
 		})
 		require.NoError(t, err)
 	}
-	return organization
+	return created
 }
 
-func (f organizationsRepoFixture) organizationExists(t *testing.T, organizationUUID string) bool {
+func organizationExists(t *testing.T, organizationUUID string) bool {
 	t.Helper()
 
 	var exists bool
-	err := testDB.QueryRow(context.Background(), "SELECT EXISTS (SELECT 1 FROM organizations WHERE uuid = $1)", organizationUUID).Scan(&exists)
+	err := ownerDB.QueryRow(context.Background(), "SELECT EXISTS (SELECT 1 FROM organizations WHERE uuid = $1)", organizationUUID).Scan(&exists)
 	require.NoError(t, err)
 	return exists
 }
@@ -75,12 +92,13 @@ func TestNewOrganizationsPostgresRepository(t *testing.T) {
 	})
 }
 
-func TestOrganizationsPostgresRepository_Create(t *testing.T) {
+func TestOrganizationsPostgresRepository_CreateWithOwner(t *testing.T) {
 	f := setupOrganizationsRepoTest(t)
-	ctx := context.Background()
 
-	t.Run("success - shared organization", func(t *testing.T) {
-		organization, err := f.repo.Create(ctx, domain.Organization{Name: "Acme"})
+	t.Run("success - shared organization with its owner", func(t *testing.T) {
+		owner := f.seedUser(t, "owner@example.com")
+
+		organization, err := f.repo.CreateWithOwner(as(owner), domain.Organization{Name: "Acme"}, owner.UUID)
 
 		require.NoError(t, err)
 		assert.NotEmpty(t, organization.UUID)
@@ -89,12 +107,15 @@ func TestOrganizationsPostgresRepository_Create(t *testing.T) {
 		assert.Empty(t, organization.PersonalOwnerUUID)
 		assert.NotZero(t, organization.CreatedAt)
 		assert.NotZero(t, organization.UpdatedAt)
+		member, err := f.repo.FindMember(as(owner), organization.UUID, owner.UUID)
+		require.NoError(t, err)
+		assert.Equal(t, domain.OrganizationRoleOwner, member.Role)
 	})
 
 	t.Run("success - personal organization", func(t *testing.T) {
 		owner := f.seedUser(t, "personal@example.com")
 
-		organization, err := f.repo.Create(ctx, domain.Organization{Name: "Personal", PersonalOwnerUUID: owner.UUID})
+		organization, err := f.repo.CreateWithOwner(as(owner), domain.Organization{Name: "Personal", PersonalOwnerUUID: owner.UUID}, owner.UUID)
 
 		require.NoError(t, err)
 		assert.True(t, organization.Personal)
@@ -103,9 +124,9 @@ func TestOrganizationsPostgresRepository_Create(t *testing.T) {
 
 	t.Run("error - second personal organization for the same user", func(t *testing.T) {
 		owner := f.seedUser(t, "twice@example.com")
-		f.seedOrganization(t, owner.UUID, nil)
+		f.seedOrganization(t, owner, true, nil)
 
-		organization, err := f.repo.Create(ctx, domain.Organization{Name: "Again", PersonalOwnerUUID: owner.UUID})
+		organization, err := f.repo.CreateWithOwner(as(owner), domain.Organization{Name: "Again", PersonalOwnerUUID: owner.UUID}, owner.UUID)
 
 		var conflictErr *domain.ConflictError
 		require.ErrorAs(t, err, &conflictErr)
@@ -113,23 +134,57 @@ func TestOrganizationsPostgresRepository_Create(t *testing.T) {
 		assert.Nil(t, organization)
 	})
 
-	t.Run("error - personal owner does not exist", func(t *testing.T) {
-		organization, err := f.repo.Create(ctx, domain.Organization{Name: "Ghost", PersonalOwnerUUID: uuid.NewString()})
+	t.Run("error - the owner is not the current user", func(t *testing.T) {
+		owner := f.seedUser(t, "victim@example.com")
+		other := f.seedUser(t, "attacker@example.com")
 
-		var notFoundErr *domain.NotFoundError
-		require.ErrorAs(t, err, &notFoundErr)
+		organization, err := f.repo.CreateWithOwner(as(other), domain.Organization{Name: "Acme"}, owner.UUID)
+
+		var forbiddenErr *domain.ForbiddenError
+		require.ErrorAs(t, err, &forbiddenErr)
+		assert.Equal(t, "organizations.forbidden", forbiddenErr.Error())
+		assert.Nil(t, organization)
+	})
+
+	t.Run("error - no current user", func(t *testing.T) {
+		owner := f.seedUser(t, "anonymous@example.com")
+
+		organization, err := f.repo.CreateWithOwner(context.Background(), domain.Organization{Name: "Acme"}, owner.UUID)
+
+		var forbiddenErr *domain.ForbiddenError
+		require.ErrorAs(t, err, &forbiddenErr)
+		assert.Nil(t, organization)
+	})
+
+	t.Run("error - a personal organization of someone else", func(t *testing.T) {
+		owner := f.seedUser(t, "self@example.com")
+		other := f.seedUser(t, "someone@example.com")
+
+		organization, err := f.repo.CreateWithOwner(as(owner), domain.Organization{Name: "Acme", PersonalOwnerUUID: other.UUID}, owner.UUID)
+
+		var forbiddenErr *domain.ForbiddenError
+		require.ErrorAs(t, err, &forbiddenErr)
+		assert.Nil(t, organization)
+	})
+
+	t.Run("error - invalid owner uuid", func(t *testing.T) {
+		organization, err := f.repo.CreateWithOwner(context.Background(), domain.Organization{Name: "Invalid"}, "not-a-uuid")
+
+		var validationErr *domain.ValidationError
+		require.ErrorAs(t, err, &validationErr)
 		assert.Nil(t, organization)
 	})
 
 	t.Run("error - invalid personal owner uuid", func(t *testing.T) {
-		organization, err := f.repo.Create(ctx, domain.Organization{Name: "Invalid", PersonalOwnerUUID: "not-a-uuid"})
+		organization, err := f.repo.CreateWithOwner(context.Background(), domain.Organization{Name: "Invalid", PersonalOwnerUUID: "not-a-uuid"}, uuid.NewString())
 
-		require.Error(t, err)
+		var validationErr *domain.ValidationError
+		require.ErrorAs(t, err, &validationErr)
 		assert.Nil(t, organization)
 	})
 
 	t.Run("error - canceled context", func(t *testing.T) {
-		organization, err := f.repo.Create(canceledContext(), domain.Organization{Name: "Acme"})
+		organization, err := f.repo.CreateWithOwner(canceledContext(), domain.Organization{Name: "Acme"}, uuid.NewString())
 
 		var internalErr *domain.InternalServerError
 		require.ErrorAs(t, err, &internalErr)
@@ -139,23 +194,71 @@ func TestOrganizationsPostgresRepository_Create(t *testing.T) {
 
 func TestOrganizationsPostgresRepository_FindPersonalByOwner(t *testing.T) {
 	f := setupOrganizationsRepoTest(t)
-	ctx := context.Background()
 
 	t.Run("success", func(t *testing.T) {
 		owner := f.seedUser(t, "owner@example.com")
-		personal := f.seedOrganization(t, owner.UUID, nil)
+		personal := f.seedOrganization(t, owner, true, nil)
 
-		organization, err := f.repo.FindPersonalByOwner(ctx, owner.UUID)
+		organization, err := f.repo.FindPersonalByOwner(as(owner), owner.UUID)
 
 		require.NoError(t, err)
 		assert.Equal(t, personal.UUID, organization.UUID)
 		assert.True(t, organization.Personal)
 	})
 
+	t.Run("success - an admin sees the personal organization of another user", func(t *testing.T) {
+		owner := f.seedUser(t, "admin-target@example.com")
+		personal := f.seedOrganization(t, owner, true, nil)
+		admin := f.seedAdmin(t, "admin@example.com")
+
+		organization, err := f.repo.FindPersonalByOwner(as(admin), owner.UUID)
+
+		require.NoError(t, err)
+		assert.Equal(t, personal.UUID, organization.UUID)
+	})
+
+	t.Run("error - another user does not see it", func(t *testing.T) {
+		owner := f.seedUser(t, "private@example.com")
+		f.seedOrganization(t, owner, true, nil)
+		other := f.seedUser(t, "curious@example.com")
+
+		organization, err := f.repo.FindPersonalByOwner(as(other), owner.UUID)
+
+		var notFoundErr *domain.NotFoundError
+		require.ErrorAs(t, err, &notFoundErr)
+		assert.Nil(t, organization)
+	})
+
+	t.Run("error - without a current user nothing is visible", func(t *testing.T) {
+		owner := f.seedUser(t, "hidden@example.com")
+		f.seedOrganization(t, owner, true, nil)
+
+		organization, err := f.repo.FindPersonalByOwner(context.Background(), owner.UUID)
+
+		var notFoundErr *domain.NotFoundError
+		require.ErrorAs(t, err, &notFoundErr)
+		assert.Nil(t, organization)
+	})
+
+	t.Run("error - a demoted admin loses access at once", func(t *testing.T) {
+		owner := f.seedUser(t, "demotion-target@example.com")
+		f.seedOrganization(t, owner, true, nil)
+		admin := f.seedAdmin(t, "demoted@example.com")
+		ctx := as(admin)
+		_, err := f.users.UpdateRole(context.Background(), admin.UUID, domain.RoleUser)
+		require.NoError(t, err)
+
+		organization, err := f.repo.FindPersonalByOwner(ctx, owner.UUID)
+
+		var notFoundErr *domain.NotFoundError
+		require.ErrorAs(t, err, &notFoundErr)
+		assert.Nil(t, organization)
+	})
+
 	t.Run("error - not found", func(t *testing.T) {
 		user := f.seedUser(t, "no-personal@example.com")
 
-		organization, err := f.repo.FindPersonalByOwner(ctx, user.UUID)
+		organization, err := f.repo.FindPersonalByOwner(as(user), user.UUID)
 
 		var notFoundErr *domain.NotFoundError
 		require.ErrorAs(t, err, &notFoundErr)
@@ -163,20 +266,17 @@ func TestOrganizationsPostgresRepository_FindPersonalByOwner(t *testing.T) {
 		assert.Nil(t, organization)
 	})
 
-	t.Run("error - not found after the owner is deleted", func(t *testing.T) {
+	t.Run("error - deleted with its owner", func(t *testing.T) {
 		owner := f.seedUser(t, "deleted@example.com")
-		f.seedOrganization(t, owner.UUID, map[string]domain.OrganizationRole{owner.UUID: domain.OrganizationRoleOwner})
-		require.NoError(t, f.users.Delete(ctx, owner.UUID))
+		personal := f.seedOrganization(t, owner, true, nil)
 
-		organization, err := f.repo.FindPersonalByOwner(ctx, owner.UUID)
+		require.NoError(t, f.users.Delete(context.Background(), owner.UUID))
 
-		var notFoundErr *domain.NotFoundError
-		require.ErrorAs(t, err, &notFoundErr)
-		assert.Nil(t, organization)
+		assert.False(t, organizationExists(t, personal.UUID))
 	})
 
 	t.Run("error - invalid uuid", func(t *testing.T) {
-		organization, err := f.repo.FindPersonalByOwner(ctx, "not-a-uuid")
+		organization, err := f.repo.FindPersonalByOwner(context.Background(), "not-a-uuid")
 
 		require.Error(t, err)
 		assert.Nil(t, organization)
@@ -185,13 +285,13 @@ func TestOrganizationsPostgresRepository_FindPersonalByOwner(t *testing.T) {
 
 func TestOrganizationsPostgresRepository_AddMember(t *testing.T) {
 	f := setupOrganizationsRepoTest(t)
-	ctx := context.Background()
 
-	t.Run("success", func(t *testing.T) {
+	t.Run("success - added by the owner", func(t *testing.T) {
+		owner := f.seedUser(t, "owner@example.com")
 		user := f.seedUser(t, "member@example.com")
-		organization := f.seedOrganization(t, "", nil)
+		organization := f.seedOrganization(t, owner, false, nil)
 
-		member, err := f.repo.AddMember(ctx, domain.OrganizationMember{
+		member, err := f.repo.AddMember(as(owner), domain.OrganizationMember{
 			OrganizationUUID: organization.UUID,
 			UserUUID:         user.UUID,
 			Role:             domain.OrganizationRoleEditor,
@@ -205,10 +305,11 @@ func TestOrganizationsPostgresRepository_AddMember(t *testing.T) {
 	})
 
 	t.Run("error - already a member", func(t *testing.T) {
+		owner := f.seedUser(t, "dup-owner@example.com")
 		user := f.seedUser(t, "duplicate@example.com")
-		organization := f.seedOrganization(t, "", map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleViewer})
+		organization := f.seedOrganization(t, owner, false, map[*domain.User]domain.OrganizationRole{user: domain.OrganizationRoleViewer})
 
-		member, err := f.repo.AddMember(ctx, domain.OrganizationMember{
+		member, err := f.repo.AddMember(as(owner), domain.OrganizationMember{
 			OrganizationUUID: organization.UUID,
 			UserUUID:         user.UUID,
 			Role:             domain.OrganizationRoleEditor,
@@ -220,10 +321,27 @@ func TestOrganizationsPostgresRepository_AddMember(t *testing.T) {
 		assert.Nil(t, member)
 	})
 
+	t.Run("error - a non-member cannot join on their own", func(t *testing.T) {
+		owner := f.seedUser(t, "closed-owner@example.com")
+		intruder := f.seedUser(t, "intruder@example.com")
+		organization := f.seedOrganization(t, owner, false, nil)
+
+		member, err := f.repo.AddMember(as(intruder), domain.OrganizationMember{
+			OrganizationUUID: organization.UUID,
+			UserUUID:         intruder.UUID,
+			Role:             domain.OrganizationRoleOwner,
+		})
+
+		var notFoundErr *domain.NotFoundError
+		require.ErrorAs(t, err, &notFoundErr)
+		assert.Equal(t, "organizations.notFound", notFoundErr.Error())
+		assert.Nil(t, member)
+	})
+
 	t.Run("error - organization does not exist", func(t *testing.T) {
 		user := f.seedUser(t, "orphan@example.com")
 
-		member, err := f.repo.AddMember(ctx, domain.OrganizationMember{
+		member, err := f.repo.AddMember(as(user), domain.OrganizationMember{
 			OrganizationUUID: uuid.NewString(),
 			UserUUID:         user.UUID,
 			Role:             domain.OrganizationRoleViewer,
@@ -235,7 +353,7 @@ func TestOrganizationsPostgresRepository_AddMember(t *testing.T) {
 	})
 
 	t.Run("error - invalid organization uuid", func(t *testing.T) {
-		member, err := f.repo.AddMember(ctx, domain.OrganizationMember{OrganizationUUID: "not-a-uuid", UserUUID: uuid.NewString()})
+		member, err := f.repo.AddMember(context.Background(), domain.OrganizationMember{OrganizationUUID: "not-a-uuid", UserUUID: uuid.NewString()})
 
 		require.Error(t, err)
 		assert.Nil(t, member)
@@ -244,23 +362,24 @@ func TestOrganizationsPostgresRepository_AddMember(t *testing.T) {
 
 func TestOrganizationsPostgresRepository_FindMember(t *testing.T) {
 	f := setupOrganizationsRepoTest(t)
-	ctx := context.Background()
 
-	t.Run("success", func(t *testing.T) {
-		user := f.seedUser(t, "found@example.com")
-		organization := f.seedOrganization(t, "", map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleOwner})
+	t.Run("success - a member sees another member", func(t *testing.T) {
+		owner := f.seedUser(t, "owner@example.com")
+		viewer := f.seedUser(t, "viewer@example.com")
+		organization := f.seedOrganization(t, owner, false, map[*domain.User]domain.OrganizationRole{viewer: domain.OrganizationRoleViewer})
 
-		member, err := f.repo.FindMember(ctx, organization.UUID, user.UUID)
+		member, err := f.repo.FindMember(as(viewer), organization.UUID, owner.UUID)
 
 		require.NoError(t, err)
 		assert.Equal(t, domain.OrganizationRoleOwner, member.Role)
 	})
 
 	t.Run("error - not a member", func(t *testing.T) {
+		owner := f.seedUser(t, "lonely@example.com")
 		user := f.seedUser(t, "outsider@example.com")
-		organization := f.seedOrganization(t, "", nil)
+		organization := f.seedOrganization(t, owner, false, nil)
 
-		member, err := f.repo.FindMember(ctx, organization.UUID, user.UUID)
+		member, err := f.repo.FindMember(as(owner), organization.UUID, user.UUID)
 
 		var notFoundErr *domain.NotFoundError
 		require.ErrorAs(t, err, &notFoundErr)
@@ -268,22 +387,34 @@ func TestOrganizationsPostgresRepository_FindMember(t *testing.T) {
 		assert.Nil(t, member)
 	})
 
-	t.Run("error - not found after the user is deleted", func(t *testing.T) {
-		user := f.seedUser(t, "gone@example.com")
-		other := f.seedUser(t, "stays@example.com")
-		organization := f.seedOrganization(t, "", map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleEditor, other.UUID: domain.OrganizationRoleOwner})
-		require.NoError(t, f.users.Delete(ctx, user.UUID))
+	t.Run("error - an outsider does not see the members", func(t *testing.T) {
+		owner := f.seedUser(t, "secret-owner@example.com")
+		outsider := f.seedUser(t, "peeker@example.com")
+		organization := f.seedOrganization(t, owner, false, nil)
 
-		member, err := f.repo.FindMember(ctx, organization.UUID, user.UUID)
+		member, err := f.repo.FindMember(as(outsider), organization.UUID, owner.UUID)
 
 		var notFoundErr *domain.NotFoundError
-		require.True(t, errors.As(err, &notFoundErr))
+		require.ErrorAs(t, err, &notFoundErr)
 		assert.Nil(t, member)
-		assert.True(t, f.organizationExists(t, organization.UUID))
+	})
+
+	t.Run("error - not found after the user is deleted", func(t *testing.T) {
+		owner := f.seedUser(t, "stays@example.com")
+		user := f.seedUser(t, "gone@example.com")
+		organization := f.seedOrganization(t, owner, false, map[*domain.User]domain.OrganizationRole{user: domain.OrganizationRoleEditor})
+		require.NoError(t, f.users.Delete(context.Background(), user.UUID))
+
+		member, err := f.repo.FindMember(as(owner), organization.UUID, user.UUID)
+
+		var notFoundErr *domain.NotFoundError
+		require.ErrorAs(t, err, &notFoundErr)
+		assert.Nil(t, member)
+		assert.True(t, organizationExists(t, organization.UUID))
 	})
 
 	t.Run("error - invalid user uuid", func(t *testing.T) {
-		member, err := f.repo.FindMember(ctx, uuid.NewString(), "not-a-uuid")
+		member, err := f.repo.FindMember(context.Background(), uuid.NewString(), "not-a-uuid")
 
 		require.Error(t, err)
 		assert.Nil(t, member)
@@ -292,51 +423,36 @@ func TestOrganizationsPostgresRepository_FindMember(t *testing.T) {
 
 func TestOrganizationsPostgresRepository_IsSoleOwnerWithMembers(t *testing.T) {
 	f := setupOrganizationsRepoTest(t)
-	ctx := context.Background()
 
 	cases := []struct {
-		name    string
-		members func(user, other *domain.User) map[string]domain.OrganizationRole
-		want    bool
+		name         string
+		userIsOwner  bool
+		otherRole    domain.OrganizationRole
+		otherIsAdded bool
+		want         bool
 	}{
-		{
-			name: "sole owner with another member",
-			members: func(user, other *domain.User) map[string]domain.OrganizationRole {
-				return map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleOwner, other.UUID: domain.OrganizationRoleViewer}
-			},
-			want: true,
-		},
-		{
-			name: "one of two owners",
-			members: func(user, other *domain.User) map[string]domain.OrganizationRole {
-				return map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleOwner, other.UUID: domain.OrganizationRoleOwner}
-			},
-			want: false,
-		},
-		{
-			name: "only member",
-			members: func(user, _ *domain.User) map[string]domain.OrganizationRole {
-				return map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleOwner}
-			},
-			want: false,
-		},
-		{
-			name: "editor of an organization owned by someone else",
-			members: func(user, other *domain.User) map[string]domain.OrganizationRole {
-				return map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleEditor, other.UUID: domain.OrganizationRoleOwner}
-			},
-			want: false,
-		},
+		{name: "sole owner with another member", userIsOwner: true, otherRole: domain.OrganizationRoleViewer, otherIsAdded: true, want: true},
+		{name: "one of two owners", userIsOwner: true, otherRole: domain.OrganizationRoleOwner, otherIsAdded: true, want: false},
+		{name: "only member", userIsOwner: true, want: false},
+		{name: "editor of an organization owned by someone else", userIsOwner: false, want: false},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			truncateTables(ctx, testDB)
+			truncateTables(context.Background(), ownerDB)
 			user := f.seedUser(t, "user@example.com")
 			other := f.seedUser(t, "other@example.com")
-			f.seedOrganization(t, "", tc.members(user, other))
+			if tc.userIsOwner {
+				members := map[*domain.User]domain.OrganizationRole{}
+				if tc.otherIsAdded {
+					members[other] = tc.otherRole
+				}
+				f.seedOrganization(t, user, false, members)
+			} else {
+				f.seedOrganization(t, other, false, map[*domain.User]domain.OrganizationRole{user: domain.OrganizationRoleEditor})
+			}
 
-			soleOwner, err := f.repo.IsSoleOwnerWithMembers(ctx, user.UUID)
+			soleOwner, err := f.repo.IsSoleOwnerWithMembers(as(user), user.UUID)
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, soleOwner)
@@ -344,18 +460,18 @@ func TestOrganizationsPostgresRepository_IsSoleOwnerWithMembers(t *testing.T) {
 	}
 
 	t.Run("personal organization is ignored", func(t *testing.T) {
-		truncateTables(ctx, testDB)
+		truncateTables(context.Background(), ownerDB)
 		user := f.seedUser(t, "user@example.com")
-		f.seedOrganization(t, user.UUID, map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleOwner})
+		f.seedOrganization(t, user, true, nil)
 
-		soleOwner, err := f.repo.IsSoleOwnerWithMembers(ctx, user.UUID)
+		soleOwner, err := f.repo.IsSoleOwnerWithMembers(as(user), user.UUID)
 
 		require.NoError(t, err)
 		assert.False(t, soleOwner)
 	})
 
 	t.Run("error - invalid uuid", func(t *testing.T) {
-		_, err := f.repo.IsSoleOwnerWithMembers(ctx, "not-a-uuid")
+		_, err := f.repo.IsSoleOwnerWithMembers(context.Background(), "not-a-uuid")
 
 		require.Error(t, err)
 	})
@@ -363,27 +479,39 @@ func TestOrganizationsPostgresRepository_IsSoleOwnerWithMembers(t *testing.T) {
 
 func TestOrganizationsPostgresRepository_DeleteSharedWithOnlyMember(t *testing.T) {
 	f := setupOrganizationsRepoTest(t)
-	ctx := context.Background()
 
 	t.Run("success - deletes only shared organizations where the user is alone", func(t *testing.T) {
+		truncateTables(context.Background(), ownerDB)
 		user := f.seedUser(t, "user@example.com")
 		other := f.seedUser(t, "other@example.com")
-		personal := f.seedOrganization(t, user.UUID, map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleOwner})
-		alone := f.seedOrganization(t, "", map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleOwner})
-		shared := f.seedOrganization(t, "", map[string]domain.OrganizationRole{user.UUID: domain.OrganizationRoleOwner, other.UUID: domain.OrganizationRoleOwner})
-		unrelated := f.seedOrganization(t, "", map[string]domain.OrganizationRole{other.UUID: domain.OrganizationRoleOwner})
+		personal := f.seedOrganization(t, user, true, nil)
+		alone := f.seedOrganization(t, user, false, nil)
+		shared := f.seedOrganization(t, user, false, map[*domain.User]domain.OrganizationRole{other: domain.OrganizationRoleOwner})
+		unrelated := f.seedOrganization(t, other, false, nil)
 
-		err := f.repo.DeleteSharedWithOnlyMember(ctx, user.UUID)
+		err := f.repo.DeleteSharedWithOnlyMember(as(user), user.UUID)
 
 		require.NoError(t, err)
-		assert.True(t, f.organizationExists(t, personal.UUID))
-		assert.False(t, f.organizationExists(t, alone.UUID))
-		assert.True(t, f.organizationExists(t, shared.UUID))
-		assert.True(t, f.organizationExists(t, unrelated.UUID))
+		assert.True(t, organizationExists(t, personal.UUID))
+		assert.False(t, organizationExists(t, alone.UUID))
+		assert.True(t, organizationExists(t, shared.UUID))
+		assert.True(t, organizationExists(t, unrelated.UUID))
+	})
+
+	t.Run("success - another user cannot delete them", func(t *testing.T) {
+		truncateTables(context.Background(), ownerDB)
+		user := f.seedUser(t, "user@example.com")
+		other := f.seedUser(t, "other@example.com")
+		alone := f.seedOrganization(t, user, false, nil)
+
+		err := f.repo.DeleteSharedWithOnlyMember(as(other), user.UUID)
+
+		require.NoError(t, err)
+		assert.True(t, organizationExists(t, alone.UUID))
 	})
 
 	t.Run("error - invalid uuid", func(t *testing.T) {
-		err := f.repo.DeleteSharedWithOnlyMember(ctx, "not-a-uuid")
+		err := f.repo.DeleteSharedWithOnlyMember(context.Background(), "not-a-uuid")
 
 		require.Error(t, err)
 	})

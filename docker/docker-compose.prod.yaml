@@ -35,8 +35,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
       interval: 10s
@@ -50,12 +53,12 @@ services:
     image: migrate/migrate:v4.20.1
     container_name: ${PROJECT_NAME:-auth-base}-migrate-prod
     environment:
-      DATABASE_URL: ${DATABASE_URL}
+      MIGRATE_DATABASE_URL: ${MIGRATE_DATABASE_URL}
     volumes:
       - ../postgres/migrations:/migrations
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - 'migrate -database "$$DATABASE_URL" -path /migrations up'
+      - 'migrate -database "$$MIGRATE_DATABASE_URL" -path /migrations up'
     depends_on:
       db:
         condition: service_healthy
