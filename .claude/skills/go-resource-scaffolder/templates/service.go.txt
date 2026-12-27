@@ -7,34 +7,34 @@ import (
 )
 
 type {{resources}}Service struct {
-	repo domain.{{Resources}}Repository
+	repository domain.{{Resources}}Repository
 }
 
-func New{{Resources}}Service(repo domain.{{Resources}}Repository) domain.{{Resources}}Service {
-	return &{{resources}}Service{repo: repo}
+func New{{Resources}}Service(repository domain.{{Resources}}Repository) domain.{{Resources}}Service {
+	return &{{resources}}Service{repository: repository}
 }
 
 func (s *{{resources}}Service) GetByUUID(ctx context.Context, uuid string) (*domain.{{Resource}}, error) {
-	return s.repo.FindByUUID(ctx, uuid)
+	return s.repository.FindByUUID(ctx, uuid)
 }
 
 func (s *{{resources}}Service) Create(ctx context.Context, dto domain.Create{{Resource}}DTO) (*domain.{{Resource}}, error) {
 	// TODO: Map the DTO fields and apply the business rules.
 	entity := domain.{{Resource}}{}
 
-	return s.repo.Create(ctx, entity)
+	return s.repository.Create(ctx, entity)
 }
 
 func (s *{{resources}}Service) Update(ctx context.Context, uuid string, dto domain.{{Resource}}UpdateDTO) (*domain.{{Resource}}, error) {
-	entity, err := s.repo.FindByUUID(ctx, uuid)
+	entity, err := s.repository.FindByUUID(ctx, uuid)
 	if err != nil {
 		return nil, err
 	}
 
 	// TODO: Apply only the fields set in the DTO (pointer fields).
-	return s.repo.Update(ctx, *entity)
+	return s.repository.Update(ctx, *entity)
 }
 
 func (s *{{resources}}Service) Delete(ctx context.Context, uuid string) error {
-	return s.repo.Delete(ctx, uuid)
+	return s.repository.Delete(ctx, uuid)
 }

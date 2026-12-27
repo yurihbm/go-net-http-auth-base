@@ -98,7 +98,7 @@ func TestPendingSignupService_StartCredentials(t *testing.T) {
 
 - Integration Tests: Repository tests are integration tests that connect to a real database.
 - Scaffolding: Use `go-resource-scaffolder` to generate the boilerplate for these tests.
-- Test Database: `postgres.NewTestPool(ctx)` starts an ephemeral `postgres:18-alpine` container with testcontainers (only Docker is needed, no compose file or `migrate` CLI), applies `postgres/migrations` with `golang-migrate` as a library, sets `DATABASE_URL` and returns a pool plus a cleanup function. The host port is the first free one in `15432`–`15499` (override with `TEST_DB_PORT_START`/`TEST_DB_PORT_END`).
+- Test Database: `postgres.NewTestPool(ctx)` starts an ephemeral `postgres:18-alpine` container with testcontainers (only Docker is needed, no compose file or `migrate` CLI), applies `postgres/migrations` with `golang-migrate` as a library as the owner, creates a login role in `app_runtime`, sets `DATABASE_URL` to it and returns `*postgres.TestPools` (`App`, subject to row-level security like the API, and `Owner`, which bypasses it) plus a cleanup function. Each `TestMain` keeps them as `testDB` (app) and `ownerDB`: repositories and services under test use `testDB`; `truncateTables` and raw assertions on tables with RLS use `ownerDB`. Calls to repositories on `ScopedDB` pass a context with `domain.ContextWithActor`. The host port is the first free one in `15432`–`15499` (override with `TEST_DB_PORT_START`/`TEST_DB_PORT_END`).
 - TestMain Setup: One `TestMain` per package with integration tests (`internal/repositories/repositories_test.go`, `internal/infra`) calls `NewTestPool`, runs the tests and calls the cleanup.
 - Test Isolation: Truncate tables between tests using a `truncateTables()` helper function; add new tables to its list.
 - Short Mode: `TestMain` skips the container with `-short`, and each test calls `t.Skip` when `testing.Short()`.
@@ -114,11 +114,11 @@ func TestMain(m *testing.M) {
         os.Exit(m.Run())
     }
 
-    pool, cleanup, err := postgres.NewTestPool(context.Background())
+    pools, cleanup, err := postgres.NewTestPool(context.Background())
     if err != nil {
         log.Fatalf("Could not start testing database: %v", err)
     }
-    testDB = pool
+    testDB, ownerDB = pools.App, pools.Owner
 
     code := m.Run()
 

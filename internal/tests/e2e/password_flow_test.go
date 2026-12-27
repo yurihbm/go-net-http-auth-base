@@ -19,7 +19,7 @@ func TestPasswordResetFlow(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	user := seedUser(t)
 	phone := newClient(t)
@@ -82,7 +82,7 @@ func TestPasswordResetUnknownEmail(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	email := fmt.Sprintf("ghost-%s@example.com", uuid.Must(uuid.NewV7()).String())
 	browser := newClient(t)
@@ -115,7 +115,7 @@ func TestPasswordChangeFlow(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping e2e test in short mode")
 	}
-	truncateTables(t, context.Background(), testDB)
+	truncateTables(t, context.Background(), ownerDB)
 
 	user := seedUser(t)
 	phone, laptop := newClient(t), newClient(t)

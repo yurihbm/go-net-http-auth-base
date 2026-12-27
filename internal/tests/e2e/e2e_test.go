@@ -18,9 +18,11 @@ import (
 )
 
 var (
-	testDB    *pgxpool.Pool
-	serverURL string
-	mailbox   = newCapturingEmailProvider()
+	testDB                   *pgxpool.Pool
+	ownerDB                  *pgxpool.Pool
+	serverURL                string
+	organizationsDisabledURL string
+	mailbox                  = newCapturingEmailProvider()
 )
 
 func TestMain(m *testing.M) {
@@ -36,13 +38,14 @@ func run(m *testing.M) int {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	pool, cleanup, err := postgres.NewTestPool(ctx)
+	pools, cleanup, err := postgres.NewTestPool(ctx)
 	if err != nil {
 		log.Printf("Could not start testing database: %v", err)
 		return 1
 	}
 	defer cleanup()
-	testDB = pool
+	testDB, ownerDB = pools.App, pools.Owner
+	pool := pools.App
 
 	for key, value := range map[string]string{
 		"API_ENV":                           "development",
@@ -55,6 +58,8 @@ func run(m *testing.M) int {
 		"EMAIL_FROM":                        "noreply@example.com",
 		"EMAIL_CHANGE_REVERT_URL":           "http://app.test/revert-email-change",
 		"EMAIL_OAUTH_LINK_REVERT_URL":       "http://app.test/revert-oauth-link",
+		"ORGANIZATIONS_ENABLED":             "true",
+		"ORGANIZATION_INVITATION_URL":       "http://app.test/invitations",
 	} {
 		if err := os.Setenv(key, value); err != nil {
 			log.Printf("Could not set %s: %v", key, err)
@@ -88,6 +93,12 @@ func run(m *testing.M) int {
 	server := httptest.NewServer(factories.NewHandler(ctx, deps, cfg, tel))
 	defer server.Close()
 	serverURL = server.URL
+
+	disabledCfg := *cfg
+	disabledCfg.OrganizationsEnabled = false
+	disabledServer := httptest.NewServer(factories.NewHandler(ctx, deps, &disabledCfg, tel))
+	defer disabledServer.Close()
+	organizationsDisabledURL = disabledServer.URL
 
 	return m.Run()
 }

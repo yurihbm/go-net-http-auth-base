@@ -36,7 +36,7 @@ func TestPasswordService_ResetPassword(t *testing.T) {
 	setup := func(t *testing.T, deleteAllErr error) fixture {
 		t.Helper()
 		ctx := context.Background()
-		truncateTables(ctx, testDB)
+		truncateTables(ctx, ownerDB)
 
 		db := repositories.NewTxAwareDB(testDB)
 		usersRepo := repositories.NewUsersPostgresRepository(db)
@@ -169,7 +169,7 @@ func TestPasswordService_ChangePassword(t *testing.T) {
 	setup := func(t *testing.T, deleteOthersErr error) fixture {
 		t.Helper()
 		ctx := context.Background()
-		truncateTables(ctx, testDB)
+		truncateTables(ctx, ownerDB)
 
 		db := repositories.NewTxAwareDB(testDB)
 		usersRepo := repositories.NewUsersPostgresRepository(db)

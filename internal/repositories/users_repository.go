@@ -214,6 +214,18 @@ func (r *UsersPostgresRepository) RefundStepUpGuess(ctx context.Context, uuidStr
 	return nil
 }
 
+func (r *UsersPostgresRepository) LockByUUID(ctx context.Context, uuidStr string) error {
+	uuid, err := parseUsersUUID(uuidStr)
+	if err != nil {
+		return err
+	}
+
+	if err := r.q.LockUserByUUID(ctx, *uuid); err != nil {
+		return domain.NewInternalServerError("users.internalServerError", err)
+	}
+	return nil
+}
+
 func (r *UsersPostgresRepository) Delete(ctx context.Context, uuidStr string) error {
 	uuid, err := parseUsersUUID(uuidStr)
 	if err != nil {

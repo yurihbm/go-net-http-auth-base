@@ -23,7 +23,7 @@ func TestExpiredRecordsSweeper_RunMaintenance(t *testing.T) {
 
 	reset := func(t *testing.T) string {
 		t.Helper()
-		_, err := testDB.Exec(ctx, "TRUNCATE TABLE email_send_limits, password_resets, pending_signups, session_challenges, user_sessions, users RESTART IDENTITY CASCADE")
+		_, err := ownerDB.Exec(ctx, "TRUNCATE TABLE email_send_limits, password_resets, pending_signups, session_challenges, user_sessions, users RESTART IDENTITY CASCADE")
 		require.NoError(t, err)
 		var userUUID string
 		err = testDB.QueryRow(ctx,
@@ -101,6 +101,31 @@ func TestExpiredRecordsSweeper_RunMaintenance(t *testing.T) {
 			email, windowAgo.String(), failuresWindowStart,
 		)
 		require.NoError(t, err)
+	}
+
+	insertInvitations := func(t *testing.T, expired int, live int) {
+		t.Helper()
+		var organizationUUID string
+		require.NoError(t, ownerDB.QueryRow(ctx, "INSERT INTO organizations (name) VALUES ('Sweep') RETURNING uuid::text").Scan(&organizationUUID))
+		for i := range expired + live {
+			expiresIn := -time.Minute
+			if i >= expired {
+				expiresIn = time.Minute
+			}
+			_, err := ownerDB.Exec(ctx,
+				`INSERT INTO organization_invitations (organization_uuid, email, role, expires_at)
+				VALUES ($1, $2, 'viewer', now() + $3::interval)`,
+				organizationUUID, fmt.Sprintf("invitee-%d@example.com", i), expiresIn.String(),
+			)
+			require.NoError(t, err)
+		}
+	}
+
+	countInvitations := func(t *testing.T) int {
+		t.Helper()
+		var n int
+		require.NoError(t, ownerDB.QueryRow(ctx, "SELECT count(*) FROM organization_invitations").Scan(&n))
+		return n
 	}
 
 	count := func(t *testing.T, table string) int {
@@ -210,6 +235,15 @@ func TestExpiredRecordsSweeper_RunMaintenance(t *testing.T) {
 		require.NoError(t, sweeper.RunMaintenanceWithBatchSize(ctx, 3))
 
 		assert.Equal(t, 1, count(t, "password_resets"))
+	})
+
+	t.Run("deletes expired organization invitations and keeps live ones", func(t *testing.T) {
+		reset(t)
+		insertInvitations(t, 7, 1)
+
+		require.NoError(t, sweeper.RunMaintenanceWithBatchSize(ctx, 3))
+
+		assert.Equal(t, 1, countInvitations(t))
 	})
 
 	t.Run("deletes email send limits only when both windows expired", func(t *testing.T) {

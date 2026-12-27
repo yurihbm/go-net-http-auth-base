@@ -102,13 +102,15 @@ go-net-http-auth-base/
    cp .env.example .env
    ```
 
-   Edit `.env` with your configuration. `JWT_SECRET` (at least 32 characters), `DATABASE_URL` and `API_ENV` (`development` or `production`) are required by the API, and the dev compose file also needs `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` (`PROJECT_NAME` is optional and prefixes the container and volume names); see the Configuration section below for the rest.
+   Edit `.env` with your configuration. `JWT_SECRET` (at least 32 characters), `DATABASE_URL` and `API_ENV` (`development` or `production`) are required by the API, `MIGRATE_DATABASE_URL` by the migration targets, and the dev compose file also needs `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_DB_USER`, `APP_DB_PASSWORD`, `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` (`PROJECT_NAME` is optional and prefixes the container and volume names); see the Configuration section below for the rest.
 
 5. **Start the database**
 
    ```bash
    docker compose --env-file .env -f docker/docker-compose.dev.yaml up -d
    ```
+
+   A new data volume runs `docker/postgres/init/01-app-user.sh`, which creates the API's login role (`APP_DB_USER`, a member of `app_runtime`). For a volume created before that script existed, run `make db-app-user` once. The API connects as that role (`DATABASE_URL`) so row-level security applies, and refuses to start as a superuser, a `BYPASSRLS` role or the owner of the tables ([ADR-019](docs/adr/ADR-019-row-level-security.md)). Migrations run as the owner (`MIGRATE_DATABASE_URL`).
 
 6. **Run migrations**
 
@@ -203,7 +205,9 @@ All variables are read and validated once at startup in `config/config.go`; the 
 | `API_PORT`                                                               | `8080`                         | HTTP port                                                                                           |
 | `API_URL`                                                                | -                              | Public base URL, used to build the OAuth redirect URLs (`<API_URL>/auth/<provider>/callback`)       |
 | `JWT_SECRET`                                                             | **required**                   | HS256 signing secret, at least 32 characters                                                        |
-| `DATABASE_URL`                                                           | **required**                   | PostgreSQL connection string                                                                        |
+| `DATABASE_URL`                                                           | **required**                   | PostgreSQL connection string of the API, as a member of `app_runtime` (`APP_DB_USER`); never the owner or a superuser ([ADR-019](docs/adr/ADR-019-row-level-security.md)) |
+| `MIGRATE_DATABASE_URL`                                                   | - (**required** by `make migrate-*`, `make sqlc-gen` and the prod `migrate` service) | PostgreSQL connection string of the schema owner, used only to run migrations; the API never reads it |
+| `APP_DB_USER`, `APP_DB_PASSWORD`                                         | - (**required** by the compose `db` service) | Login role the init script creates for the API in `app_runtime`                            |
 | `DB_MAX_CONNS`, `DB_MIN_CONNS`                                           | `25`, `5`                      | Pool size                                                                                           |
 | `DB_MAX_CONN_LIFETIME`, `DB_MAX_CONN_IDLE_TIME`                          | `1h`, `30m`                    | Connection lifetimes                                                                                |
 | `DB_HEALTH_CHECK_PERIOD`, `DB_CONNECT_TIMEOUT`                           | `1m`, `15s`                    | Pool health check and connect timeout                                                               |
@@ -211,6 +215,7 @@ All variables are read and validated once at startup in `config/config.go`; the 
 | `DB_STATS_LOG_INTERVAL`                                                  | `30s`                          | Interval of the pool stats log                                                                      |
 | `SESSION_MAX_AGE`                                                        | `720h` (30 days)               | Absolute lifetime of a login session (never extended by refreshes)                                  |
 | `MAX_SESSIONS_PER_USER`                                                  | `10`                           | Sessions kept per user; the least recently used is evicted                                          |
+| `ORGANIZATIONS_ENABLED`                                                  | `false`                        | Registers the organization management routes (`/organizations*`, `GET /users/me/organizations`); the personal organization and the `X-Organization-ID` middleware exist either way ([ORGANIZATIONS.md](docs/ORGANIZATIONS.md)) |
 | `GOOGLE_CLIENT_ID`/`_SECRET`, `GITHUB_CLIENT_ID`/`_SECRET`, `MICROSOFT_CLIENT_ID`/`_SECRET` | -   | OAuth credentials                                                                                   |
 | `OAUTH_CALLBACK_ALLOW_LIST`                                              | - (**required** in production) | Comma-separated `redirect_uri` values accepted after OAuth (exact match); https only in production                            |
 | `CORS_ALLOWED_ORIGINS`, `CORS_ALLOWED_METHODS`                           | -                              | Comma-separated CORS allow lists (exact match); no `*` in production                                                      |
@@ -220,6 +225,7 @@ All variables are read and validated once at startup in `config/config.go`; the 
 | `RESEND_API_KEY`, `EMAIL_FROM`                                           | - (**required** outside development) | Resend credentials and sender; without a key, emails are only logged                          |
 | `EMAIL_CHANGE_REVERT_URL`                                                | - (**required** outside development) | Frontend URL that receives the "it wasn't me" revert token                                     |
 | `EMAIL_OAUTH_LINK_REVERT_URL`                                             | - (**required** outside development) | Frontend URL that receives the OAuth link undo token                                           |
+| `ORGANIZATION_INVITATION_URL`                                             | - (**required** outside development with `ORGANIZATIONS_ENABLED`) | Frontend page of the invitations, linked from the invitation email (no token)   |
 | `OTEL_*`                                                                 | see [Observability](#-observability) | OpenTelemetry export                                                                          |
 | `TEST_DB_PORT_START`, `TEST_DB_PORT_END`                                 | `15432`, `15499`               | Host port range for the integration test database container (tests only)                            |
 
@@ -227,7 +233,7 @@ All variables are read and validated once at startup in `config/config.go`; the 
 
 ### Docker for Development
 
-You may use the `docker/docker-compose.dev.yaml` file for development (it does not run the API itself; use `air`). It provides a local Postgres Database (localhost:5432), the pgAdmin application (localhost:5050) and the Grafana LGTM stack (Grafana at http://localhost:3000, default `admin`/`admin`; OTLP gRPC on 4317 and OTLP HTTP on 4318). Every port is bound to `127.0.0.1` only. You should provide a valid .env file and always pass it with `--env-file .env`: the compose files read it through `${VAR}` interpolation, so each container receives only the variables it needs (`POSTGRES_*` for the database, `DATABASE_URL` for `migrate`, `PGADMIN_DEFAULT_EMAIL`/`PGADMIN_DEFAULT_PASSWORD` for pgAdmin); only the API gets the whole file.
+You may use the `docker/docker-compose.dev.yaml` file for development (it does not run the API itself; use `air`). It provides a local Postgres Database (localhost:5432), the pgAdmin application (localhost:5050) and the Grafana LGTM stack (Grafana at http://localhost:3000, default `admin`/`admin`; OTLP gRPC on 4317 and OTLP HTTP on 4318). Every port is bound to `127.0.0.1` only. You should provide a valid .env file and always pass it with `--env-file .env`: the compose files read it through `${VAR}` interpolation, so each container receives only the variables it needs (`POSTGRES_*` and `APP_DB_*` for the database, `MIGRATE_DATABASE_URL` for `migrate`, `PGADMIN_DEFAULT_EMAIL`/`PGADMIN_DEFAULT_PASSWORD` for pgAdmin); only the API gets the whole file.
 
 ```bash
 docker compose --env-file .env -f docker/docker-compose.dev.yaml up -d --build  # Start services

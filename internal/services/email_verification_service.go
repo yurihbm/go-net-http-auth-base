@@ -15,14 +15,17 @@ type emailVerificationService struct {
 	emailProvider        domain.EmailProvider
 	emailChangeRevertURL string
 	oauthLinkRevertURL   string
+
+	organizationInvitationURL string
 }
 
-func NewEmailVerificationService(tokens domain.TokenService, emailProvider domain.EmailProvider, emailChangeRevertURL string, oauthLinkRevertURL string) domain.EmailVerificationService {
+func NewEmailVerificationService(tokens domain.TokenService, emailProvider domain.EmailProvider, emailChangeRevertURL string, oauthLinkRevertURL string, organizationInvitationURL string) domain.EmailVerificationService {
 	return &emailVerificationService{
-		tokens:               tokens,
-		emailProvider:        emailProvider,
-		emailChangeRevertURL: emailChangeRevertURL,
-		oauthLinkRevertURL:   oauthLinkRevertURL,
+		tokens:                    tokens,
+		emailProvider:             emailProvider,
+		emailChangeRevertURL:      emailChangeRevertURL,
+		oauthLinkRevertURL:        oauthLinkRevertURL,
+		organizationInvitationURL: organizationInvitationURL,
 	}
 }
 
@@ -106,6 +109,18 @@ func (s *emailVerificationService) SendPasswordChangedNotice(ctx context.Context
 		Subject: "Your password was changed",
 		Text:    "The password of your account was changed. If this wasn't you, reset your password right away to take back your account.",
 		HTML:    "<p>The password of your account was changed. If this wasn't you, reset your password right away to take back your account.</p>",
+	})
+}
+
+func (s *emailVerificationService) SendOrganizationInvitation(ctx context.Context, email string, organizationName string) error {
+	days := int(domain.OrganizationInvitationTTL.Hours() / 24)
+	return s.emailProvider.Send(ctx, domain.EmailMessage{
+		To:      email,
+		Subject: "You were invited to join " + organizationName,
+		Text: fmt.Sprintf("You were invited to join %s. Sign in or create an account with this email address to accept or decline the invitation: %s. The invitation expires in %d days.",
+			organizationName, s.organizationInvitationURL, days),
+		HTML: fmt.Sprintf(`<p>You were invited to join <strong>%s</strong>. <a href="%s">Sign in or create an account</a> with this email address to accept or decline the invitation. The invitation expires in %d days.</p>`,
+			html.EscapeString(organizationName), html.EscapeString(s.organizationInvitationURL), days),
 	})
 }
 

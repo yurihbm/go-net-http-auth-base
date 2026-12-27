@@ -150,6 +150,25 @@ Defined in `internal/domain/errors.go`, these types represent **what** went wron
 | `audit.invalidCursor` | `ValidationError` | `AuditRepository`: the pagination cursor is malformed |
 | `audit.internalServerError` | `InternalServerError` | Unexpected `AuditRepository` failures |
 | `audit.list.badRequest` | `ValidationError` | `AuditController.List`: invalid `limit`, date or cursor query parameter |
+| `users.delete.soleOrganizationOwner` | `ConflictError` | `UsersService.Delete`: the user is the only owner of a shared organization that has other members (promote another owner or remove the members first) |
+| `organizations.notFound` | `NotFoundError` | `OrganizationsRepository` (no rows, the organization of a new member does not exist, or row-level security rejected the new member because the caller is neither a member nor an admin) and `OrganizationsService.ResolveAccess` (the caller is not a member and not an admin, also for the `X-Organization-ID` header): the organization does not exist or is not visible |
+| `organizations.forbidden` | `ForbiddenError` | `OrganizationsRepository.CreateWithOwner`: the owner is not the current user of the transaction (`app_create_organization`, ADR-019); `OrganizationsService`: a member who is not an owner (and not an admin) tried to rename or delete the organization, change a role or remove another member |
+| `organizations.members.notFound` | `NotFoundError` | `OrganizationsRepository.FindMember`, `UpdateMemberRole`, `RemoveMember`: the user is not a member of the organization |
+| `organizations.members.lastOwner` | `ConflictError` | `OrganizationsService.UpdateMemberRole`/`RemoveMember`: the change would leave the organization without an owner (promote another owner first) |
+| `organizations.members.conflict` | `ConflictError` | `OrganizationsRepository.AddMember` and `OrganizationInvitationsRepository.Accept`: the user is already a member of the organization |
+| `organizations.invitations.notFound` | `NotFoundError` | `OrganizationInvitationsRepository`: the invitation does not exist, belongs to another organization, was sent to another email or expired; `Accept` also when the account or the organization is deleted while accepting |
+| `organizations.invitations.invalidUUID` | `ValidationError` | `OrganizationInvitationsRepository` and `OrganizationInvitationsController` (path): the invitation UUID is malformed |
+| `organizations.invitations.sendFailed` | `InternalServerError` | `OrganizationInvitationsService.Create`: the invitation email could not be sent; the invitation was deleted |
+| `organizations.invitations.list.badRequest` | `ValidationError` | `OrganizationInvitationsController.ListOrganizationInvitations`: invalid `limit` query parameter |
+| `organizations.personal.conflict` | `ConflictError` | `OrganizationsRepository.CreateWithOwner`: the user already has a personal organization |
+| `organizations.personal.delete` | `ConflictError` | `OrganizationsService.Delete`: the personal organization is deleted only with the account |
+| `organizations.personal.members` | `ConflictError` | `OrganizationsService.UpdateMemberRole`/`RemoveMember` and `OrganizationInvitationsService.Create`: the personal organization has only its owner, whose role never changes, and accepts no invitations |
+| `organizations.invalidUUID` | `ValidationError` | `OrganizationsRepository` and `OrganizationsController` (path): the organization UUID is malformed |
+| `organizations.invalidCursor` | `ValidationError` | `OrganizationsRepository.List`/`ListForUser`/`ListMembers` and `OrganizationInvitationsRepository.List`: the pagination cursor is malformed |
+| `organizations.header.invalid` | `ValidationError` | `OrganizationMiddleware`: the `X-Organization-ID` header is not a UUID |
+| `organizations.list.badRequest` | `ValidationError` | `OrganizationsController.ListOrganizations`/`ListMyOrganizations`: invalid `limit` query parameter |
+| `organizations.members.list.badRequest` | `ValidationError` | `OrganizationsController.ListOrganizationMembers`: invalid `limit` query parameter |
+| `organizations.internalServerError` | `InternalServerError` | Unexpected `OrganizationsRepository` failures |
 | `featureFlags.notFound` | `NotFoundError` | `FeatureFlagsRepository` (no rows, or the flag of an allow-list entry does not exist): the feature flag does not exist |
 | `featureFlags.users.notFound` | `NotFoundError` | `FeatureFlagsRepository.RemoveUser`: the user is not in the flag's allow-list |
 | `featureFlags.key.conflict` | `ConflictError` | `FeatureFlagsRepository.Create`: the key is already used by another flag |
