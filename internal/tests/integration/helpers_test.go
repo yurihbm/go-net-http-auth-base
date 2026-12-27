@@ -127,3 +127,28 @@ func pendingSignupAttempts(t *testing.T, pendingUUID string) int {
 	require.NoError(t, testDB.QueryRow(context.Background(), "SELECT attempts FROM pending_signups WHERE uuid = $1", pendingUUID).Scan(&attempts))
 	return attempts
 }
+
+type failingAddMemberOrganizationsRepository struct {
+	domain.OrganizationsRepository
+	err error
+}
+
+func (r failingAddMemberOrganizationsRepository) AddMember(context.Context, domain.OrganizationMember) (*domain.OrganizationMember, error) {
+	return nil, r.err
+}
+
+type failingDeleteUsersRepository struct {
+	domain.UsersRepository
+	err error
+}
+
+func (r failingDeleteUsersRepository) Delete(context.Context, string) error {
+	return r.err
+}
+
+func countRows(t *testing.T, table string) int {
+	t.Helper()
+	var count int
+	require.NoError(t, testDB.QueryRow(context.Background(), "SELECT count(*) FROM "+table).Scan(&count))
+	return count
+}

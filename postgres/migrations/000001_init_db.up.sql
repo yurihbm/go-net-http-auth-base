@@ -40,6 +40,41 @@ BEFORE UPDATE ON users
 FOR EACH ROW
 EXECUTE PROCEDURE update_updated_at_column();
 
+CREATE TYPE organization_role AS ENUM (
+    'owner',
+    'editor',
+    'viewer'
+);
+
+CREATE TABLE organizations (
+    uuid uuid DEFAULT uuidv7() NOT NULL PRIMARY KEY,
+    name text NOT NULL,
+    personal_owner_uuid uuid UNIQUE REFERENCES users (uuid) ON DELETE CASCADE,
+    created_at timestamptz DEFAULT now() NOT NULL,
+    updated_at timestamptz DEFAULT now() NOT NULL
+);
+
+CREATE TRIGGER update_organizations_updated_at
+BEFORE UPDATE ON organizations
+FOR EACH ROW
+EXECUTE PROCEDURE update_updated_at_column();
+
+CREATE TABLE organization_members (
+    organization_uuid uuid NOT NULL REFERENCES organizations (uuid) ON DELETE CASCADE,
+    user_uuid uuid NOT NULL REFERENCES users (uuid) ON DELETE CASCADE,
+    role organization_role NOT NULL,
+    created_at timestamptz DEFAULT now() NOT NULL,
+    updated_at timestamptz DEFAULT now() NOT NULL,
+    PRIMARY KEY (organization_uuid, user_uuid)
+);
+
+CREATE INDEX idx_organization_members_user ON organization_members (user_uuid, organization_uuid);
+
+CREATE TRIGGER update_organization_members_updated_at
+BEFORE UPDATE ON organization_members
+FOR EACH ROW
+EXECUTE PROCEDURE update_updated_at_column();
+
 CREATE TYPE oauth_provider AS ENUM (
     'google',
     'microsoft',

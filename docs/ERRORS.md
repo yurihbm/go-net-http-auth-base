@@ -150,6 +150,13 @@ Defined in `internal/domain/errors.go`, these types represent **what** went wron
 | `audit.invalidCursor` | `ValidationError` | `AuditRepository`: the pagination cursor is malformed |
 | `audit.internalServerError` | `InternalServerError` | Unexpected `AuditRepository` failures |
 | `audit.list.badRequest` | `ValidationError` | `AuditController.List`: invalid `limit`, date or cursor query parameter |
+| `users.delete.soleOrganizationOwner` | `ConflictError` | `UsersService.Delete`: the user is the only owner of a shared organization that has other members (promote another owner or remove the members first) |
+| `organizations.notFound` | `NotFoundError` | `OrganizationsRepository` (no rows, or the organization of a new member does not exist): the organization does not exist |
+| `organizations.members.notFound` | `NotFoundError` | `OrganizationsRepository.FindMember`: the user is not a member of the organization |
+| `organizations.members.conflict` | `ConflictError` | `OrganizationsRepository.AddMember`: the user is already a member of the organization |
+| `organizations.personal.conflict` | `ConflictError` | `OrganizationsRepository.Create`: the user already has a personal organization |
+| `organizations.invalidUUID` | `ValidationError` | `OrganizationsRepository`: the organization UUID is malformed |
+| `organizations.internalServerError` | `InternalServerError` | Unexpected `OrganizationsRepository` failures |
 | `featureFlags.notFound` | `NotFoundError` | `FeatureFlagsRepository` (no rows, or the flag of an allow-list entry does not exist): the feature flag does not exist |
 | `featureFlags.users.notFound` | `NotFoundError` | `FeatureFlagsRepository.RemoveUser`: the user is not in the flag's allow-list |
 | `featureFlags.key.conflict` | `ConflictError` | `FeatureFlagsRepository.Create`: the key is already used by another flag |

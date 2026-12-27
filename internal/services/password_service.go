@@ -13,20 +13,20 @@ import (
 )
 
 type passwordService struct {
-	resets     domain.PasswordResetRepository
-	users      domain.UsersRepository
-	sessions   domain.SessionsRepository
-	limiter    domain.EmailSendLimiter
-	transactor domain.Transactor
-	emails     domain.EmailVerificationService
-	hmacKey    []byte
-	now        func() time.Time
+	passwordResetRepository domain.PasswordResetRepository
+	usersRepository         domain.UsersRepository
+	sessionsRepository      domain.SessionsRepository
+	limiter                 domain.EmailSendLimiter
+	transactor              domain.Transactor
+	emails                  domain.EmailVerificationService
+	hmacKey                 []byte
+	now                     func() time.Time
 }
 
 func NewPasswordService(
-	resets domain.PasswordResetRepository,
-	users domain.UsersRepository,
-	sessions domain.SessionsRepository,
+	passwordResetRepository domain.PasswordResetRepository,
+	usersRepository domain.UsersRepository,
+	sessionsRepository domain.SessionsRepository,
 	limiter domain.EmailSendLimiter,
 	transactor domain.Transactor,
 	emails domain.EmailVerificationService,
@@ -34,14 +34,14 @@ func NewPasswordService(
 	now func() time.Time,
 ) domain.PasswordService {
 	return &passwordService{
-		resets:     resets,
-		users:      users,
-		sessions:   sessions,
-		limiter:    limiter,
-		transactor: transactor,
-		emails:     emails,
-		hmacKey:    hmacKey,
-		now:        now,
+		passwordResetRepository: passwordResetRepository,
+		usersRepository:         usersRepository,
+		sessionsRepository:      sessionsRepository,
+		limiter:                 limiter,
+		transactor:              transactor,
+		emails:                  emails,
+		hmacKey:                 hmacKey,
+		now:                     now,
 	}
 }
 
@@ -59,7 +59,7 @@ func (s *passwordService) RequestReset(ctx context.Context, email string) (strin
 		return "", domain.NewInternalServerError("auth.passwordReset.codeGenerationFailed", err)
 	}
 
-	user, err := s.users.FindByEmail(ctx, email)
+	user, err := s.usersRepository.FindByEmail(ctx, email)
 	if _, ok := errors.AsType[*domain.NotFoundError](err); ok {
 		return resetUUID.String(), nil
 	}
@@ -72,7 +72,7 @@ func (s *passwordService) RequestReset(ctx context.Context, email string) (strin
 		return "", domain.NewInternalServerError("auth.passwordReset.codeGenerationFailed", err)
 	}
 
-	created, err := s.resets.Create(ctx, domain.PasswordReset{
+	created, err := s.passwordResetRepository.Create(ctx, domain.PasswordReset{
 		UUID:         resetUUID.String(),
 		UserUUID:     user.UUID,
 		Email:        user.Email,
@@ -86,7 +86,7 @@ func (s *passwordService) RequestReset(ctx context.Context, email string) (strin
 
 	err = sendOrRollback(ctx, "auth.passwordReset.sendFailed",
 		func() error { return s.emails.SendPasswordResetCode(ctx, user.Email, code) },
-		func() error { return s.resets.Delete(ctx, created.UUID) },
+		func() error { return s.passwordResetRepository.Delete(ctx, created.UUID) },
 	)
 	if err != nil {
 		return "", err
@@ -95,14 +95,14 @@ func (s *passwordService) RequestReset(ctx context.Context, email string) (strin
 }
 
 func (s *passwordService) ResetPassword(ctx context.Context, resetUUID string, dto domain.ResetPasswordDTO) (*domain.User, error) {
-	reset, err := s.resets.FindByUUID(ctx, resetUUID)
+	reset, err := s.passwordResetRepository.FindByUUID(ctx, resetUUID)
 	if err != nil {
 		return nil, err
 	}
 
 	codeHash := s.hashCode(resetUUID, dto.Code)
 	err = guessCode(ctx, s.limiter, reset.Email, codeHash, domain.ErrPasswordResetInvalidCode, func() (string, error) {
-		attempted, err := s.resets.Attempt(ctx, resetUUID, domain.PasswordResetMaxAttempts)
+		attempted, err := s.passwordResetRepository.Attempt(ctx, resetUUID, domain.PasswordResetMaxAttempts)
 		if err != nil {
 			return "", err
 		}
@@ -119,21 +119,21 @@ func (s *passwordService) ResetPassword(ctx context.Context, resetUUID string, d
 
 	var updated *domain.User
 	err = s.transactor.WithinTx(ctx, func(ctx context.Context) error {
-		consumed, err := s.resets.Consume(ctx, resetUUID, codeHash)
+		consumed, err := s.passwordResetRepository.Consume(ctx, resetUUID, codeHash)
 		if err != nil {
 			return err
 		}
 
 		// The reset is bound to the email version it was requested for, so an
 		// email change in between makes it stop working.
-		updated, err = s.users.UpdatePassword(ctx, consumed.UserUUID, passwordHash, &consumed.EmailVersion)
+		updated, err = s.usersRepository.UpdatePassword(ctx, consumed.UserUUID, passwordHash, &consumed.EmailVersion)
 		if err != nil {
 			return err
 		}
-		if err := s.sessions.DeleteAllByUser(ctx, updated.UUID); err != nil {
+		if err := s.sessionsRepository.DeleteAllByUser(ctx, updated.UUID); err != nil {
 			return err
 		}
-		return s.resets.DeleteByUser(ctx, updated.UUID)
+		return s.passwordResetRepository.DeleteByUser(ctx, updated.UUID)
 	})
 	if err != nil {
 		return nil, err
@@ -156,14 +156,14 @@ func (s *passwordService) ChangePassword(ctx context.Context, actor domain.Actor
 	var updated *domain.User
 	err = s.transactor.WithinTx(ctx, func(ctx context.Context) error {
 		var err error
-		updated, err = s.users.UpdatePassword(ctx, actor.UUID, passwordHash, nil)
+		updated, err = s.usersRepository.UpdatePassword(ctx, actor.UUID, passwordHash, nil)
 		if err != nil {
 			return err
 		}
-		if err := s.sessions.DeleteOthersByUser(ctx, updated.UUID, sessionUUID); err != nil {
+		if err := s.sessionsRepository.DeleteOthersByUser(ctx, updated.UUID, sessionUUID); err != nil {
 			return err
 		}
-		return s.resets.DeleteByUser(ctx, updated.UUID)
+		return s.passwordResetRepository.DeleteByUser(ctx, updated.UUID)
 	})
 	if err != nil {
 		return err

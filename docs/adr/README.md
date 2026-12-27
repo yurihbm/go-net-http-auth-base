@@ -23,6 +23,7 @@ Status, Context, Decision and Consequences.
 | [ADR-015](ADR-015-http-edge-hardening.md)                   | HTTP Edge Hardening                                    | Accepted |
 | [ADR-016](ADR-016-injected-clock-in-services.md)            | Injected Clock in Services                             | Accepted |
 | [ADR-017](ADR-017-feature-flags.md)                         | Feature Flags                                          | Accepted |
+| [ADR-018](ADR-018-organizations.md)                         | Organizations                                          | Accepted |
 
 ## Writing a new ADR
 
