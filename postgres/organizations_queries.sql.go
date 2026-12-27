@@ -37,6 +37,69 @@ func (q *Queries) AddOrganizationMember(ctx context.Context, arg AddOrganization
 	return i, err
 }
 
+const countOrganizationMembers = `-- name: CountOrganizationMembers :one
+SELECT
+    COUNT(*)
+FROM
+    organization_members
+WHERE
+    organization_uuid = $1
+`
+
+func (q *Queries) CountOrganizationMembers(ctx context.Context, organizationUuid pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrganizationMembers, organizationUuid)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countOrganizationOwners = `-- name: CountOrganizationOwners :one
+SELECT
+    COUNT(*)
+FROM
+    organization_members
+WHERE
+    organization_uuid = $1
+    AND role = 'owner'
+`
+
+func (q *Queries) CountOrganizationOwners(ctx context.Context, organizationUuid pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrganizationOwners, organizationUuid)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countOrganizations = `-- name: CountOrganizations :one
+SELECT
+    COUNT(*)
+FROM
+    organizations
+`
+
+func (q *Queries) CountOrganizations(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrganizations)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countOrganizationsForUser = `-- name: CountOrganizationsForUser :one
+SELECT
+    COUNT(*)
+FROM
+    organization_members
+WHERE
+    user_uuid = $1
+`
+
+func (q *Queries) CountOrganizationsForUser(ctx context.Context, userUuid pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrganizationsForUser, userUuid)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createOrganizationWithOwner = `-- name: CreateOrganizationWithOwner :one
 SELECT
     uuid, name, personal_owner_uuid, created_at, updated_at
@@ -63,6 +126,19 @@ func (q *Queries) CreateOrganizationWithOwner(ctx context.Context, arg CreateOrg
 	return i, err
 }
 
+const deleteOrganization = `-- name: DeleteOrganization :execrows
+DELETE FROM organizations
+WHERE uuid = $1
+`
+
+func (q *Queries) DeleteOrganization(ctx context.Context, uuid pgtype.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteOrganization, uuid)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const deleteSharedOrganizationsWithOnlyMember = `-- name: DeleteSharedOrganizationsWithOnlyMember :exec
 DELETE FROM organizations o
 WHERE o.personal_owner_uuid IS NULL
@@ -87,6 +163,28 @@ WHERE o.personal_owner_uuid IS NULL
 func (q *Queries) DeleteSharedOrganizationsWithOnlyMember(ctx context.Context, userUuid pgtype.UUID) error {
 	_, err := q.db.Exec(ctx, deleteSharedOrganizationsWithOnlyMember, userUuid)
 	return err
+}
+
+const getOrganizationByUUID = `-- name: GetOrganizationByUUID :one
+SELECT
+    uuid, name, personal_owner_uuid, created_at, updated_at
+FROM
+    organizations
+WHERE
+    uuid = $1
+`
+
+func (q *Queries) GetOrganizationByUUID(ctx context.Context, uuid pgtype.UUID) (Organization, error) {
+	row := q.db.QueryRow(ctx, getOrganizationByUUID, uuid)
+	var i Organization
+	err := row.Scan(
+		&i.Uuid,
+		&i.Name,
+		&i.PersonalOwnerUuid,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const getOrganizationMember = `-- name: GetOrganizationMember :one
@@ -175,4 +273,280 @@ func (q *Queries) IsSoleOwnerOfOrganizationWithMembers(ctx context.Context, user
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const listOrganizationMembers = `-- name: ListOrganizationMembers :many
+SELECT
+    m.organization_uuid, m.user_uuid, m.role, m.created_at, m.updated_at,
+    u.name,
+    u.email
+FROM
+    organization_members m
+    JOIN users u ON u.uuid = m.user_uuid
+WHERE
+    m.organization_uuid = $1
+    AND ($2::uuid IS NULL
+        OR m.user_uuid < $2)
+ORDER BY
+    m.user_uuid DESC
+LIMIT $3
+`
+
+type ListOrganizationMembersParams struct {
+	OrganizationUuid pgtype.UUID
+	Cursor           pgtype.UUID
+	PageSize         int64
+}
+
+type ListOrganizationMembersRow struct {
+	OrganizationMember OrganizationMember
+	Name               string
+	Email              string
+}
+
+func (q *Queries) ListOrganizationMembers(ctx context.Context, arg ListOrganizationMembersParams) ([]ListOrganizationMembersRow, error) {
+	rows, err := q.db.Query(ctx, listOrganizationMembers, arg.OrganizationUuid, arg.Cursor, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListOrganizationMembersRow
+	for rows.Next() {
+		var i ListOrganizationMembersRow
+		if err := rows.Scan(
+			&i.OrganizationMember.OrganizationUuid,
+			&i.OrganizationMember.UserUuid,
+			&i.OrganizationMember.Role,
+			&i.OrganizationMember.CreatedAt,
+			&i.OrganizationMember.UpdatedAt,
+			&i.Name,
+			&i.Email,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listOrganizations = `-- name: ListOrganizations :many
+SELECT
+    uuid, name, personal_owner_uuid, created_at, updated_at
+FROM
+    organizations
+WHERE ($1::uuid IS NULL
+    OR uuid < $1)
+ORDER BY
+    uuid DESC
+LIMIT $2
+`
+
+type ListOrganizationsParams struct {
+	Cursor   pgtype.UUID
+	PageSize int64
+}
+
+func (q *Queries) ListOrganizations(ctx context.Context, arg ListOrganizationsParams) ([]Organization, error) {
+	rows, err := q.db.Query(ctx, listOrganizations, arg.Cursor, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Organization
+	for rows.Next() {
+		var i Organization
+		if err := rows.Scan(
+			&i.Uuid,
+			&i.Name,
+			&i.PersonalOwnerUuid,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listOrganizationsForUser = `-- name: ListOrganizationsForUser :many
+SELECT
+    o.uuid, o.name, o.personal_owner_uuid, o.created_at, o.updated_at,
+    m.role
+FROM
+    organizations o
+    JOIN organization_members m ON m.organization_uuid = o.uuid
+WHERE
+    m.user_uuid = $1
+    AND ($2::uuid IS NULL
+        OR o.uuid < $2)
+ORDER BY
+    o.uuid DESC
+LIMIT $3
+`
+
+type ListOrganizationsForUserParams struct {
+	UserUuid pgtype.UUID
+	Cursor   pgtype.UUID
+	PageSize int64
+}
+
+type ListOrganizationsForUserRow struct {
+	Organization Organization
+	Role         OrganizationRole
+}
+
+func (q *Queries) ListOrganizationsForUser(ctx context.Context, arg ListOrganizationsForUserParams) ([]ListOrganizationsForUserRow, error) {
+	rows, err := q.db.Query(ctx, listOrganizationsForUser, arg.UserUuid, arg.Cursor, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListOrganizationsForUserRow
+	for rows.Next() {
+		var i ListOrganizationsForUserRow
+		if err := rows.Scan(
+			&i.Organization.Uuid,
+			&i.Organization.Name,
+			&i.Organization.PersonalOwnerUuid,
+			&i.Organization.CreatedAt,
+			&i.Organization.UpdatedAt,
+			&i.Role,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const lockOrganizationByUUID = `-- name: LockOrganizationByUUID :one
+SELECT
+    uuid, name, personal_owner_uuid, created_at, updated_at
+FROM
+    organizations
+WHERE
+    uuid = $1
+FOR UPDATE
+`
+
+func (q *Queries) LockOrganizationByUUID(ctx context.Context, uuid pgtype.UUID) (Organization, error) {
+	row := q.db.QueryRow(ctx, lockOrganizationByUUID, uuid)
+	var i Organization
+	err := row.Scan(
+		&i.Uuid,
+		&i.Name,
+		&i.PersonalOwnerUuid,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const lockSharedOrganizationsByMember = `-- name: LockSharedOrganizationsByMember :exec
+SELECT
+    o.uuid
+FROM
+    organizations o
+    JOIN organization_members m ON m.organization_uuid = o.uuid
+WHERE
+    m.user_uuid = $1
+    AND o.personal_owner_uuid IS NULL
+ORDER BY
+    o.uuid
+FOR UPDATE
+    OF o
+`
+
+func (q *Queries) LockSharedOrganizationsByMember(ctx context.Context, userUuid pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, lockSharedOrganizationsByMember, userUuid)
+	return err
+}
+
+const removeOrganizationMember = `-- name: RemoveOrganizationMember :execrows
+DELETE FROM organization_members
+WHERE organization_uuid = $1
+    AND user_uuid = $2
+`
+
+type RemoveOrganizationMemberParams struct {
+	OrganizationUuid pgtype.UUID
+	UserUuid         pgtype.UUID
+}
+
+func (q *Queries) RemoveOrganizationMember(ctx context.Context, arg RemoveOrganizationMemberParams) (int64, error) {
+	result, err := q.db.Exec(ctx, removeOrganizationMember, arg.OrganizationUuid, arg.UserUuid)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const updateOrganization = `-- name: UpdateOrganization :one
+UPDATE
+    organizations
+SET
+    name = COALESCE($1, name)
+WHERE
+    uuid = $2
+RETURNING
+    uuid, name, personal_owner_uuid, created_at, updated_at
+`
+
+type UpdateOrganizationParams struct {
+	Name pgtype.Text
+	Uuid pgtype.UUID
+}
+
+func (q *Queries) UpdateOrganization(ctx context.Context, arg UpdateOrganizationParams) (Organization, error) {
+	row := q.db.QueryRow(ctx, updateOrganization, arg.Name, arg.Uuid)
+	var i Organization
+	err := row.Scan(
+		&i.Uuid,
+		&i.Name,
+		&i.PersonalOwnerUuid,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const updateOrganizationMemberRole = `-- name: UpdateOrganizationMemberRole :one
+UPDATE
+    organization_members
+SET
+    role = $1
+WHERE
+    organization_uuid = $2
+    AND user_uuid = $3
+RETURNING
+    organization_uuid, user_uuid, role, created_at, updated_at
+`
+
+type UpdateOrganizationMemberRoleParams struct {
+	Role             OrganizationRole
+	OrganizationUuid pgtype.UUID
+	UserUuid         pgtype.UUID
+}
+
+func (q *Queries) UpdateOrganizationMemberRole(ctx context.Context, arg UpdateOrganizationMemberRoleParams) (OrganizationMember, error) {
+	row := q.db.QueryRow(ctx, updateOrganizationMemberRole, arg.Role, arg.OrganizationUuid, arg.UserUuid)
+	var i OrganizationMember
+	err := row.Scan(
+		&i.OrganizationUuid,
+		&i.UserUuid,
+		&i.Role,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

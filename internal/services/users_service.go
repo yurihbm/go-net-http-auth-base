@@ -150,6 +150,16 @@ func (s *usersService) Delete(ctx context.Context, actor domain.Actor, uuid stri
 	}
 
 	return s.transactor.WithinTx(ctx, func(ctx context.Context) error {
+		// The user lock comes first: a new membership references the user row, so
+		// none can appear while the account is being deleted.
+		if err := s.usersRepository.LockByUUID(ctx, uuid); err != nil {
+			return err
+		}
+		// Member changes lock the organization too, so between the check and the
+		// deletion no other owner can leave and the user cannot be promoted.
+		if err := s.organizationsRepository.LockSharedByMember(ctx, uuid); err != nil {
+			return err
+		}
 		soleOwner, err := s.organizationsRepository.IsSoleOwnerWithMembers(ctx, uuid)
 		if err != nil {
 			return err

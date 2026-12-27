@@ -18,10 +18,11 @@ import (
 )
 
 var (
-	testDB    *pgxpool.Pool
-	ownerDB   *pgxpool.Pool
-	serverURL string
-	mailbox   = newCapturingEmailProvider()
+	testDB                   *pgxpool.Pool
+	ownerDB                  *pgxpool.Pool
+	serverURL                string
+	organizationsDisabledURL string
+	mailbox                  = newCapturingEmailProvider()
 )
 
 func TestMain(m *testing.M) {
@@ -57,6 +58,7 @@ func run(m *testing.M) int {
 		"EMAIL_FROM":                        "noreply@example.com",
 		"EMAIL_CHANGE_REVERT_URL":           "http://app.test/revert-email-change",
 		"EMAIL_OAUTH_LINK_REVERT_URL":       "http://app.test/revert-oauth-link",
+		"ORGANIZATIONS_ENABLED":             "true",
 	} {
 		if err := os.Setenv(key, value); err != nil {
 			log.Printf("Could not set %s: %v", key, err)
@@ -90,6 +92,12 @@ func run(m *testing.M) int {
 	server := httptest.NewServer(factories.NewHandler(ctx, deps, cfg, tel))
 	defer server.Close()
 	serverURL = server.URL
+
+	disabledCfg := *cfg
+	disabledCfg.OrganizationsEnabled = false
+	disabledServer := httptest.NewServer(factories.NewHandler(ctx, deps, &disabledCfg, tel))
+	defer disabledServer.Close()
+	organizationsDisabledURL = disabledServer.URL
 
 	return m.Run()
 }

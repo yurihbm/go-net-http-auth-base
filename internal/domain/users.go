@@ -102,6 +102,9 @@ type UsersRepository interface {
 	ReserveStepUpGuess(ctx context.Context, uuid string, window time.Duration) error
 	RefundStepUpGuess(ctx context.Context, uuid string) error
 	IsEmailReserved(ctx context.Context, email string) (bool, error)
+	// LockByUUID locks, until the transaction ends, the user row, which also
+	// blocks new rows that reference it.
+	LockByUUID(ctx context.Context, uuid string) error
 	Delete(context.Context, string) error
 	List(ctx context.Context, dto ListUsersDTO) ([]User, int64, error)
 }

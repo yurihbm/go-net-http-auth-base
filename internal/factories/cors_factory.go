@@ -6,7 +6,7 @@ import (
 )
 
 func CORSFactory(corsCfg config.CORSConfig) middlewares.GlobalMiddleware {
-	allowedHeaders := []string{"Content-Type", "Authorization"}
+	allowedHeaders := []string{"Content-Type", "Authorization", middlewares.OrganizationHeader}
 	exposeHeaders := []string{"X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset", "Retry-After"}
 	allowCredentials := true
 	maxAge := "86400"

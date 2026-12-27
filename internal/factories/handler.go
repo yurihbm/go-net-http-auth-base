@@ -17,6 +17,9 @@ func NewHandler(ctx context.Context, deps *Dependencies, cfg *config.Config, tel
 	HealthFactory(deps).RegisterRoutes(mux)
 	AuditFactory(deps).RegisterRoutes(mux)
 	FeatureFlagsFactory(deps).RegisterRoutes(mux)
+	if cfg.OrganizationsEnabled {
+		OrganizationsFactory(deps).RegisterRoutes(mux)
+	}
 	DocsFactory(deps).RegisterRoutes(mux)
 
 	rateLimitMiddleware := RateLimitFactory(ctx, cfg.RateLimit)
