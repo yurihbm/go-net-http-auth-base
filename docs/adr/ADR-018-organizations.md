@@ -50,11 +50,14 @@ The alternatives considered were:
   members. Otherwise one transaction deletes the shared organizations where the
   user is the only member, then the user; the personal organization and the
   other memberships go by cascade.
-- **Invitations** are stored on the server: an owner invites an email with the
-  `editor` or `viewer` role, the email only notifies (no secret in the link),
-  and an authenticated user whose verified email matches accepts or declines
-  it. Accounts are always verified (ADR-008), so no extra code is needed; a
-  person without an account signs up first and then sees the invitation.
+- **Invitations** are stored on the server for 7 days: an owner invites an
+  email with the `editor` or `viewer` role, the email only notifies (no secret
+  in the link), and an authenticated user whose verified email matches accepts
+  or declines it. Accounts are always verified (ADR-008), so no extra code is
+  needed; a person without an account signs up first and then sees the
+  invitation. Inviting the same email again replaces the invitation, and the
+  sends to one address are limited like the other emails, in a bucket of
+  their own so an invitation never delays the invitee's sign-up code.
 - **Activation.** The schema and the personal organization always exist. The
   routes that manage organizations, members and invitations are registered
   only with `ORGANIZATIONS_ENABLED=true`.

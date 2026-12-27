@@ -1,6 +1,16 @@
+DROP POLICY IF EXISTS organization_invitations_isolation ON organization_invitations;
+
 DROP POLICY IF EXISTS organization_members_isolation ON organization_members;
 
 DROP POLICY IF EXISTS organizations_isolation ON organizations;
+
+DROP FUNCTION IF EXISTS app_delete_expired_organization_invitations(int);
+
+DROP FUNCTION IF EXISTS app_list_my_organization_invitations();
+
+DROP FUNCTION IF EXISTS app_accept_organization_invitation(uuid);
+
+DROP FUNCTION IF EXISTS app_user_email();
 
 DROP FUNCTION IF EXISTS app_ensure_audit_logs_partition(date);
 
@@ -53,6 +63,8 @@ DROP TABLE IF EXISTS user_oauth_providers;
 DROP TYPE IF EXISTS oauth_provider;
 
 DROP TRIGGER IF EXISTS update_organization_members_updated_at ON organization_members;
+
+DROP TABLE IF EXISTS organization_invitations;
 
 DROP TABLE IF EXISTS organization_members;
 

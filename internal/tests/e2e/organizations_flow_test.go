@@ -179,7 +179,7 @@ func TestOrganizationsDisabled(t *testing.T) {
 		t.Skip("skipping e2e test in short mode")
 	}
 
-	for _, path := range []string{"/organizations", "/users/me/organizations"} {
+	for _, path := range []string{"/organizations", "/users/me/organizations", "/users/me/organization-invitations"} {
 		t.Run(path+" is not registered", func(t *testing.T) {
 			req, err := http.NewRequest(http.MethodGet, organizationsDisabledURL+path, nil)
 			require.NoError(t, err)

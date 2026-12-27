@@ -19,6 +19,7 @@ func NewHandler(ctx context.Context, deps *Dependencies, cfg *config.Config, tel
 	FeatureFlagsFactory(deps).RegisterRoutes(mux)
 	if cfg.OrganizationsEnabled {
 		OrganizationsFactory(deps).RegisterRoutes(mux)
+		OrganizationInvitationsFactory(deps).RegisterRoutes(mux)
 	}
 	DocsFactory(deps).RegisterRoutes(mux)
 

@@ -38,8 +38,22 @@ All routes need the `access_token` cookie.
 | `GET /organizations/{organizationUUID}/members` | member, admin | Members with `name` and `email`, paginated |
 | `PATCH /organizations/{organizationUUID}/members/{userUUID}` | owner, admin | Changes the role |
 | `DELETE /organizations/{organizationUUID}/members/{userUUID}` | owner, admin, or the member itself (leave) | |
+| `POST /organizations/{organizationUUID}/invitations` | owner, admin | Invites an email as `editor` or `viewer` |
+| `GET /organizations/{organizationUUID}/invitations` | owner, admin | Pending invitations, paginated |
+| `DELETE /organizations/{organizationUUID}/invitations/{invitationUUID}` | owner, admin | Revokes an invitation |
+| `GET /users/me/organization-invitations` | any user | Pending invitations sent to the caller's email, with the organization name |
+| `POST /organizations/invitations/{invitationUUID}/accept` | the invitee | Joins with the invited role |
+| `POST /organizations/invitations/{invitationUUID}/decline` | the invitee | Deletes the invitation |
 
 Mutations are written to the audit log (`ORGANIZATION_*` actions).
+
+## Invitations
+
+- An owner (or admin) invites an email with the `editor` or `viewer` role; owners are promoted after they join. The personal organization accepts no invitations (`409 organizations.personal.members`).
+- The invitation lives 7 days (`domain.OrganizationInvitationTTL`); the `ExpiredRecordsSweeper` deletes it afterwards. Inviting the same email again (case-insensitive) replaces the invitation with the new role and a new expiry.
+- The email links to `ORGANIZATION_INVITATION_URL` and carries no secret: accounts are always verified (ADR-008), so the invitee proves the address by signing in. If sending fails, the invitation is deleted (`500 organizations.invitations.sendFailed`). Sends to one address are limited like the other emails (`429`), with their own key (`organization-invitation:<email>` in `email_send_limits`), so an invitation never delays the invitee's sign-up code.
+- The invitee lists, accepts or declines the invitations sent to their current email. Accepting consumes the invitation and adds the membership in one statement (`app_accept_organization_invitation`, ADR-019); an expired invitation or one sent to another email is `404 organizations.invitations.notFound`, and a current member gets `409 organizations.members.conflict`.
+- **Sign-up through an invitation.** A person without an account signs up as usual. The front end remembers that the sign-up started from an invitation (for example in a cookie) and, once signed in, opens the page that calls `GET /users/me/organization-invitations`.
 
 ## Organization-Scoped Entities
 

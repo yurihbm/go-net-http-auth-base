@@ -67,7 +67,7 @@ func newAuthServiceOverRealUsers(repo *mocks.UsersRepositoryMock, authRepo *mock
 	sessionsRepo.On("DeleteExpiredByUser", mock.Anything, mock.Anything).Return(nil)
 	sessionsRepo.On("Create", mock.Anything).Return(&domain.UserSession{UUID: "session-uuid"}, nil)
 	sessionsRepo.On("DeleteOldestBeyond", mock.Anything, mock.Anything).Return(nil)
-	return services.NewAuthService(services.NewUserService(repo, newPersonalOrganizationsMock(), newTransactorMock(), time.Now), nil, authRepo, sessionsRepo, registry, newTransactorMock(), tokens, services.NewEmailVerificationService(tokens, emailProvider, "https://app.test/revert-email-change", "https://app.test/revert-oauth-link"), testSessionMaxAge, testMaxSessions, time.Now)
+	return services.NewAuthService(services.NewUserService(repo, newPersonalOrganizationsMock(), newTransactorMock(), time.Now), nil, authRepo, sessionsRepo, registry, newTransactorMock(), tokens, services.NewEmailVerificationService(tokens, emailProvider, "https://app.test/revert-email-change", "https://app.test/revert-oauth-link", "https://app.test/invitations"), testSessionMaxAge, testMaxSessions, time.Now)
 }
 
 func TestAuthService_EmailNormalization(t *testing.T) {

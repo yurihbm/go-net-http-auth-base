@@ -59,6 +59,7 @@ func run(m *testing.M) int {
 		"EMAIL_CHANGE_REVERT_URL":           "http://app.test/revert-email-change",
 		"EMAIL_OAUTH_LINK_REVERT_URL":       "http://app.test/revert-oauth-link",
 		"ORGANIZATIONS_ENABLED":             "true",
+		"ORGANIZATION_INVITATION_URL":       "http://app.test/invitations",
 	} {
 		if err := os.Setenv(key, value); err != nil {
 			log.Printf("Could not set %s: %v", key, err)
