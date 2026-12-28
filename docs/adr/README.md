@@ -25,6 +25,7 @@ Status, Context, Decision and Consequences.
 | [ADR-017](ADR-017-feature-flags.md)                         | Feature Flags                                          | Accepted |
 | [ADR-018](ADR-018-organizations.md)                         | Organizations                                          | Accepted |
 | [ADR-019](ADR-019-row-level-security.md)                    | Row-Level Security and the API Database Role           | Accepted |
+| [ADR-020](ADR-020-openapi-3-1-with-swag-v2.md)              | OpenAPI 3.1 Spec with swag v2                          | Accepted |
 
 ## Writing a new ADR
 

@@ -1,6 +1,7 @@
 package controllers_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -26,7 +27,7 @@ func (m rejectingMiddleware) Use(_ http.HandlerFunc) http.HandlerFunc {
 }
 
 func TestDocsController_RegisterRoutes(t *testing.T) {
-	t.Run("success - serves the spec when the middlewares pass", func(t *testing.T) {
+	t.Run("success - serves the OpenAPI 3.1 spec when the middlewares pass", func(t *testing.T) {
 		router := http.NewServeMux()
 		authMiddleware := new(mocks.AuthMiddlewareMock)
 		adminRoleMiddleware := new(mocks.AuthMiddlewareMock)
@@ -39,7 +40,13 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Contains(t, w.Header().Get("Content-Type"), "application/json")
-		assert.Contains(t, w.Body.String(), `"swagger"`)
+		var spec struct {
+			OpenAPI string         `json:"openapi"`
+			Paths   map[string]any `json:"paths"`
+		}
+		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &spec))
+		assert.True(t, strings.HasPrefix(spec.OpenAPI, "3.1."))
+		assert.Contains(t, spec.Paths, "/auth/login")
 		authMiddleware.AssertNumberOfCalls(t, "Use", 1)
 		adminRoleMiddleware.AssertNumberOfCalls(t, "Use", 1)
 	})
@@ -116,7 +123,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
 
 		assert.Equal(t, http.StatusUnauthorized, w.Code)
-		assert.NotContains(t, w.Body.String(), `"swagger"`)
+		assert.NotContains(t, w.Body.String(), `"openapi"`)
 	})
 
 	t.Run("error - rejected when the role middleware rejects", func(t *testing.T) {
@@ -129,7 +136,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
 
 		assert.Equal(t, http.StatusForbidden, w.Code)
-		assert.NotContains(t, w.Body.String(), `"swagger"`)
+		assert.NotContains(t, w.Body.String(), `"openapi"`)
 	})
 
 	t.Run("success - serves the public login gate without the middlewares", func(t *testing.T) {

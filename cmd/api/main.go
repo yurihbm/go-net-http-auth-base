@@ -61,7 +61,7 @@ func warnMissingTrustedProxies(ctx context.Context, cfg *config.Config) {
 // @title			Go net/http Auth Base API
 // @version		1.0
 // @description	REST API for user authentication and user management.
-// @description	Authenticated endpoints need the `access_token` cookie set by `POST /auth/login`. Swagger 2.0 cannot describe cookie auth, so endpoints are not marked as secured here; "Try it out" works because the browser sends the cookie.
+// @description	Authenticated endpoints need the `access_token` cookie set by `POST /auth/login`. Endpoints are not marked as secured here; "Try it out" works because the browser sends the cookie.
 // @BasePath		/
 func main() {
 	if err := run(); err != nil {
