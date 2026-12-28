@@ -136,7 +136,7 @@ func TestRun(t *testing.T) {
 		writeFile(t, root, "main.go", "package main\n\nimport _ \"go-net-http-auth-base/internal/x\"\n")
 		writeFile(t, root, "internal/x/x.go", "package x\n\nconst Name = \"go-net-http-auth-base\"\n")
 		writeFile(t, root, "README.md", "# Go net/http Auth Base\n[b](https://github.com/yurihbm/go-net-http-auth-base/x)\n")
-		writeFile(t, root, "docs/swagger/docs.go", "go-net-http-auth-base\n")
+		writeFile(t, root, "docs/swagger/swagger.json", "go-net-http-auth-base\n")
 		writeFile(t, root, ".git/config", "go-net-http-auth-base\n")
 		writeFile(t, root, ".claude/worktrees/w/a.txt", "go-net-http-auth-base\n")
 		writeFile(t, root, "bin/app", "go-net-http-auth-base\n")
@@ -178,7 +178,7 @@ func TestRun(t *testing.T) {
 		_, err := Run(root, testOptions)
 
 		require.NoError(t, err)
-		for _, rel := range []string{"go.sum", "docs/swagger/docs.go", ".git/config", ".claude/worktrees/w/a.txt", "bin/app", "tmp/a.txt", "tools/rename/rename.go", ".env", ".env.local", "blob.bin"} {
+		for _, rel := range []string{"go.sum", "docs/swagger/swagger.json", ".git/config", ".claude/worktrees/w/a.txt", "bin/app", "tmp/a.txt", "tools/rename/rename.go", ".env", ".env.local", "blob.bin"} {
 			assert.Contains(t, readFile(t, root, rel), "go-net-http-auth-base", rel)
 		}
 	})

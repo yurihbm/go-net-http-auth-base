@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	_ "go-net-http-auth-base/docs/swagger"
+	"go-net-http-auth-base/docs/swagger"
 	"go-net-http-auth-base/internal/middlewares"
 
 	httpSwagger "github.com/swaggo/http-swagger/v2"
@@ -60,6 +60,18 @@ func (c *DocsController) swaggerUI() http.HandlerFunc {
 	)
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", swaggerCSP)
+		// http-swagger only reads specs from swag v1's registry (ADR-020).
+		if r.URL.Path == "/swagger/doc.json" {
+			c.spec(w, r)
+			return
+		}
 		ui(w, r)
+	}
+}
+
+func (c *DocsController) spec(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	if _, err := w.Write(swagger.Spec); err != nil {
+		slog.ErrorContext(r.Context(), "spec write failed", "error", err)
 	}
 }

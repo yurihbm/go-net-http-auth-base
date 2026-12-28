@@ -1,654 +1,660 @@
-basePath: /
-definitions:
-  go-net-http-auth-base_internal_api.ResponseBody-any:
-    properties:
-      data: {}
-      details:
-        additionalProperties:
+components:
+  schemas:
+    go-net-http-auth-base_internal_api.ResponseBody-any:
+      properties:
+        data: {}
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_AuditLog:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.AuditLog'
-        type: array
-      details:
-        additionalProperties:
+        message:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_FeatureFlag:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.FeatureFlag'
-        type: array
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_AuditLog:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.AuditLog'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_Organization:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.Organization'
-        type: array
-      details:
-        additionalProperties:
+        message:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitation:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationInvitation'
-        type: array
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_FeatureFlag:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.FeatureFlag'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitationDetails:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationInvitationDetails'
-        type: array
-      details:
-        additionalProperties:
+        message:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMemberDetails:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationMemberDetails'
-        type: array
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_Organization:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.Organization'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMembership:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationMembership'
-        type: array
-      details:
-        additionalProperties:
+        message:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_User:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.User'
-        type: array
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitation:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationInvitation'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-array_string:
-    properties:
-      data:
-        items:
+        message:
           type: string
-        type: array
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitationDetails:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationInvitationDetails'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag:
-    properties:
-      data:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.FeatureFlag'
-      details:
-        additionalProperties:
+        message:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlagDetails:
-    properties:
-      data:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.FeatureFlagDetails'
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMemberDetails:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationMemberDetails'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization:
-    properties:
-      data:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.Organization'
-      details:
-        additionalProperties:
+        message:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationInvitation:
-    properties:
-      data:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationInvitation'
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMembership:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationMembership'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember:
-    properties:
-      data:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationMember'
-      details:
-        additionalProperties:
+        message:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User:
-    properties:
-      data:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.User'
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_User:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.User'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-map_string_int64:
-    properties:
-      data:
-        $ref: '#/definitions/map_string_int64'
-      details:
-        additionalProperties:
+        message:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseBody-string:
-    properties:
-      data:
-        type: string
-      details:
-        additionalProperties:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-array_string:
+      properties:
+        data:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
           type: string
-        type: object
-      error:
-        type: string
-      message:
-        type: string
-      meta:
-        $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseMeta'
-    type: object
-  go-net-http-auth-base_internal_api.ResponseMeta:
-    properties:
-      limit:
-        type: integer
-      next_cursor:
-        type: string
-      total:
-        type: integer
-    type: object
-  go-net-http-auth-base_internal_domain.AuditLog:
-    properties:
-      action:
-        type: string
-      actor_uuid:
-        type: string
-      changes: {}
-      created_at:
-        type: string
-      failure_reason:
-        type: string
-      ip_address:
-        type: string
-      request_uuid:
-        type: string
-      resource_type:
-        type: string
-      resource_uuid:
-        type: string
-      status:
-        type: string
-      user_agent:
-        type: string
-      uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.ChangePasswordDTO:
-    properties:
-      new_password:
-        maxLength: 64
-        minLength: 8
-        type: string
-    required:
-    - new_password
-    type: object
-  go-net-http-auth-base_internal_domain.CodeDTO:
-    properties:
-      code:
-        type: string
-    required:
-    - code
-    type: object
-  go-net-http-auth-base_internal_domain.CreateFeatureFlagDTO:
-    properties:
-      description:
-        maxLength: 255
-        type: string
-      enabled_globally:
-        type: boolean
-      key:
-        maxLength: 64
-        minLength: 2
-        type: string
-    required:
-    - key
-    type: object
-  go-net-http-auth-base_internal_domain.CreateOrganizationDTO:
-    properties:
-      name:
-        maxLength: 100
-        minLength: 3
-        type: string
-    required:
-    - name
-    type: object
-  go-net-http-auth-base_internal_domain.CreateOrganizationInvitationDTO:
-    properties:
-      email:
-        type: string
-      role:
-        allOf:
-        - $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
-        enum:
-        - editor
-        - viewer
-    required:
-    - email
-    - role
-    type: object
-  go-net-http-auth-base_internal_domain.CreateUserDTO:
-    properties:
-      email:
-        type: string
-      name:
-        maxLength: 100
-        minLength: 3
-        type: string
-      password:
-        maxLength: 64
-        minLength: 8
-        type: string
-    required:
-    - email
-    - name
-    - password
-    type: object
-  go-net-http-auth-base_internal_domain.CredentialsLoginDTO:
-    properties:
-      email:
-        type: string
-      password:
-        type: string
-    required:
-    - email
-    - password
-    type: object
-  go-net-http-auth-base_internal_domain.FeatureFlag:
-    properties:
-      created_at:
-        type: integer
-      description:
-        type: string
-      enabled_globally:
-        type: boolean
-      key:
-        type: string
-      updated_at:
-        type: integer
-      uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.FeatureFlagDetails:
-    properties:
-      created_at:
-        type: integer
-      description:
-        type: string
-      enabled_globally:
-        type: boolean
-      key:
-        type: string
-      updated_at:
-        type: integer
-      user_uuids:
-        items:
+        message:
           type: string
-        type: array
-      uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.ForgotPasswordDTO:
-    properties:
-      email:
-        type: string
-    required:
-    - email
-    type: object
-  go-net-http-auth-base_internal_domain.Organization:
-    properties:
-      created_at:
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag:
+      properties:
+        data:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.FeatureFlag'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlagDetails:
+      properties:
+        data:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.FeatureFlagDetails'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization:
+      properties:
+        data:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.Organization'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationInvitation:
+      properties:
+        data:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationInvitation'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember:
+      properties:
+        data:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationMember'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User:
+      properties:
+        data:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.User'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-map_string_int64:
+      properties:
+        data:
+          $ref: '#/components/schemas/map_string_int64'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseBody-string:
+      properties:
+        data:
+          type: string
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta'
+      type: object
+    go-net-http-auth-base_internal_api.ResponseMeta:
+      properties:
+        limit:
+          type: integer
+        next_cursor:
+          type: string
+        total:
+          type: integer
+      type: object
+    go-net-http-auth-base_internal_domain.AuditLog:
+      properties:
+        action:
+          type: string
+        actor_uuid:
+          type: string
+        changes: {}
+        created_at:
+          type: string
+        failure_reason:
+          type: string
+        ip_address:
+          type: string
+        request_uuid:
+          type: string
+        resource_type:
+          type: string
+        resource_uuid:
+          type: string
+        status:
+          type: string
+        user_agent:
+          type: string
+        uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.ChangePasswordDTO:
+      properties:
+        new_password:
+          maxLength: 64
+          minLength: 8
+          type: string
+      required:
+      - new_password
+      type: object
+    go-net-http-auth-base_internal_domain.CodeDTO:
+      properties:
+        code:
+          type: string
+      required:
+      - code
+      type: object
+    go-net-http-auth-base_internal_domain.CreateFeatureFlagDTO:
+      properties:
+        description:
+          maxLength: 255
+          type: string
+        enabled_globally:
+          type: boolean
+        key:
+          maxLength: 64
+          minLength: 2
+          type: string
+      required:
+      - key
+      type: object
+    go-net-http-auth-base_internal_domain.CreateOrganizationDTO:
+      properties:
+        name:
+          maxLength: 100
+          minLength: 3
+          type: string
+      required:
+      - name
+      type: object
+    go-net-http-auth-base_internal_domain.CreateOrganizationInvitationDTO:
+      properties:
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole'
+          enum:
+          - editor
+          - viewer
+      required:
+      - email
+      - role
+      type: object
+    go-net-http-auth-base_internal_domain.CreateUserDTO:
+      properties:
+        email:
+          type: string
+        name:
+          maxLength: 100
+          minLength: 3
+          type: string
+        password:
+          maxLength: 64
+          minLength: 8
+          type: string
+      required:
+      - email
+      - name
+      - password
+      type: object
+    go-net-http-auth-base_internal_domain.CredentialsLoginDTO:
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+      - email
+      - password
+      type: object
+    go-net-http-auth-base_internal_domain.FeatureFlag:
+      properties:
+        created_at:
+          type: integer
+        description:
+          type: string
+        enabled_globally:
+          type: boolean
+        key:
+          type: string
+        updated_at:
+          type: integer
+        uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.FeatureFlagDetails:
+      properties:
+        created_at:
+          type: integer
+        description:
+          type: string
+        enabled_globally:
+          type: boolean
+        key:
+          type: string
+        updated_at:
+          type: integer
+        user_uuids:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.ForgotPasswordDTO:
+      properties:
+        email:
+          type: string
+      required:
+      - email
+      type: object
+    go-net-http-auth-base_internal_domain.Organization:
+      properties:
+        created_at:
+          type: integer
+        name:
+          type: string
+        personal:
+          type: boolean
+        updated_at:
+          type: integer
+        uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.OrganizationInvitation:
+      properties:
+        created_at:
+          type: integer
+        email:
+          type: string
+        expires_at:
+          type: integer
+        invited_by_uuid:
+          type: string
+        organization_uuid:
+          type: string
+        role:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole'
+        uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.OrganizationInvitationDetails:
+      properties:
+        created_at:
+          type: integer
+        email:
+          type: string
+        expires_at:
+          type: integer
+        invited_by_uuid:
+          type: string
+        organization_name:
+          type: string
+        organization_uuid:
+          type: string
+        role:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole'
+        uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.OrganizationMember:
+      properties:
+        created_at:
+          type: integer
+        organization_uuid:
+          type: string
+        role:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole'
+        updated_at:
+          type: integer
+        user_uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.OrganizationMemberDetails:
+      properties:
+        created_at:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        organization_uuid:
+          type: string
+        role:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole'
+        updated_at:
+          type: integer
+        user_uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.OrganizationMembership:
+      properties:
+        created_at:
+          type: integer
+        name:
+          type: string
+        personal:
+          type: boolean
+        role:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole'
+        updated_at:
+          type: integer
+        uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.OrganizationRole:
+      enum:
+      - owner
+      - editor
+      - viewer
+      type: string
+      x-enum-varnames:
+      - OrganizationRoleOwner
+      - OrganizationRoleEditor
+      - OrganizationRoleViewer
+    go-net-http-auth-base_internal_domain.RequestEmailChangeDTO:
+      properties:
+        email:
+          type: string
+      required:
+      - email
+      type: object
+    go-net-http-auth-base_internal_domain.ResetPasswordDTO:
+      properties:
+        code:
+          type: string
+        password:
+          maxLength: 64
+          minLength: 8
+          type: string
+      required:
+      - code
+      - password
+      type: object
+    go-net-http-auth-base_internal_domain.RevertEmailChangeDTO:
+      properties:
+        token:
+          type: string
+      required:
+      - token
+      type: object
+    go-net-http-auth-base_internal_domain.RevertOAuthLinkDTO:
+      properties:
+        token:
+          type: string
+      required:
+      - token
+      type: object
+    go-net-http-auth-base_internal_domain.UpdateFeatureFlagDTO:
+      properties:
+        description:
+          maxLength: 255
+          type: string
+        enabled_globally:
+          type: boolean
+      type: object
+    go-net-http-auth-base_internal_domain.UpdateOrganizationDTO:
+      properties:
+        name:
+          maxLength: 100
+          minLength: 3
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.UpdateOrganizationMemberDTO:
+      properties:
+        role:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole'
+      required:
+      - role
+      type: object
+    go-net-http-auth-base_internal_domain.User:
+      properties:
+        created_at:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.UserRole'
+        updated_at:
+          type: integer
+        uuid:
+          type: string
+      type: object
+    go-net-http-auth-base_internal_domain.UserRole:
+      enum:
+      - admin
+      - user
+      type: string
+      x-enum-varnames:
+      - RoleAdmin
+      - RoleUser
+    go-net-http-auth-base_internal_domain.UserUpdateDTO:
+      properties:
+        name:
+          maxLength: 100
+          minLength: 3
+          type: string
+      type: object
+    map_string_int64:
+      additionalProperties:
         type: integer
-      name:
-        type: string
-      personal:
-        type: boolean
-      updated_at:
-        type: integer
-      uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.OrganizationInvitation:
-    properties:
-      created_at:
-        type: integer
-      email:
-        type: string
-      expires_at:
-        type: integer
-      invited_by_uuid:
-        type: string
-      organization_uuid:
-        type: string
-      role:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
-      uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.OrganizationInvitationDetails:
-    properties:
-      created_at:
-        type: integer
-      email:
-        type: string
-      expires_at:
-        type: integer
-      invited_by_uuid:
-        type: string
-      organization_name:
-        type: string
-      organization_uuid:
-        type: string
-      role:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
-      uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.OrganizationMember:
-    properties:
-      created_at:
-        type: integer
-      organization_uuid:
-        type: string
-      role:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
-      updated_at:
-        type: integer
-      user_uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.OrganizationMemberDetails:
-    properties:
-      created_at:
-        type: integer
-      email:
-        type: string
-      name:
-        type: string
-      organization_uuid:
-        type: string
-      role:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
-      updated_at:
-        type: integer
-      user_uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.OrganizationMembership:
-    properties:
-      created_at:
-        type: integer
-      name:
-        type: string
-      personal:
-        type: boolean
-      role:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
-      updated_at:
-        type: integer
-      uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.OrganizationRole:
-    enum:
-    - owner
-    - editor
-    - viewer
-    type: string
-    x-enum-varnames:
-    - OrganizationRoleOwner
-    - OrganizationRoleEditor
-    - OrganizationRoleViewer
-  go-net-http-auth-base_internal_domain.RequestEmailChangeDTO:
-    properties:
-      email:
-        type: string
-    required:
-    - email
-    type: object
-  go-net-http-auth-base_internal_domain.ResetPasswordDTO:
-    properties:
-      code:
-        type: string
-      password:
-        maxLength: 64
-        minLength: 8
-        type: string
-    required:
-    - code
-    - password
-    type: object
-  go-net-http-auth-base_internal_domain.RevertEmailChangeDTO:
-    properties:
-      token:
-        type: string
-    required:
-    - token
-    type: object
-  go-net-http-auth-base_internal_domain.RevertOAuthLinkDTO:
-    properties:
-      token:
-        type: string
-    required:
-    - token
-    type: object
-  go-net-http-auth-base_internal_domain.UpdateFeatureFlagDTO:
-    properties:
-      description:
-        maxLength: 255
-        type: string
-      enabled_globally:
-        type: boolean
-    type: object
-  go-net-http-auth-base_internal_domain.UpdateOrganizationDTO:
-    properties:
-      name:
-        maxLength: 100
-        minLength: 3
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.UpdateOrganizationMemberDTO:
-    properties:
-      role:
-        allOf:
-        - $ref: '#/definitions/go-net-http-auth-base_internal_domain.OrganizationRole'
-        enum:
-        - owner
-        - editor
-        - viewer
-    required:
-    - role
-    type: object
-  go-net-http-auth-base_internal_domain.User:
-    properties:
-      created_at:
-        type: integer
-      email:
-        type: string
-      name:
-        type: string
-      role:
-        $ref: '#/definitions/go-net-http-auth-base_internal_domain.UserRole'
-      updated_at:
-        type: integer
-      uuid:
-        type: string
-    type: object
-  go-net-http-auth-base_internal_domain.UserRole:
-    enum:
-    - admin
-    - user
-    type: string
-    x-enum-varnames:
-    - RoleAdmin
-    - RoleUser
-  go-net-http-auth-base_internal_domain.UserUpdateDTO:
-    properties:
-      name:
-        maxLength: 100
-        minLength: 3
-        type: string
-    type: object
-  map_string_int64:
-    additionalProperties:
-      format: int64
-      type: integer
-    type: object
+      type: object
+externalDocs:
+  description: ""
+  url: ""
 info:
-  contact: {}
   description: |-
     REST API for user authentication and user management.
-    Authenticated endpoints need the `access_token` cookie set by `POST /auth/login`. Swagger 2.0 cannot describe cookie auth, so endpoints are not marked as secured here; "Try it out" works because the browser sends the cookie.
+    Authenticated endpoints need the `access_token` cookie set by `POST /auth/login`. Endpoints are not marked as secured here; "Try it out" works because the browser sends the cookie.
   title: Go net/http Auth Base API
   version: "1.0"
+openapi: 3.1.0
 paths:
   /audit-logs:
     get:
@@ -658,63 +664,79 @@ paths:
       - description: Filter by action
         in: query
         name: action
-        type: string
+        schema:
+          type: string
       - description: Filter by resource type
         in: query
         name: resource_type
-        type: string
+        schema:
+          type: string
       - description: Filter by status
         in: query
         name: status
-        type: string
+        schema:
+          type: string
       - description: Filter by actor UUID
         in: query
         name: actor_uuid
-        type: string
+        schema:
+          type: string
       - description: Cursor from meta.next_cursor
         in: query
         name: cursor
-        type: string
-      - default: 20
-        description: Page size
+        schema:
+          type: string
+      - description: Page size
         in: query
-        maximum: 100
-        minimum: 1
         name: limit
-        type: integer
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
       - description: Start date (RFC3339)
-        format: date-time
         in: query
         name: start_date
-        type: string
+        schema:
+          format: date-time
+          type: string
       - description: End date, exclusive (RFC3339)
-        format: date-time
         in: query
         name: end_date
-        type: string
-      produces:
-      - application/json
+        schema:
+          format: date-time
+          type: string
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_AuditLog'
           description: Audit log page
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_AuditLog'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List audit logs
       tags:
       - audit-logs
@@ -733,33 +755,36 @@ paths:
         that does not verify is answered as JSON.
       parameters:
       - description: OAuth provider
-        enum:
-        - google
-        - microsoft
-        - github
         in: path
         name: provider
         required: true
-        type: string
+        schema:
+          enum:
+          - google
+          - microsoft
+          - github
+          type: string
       - description: State token issued by the login step
         in: query
         name: state
         required: true
-        type: string
+        schema:
+          type: string
       - description: Authorization code (required unless error is set)
         in: query
         name: code
-        type: string
+        schema:
+          type: string
       - description: Error code returned by the provider
         in: query
         name: error
-        type: string
+        schema:
+          type: string
       - description: Error description returned by the provider
         in: query
         name: error_description
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "302":
           description: Redirect to the redirect_uri
@@ -767,27 +792,38 @@ paths:
             Location:
               description: redirect_uri, with ?verification=required, ?error=verification_limited,
                 ?error=<code> on provider error or ?error=<code> on login failure
-              type: string
+              schema:
+                type: string
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Conflict
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Finish an OAuth login
       tags:
       - auth
@@ -797,71 +833,82 @@ paths:
         (nonce and PKCE verifier). The redirect_uri must be in the allow list.
       parameters:
       - description: OAuth provider
-        enum:
-        - google
-        - microsoft
-        - github
         in: path
         name: provider
         required: true
-        type: string
+        schema:
+          enum:
+          - google
+          - microsoft
+          - github
+          type: string
       - description: Allowed URI to return to after the login
         in: query
         name: redirect_uri
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "302":
           description: Redirect to the OAuth provider
           headers:
             Location:
               description: Provider authorization URL
-              type: string
+              schema:
+                type: string
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Start an OAuth login
       tags:
       - auth
   /auth/login:
     post:
-      consumes:
-      - application/json
       description: Authenticates with email and password. Sets the `access_token`
         and `refresh_token` cookies.
-      parameters:
-      - description: Credentials
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.CredentialsLoginDTO'
+              description: Credentials
+              summary: body
+        description: Credentials
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CredentialsLoginDTO'
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Logged in
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Log in with credentials
       tags:
       - auth
@@ -869,21 +916,25 @@ paths:
     post:
       description: Deletes the current session and clears the auth cookies. Requires
         the `access_token` cookie set by POST /auth/login.
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Logged out
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Log out
       tags:
       - auth
@@ -895,133 +946,157 @@ paths:
         "204":
           description: Other sessions deleted
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized, or the current session was revoked or expired
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Log out of the other devices
       tags:
       - auth
   /auth/oauth/revert-link:
     post:
-      consumes:
-      - application/json
       description: 'Public. Consumes the token of the undo link emailed when an OAuth
         login linked a provider to an existing account: unlinks that provider and
         deletes every session of the user in one transaction, then clears the auth
         cookies. Single use, valid for 72 hours.'
-      parameters:
-      - description: Revert token
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.RevertOAuthLinkDTO'
+              description: Revert token
+              summary: body
+        description: Revert token
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.RevertOAuthLinkDTO'
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Provider unlinked and sessions revoked (auth.oauthLink.reverted)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Invalid token (auth.invalidToken) or link already removed (auth.oauthLink.staleToken)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Undo an OAuth provider link
       tags:
       - auth
   /auth/password/forgot:
     post:
-      consumes:
-      - application/json
       description: Public. Always answers 202 and sets the HttpOnly `password_reset`
         cookie (`__Host-password_reset` outside development, valid for 10 minutes),
         whether or not the address belongs to an account. If it does, emails a 6-digit
         code; the code only works in the browser that holds the cookie. One email
         per address every 60 seconds and 5 per hour, also for unknown addresses. OAuth-only
         accounts may use it to set a first password.
-      parameters:
-      - description: Account email
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.ForgotPasswordDTO'
+              description: Account email
+              summary: body
+        description: Account email
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.ForgotPasswordDTO'
-      produces:
-      - application/json
       responses:
         "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Request accepted (auth.passwordReset.requested)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Too many emails to this address (auth.email.sendLimit)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error, or the email could not be sent (auth.passwordReset.sendFailed)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Request a password reset
       tags:
       - auth
   /auth/password/reset:
     post:
-      consumes:
-      - application/json
       description: Public. Sets a new password with the 6-digit code emailed by POST
         /auth/password/forgot. Requires the `password_reset` cookie set by that call,
         so the code only works in the browser that requested it. A code allows 5 attempts
         and expires after 10 minutes. On success signs out every device, clears the
         `password_reset` and auth cookies and emails the owner a notice; it does not
         log in.
-      parameters:
-      - description: Code and new password
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.ResetPasswordDTO'
+              description: Code and new password
+              summary: body
+        description: Code and new password
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.ResetPasswordDTO'
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Password reset (auth.passwordReset.success)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: 'Wrong code, or no valid reset: missing cookie, unknown, expired,
             out of attempts, or the email changed meanwhile (auth.passwordReset.invalidCode)'
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Too many wrong codes for this address in 24 hours (auth.email.codeLocked)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Reset the password
       tags:
       - auth
@@ -1029,21 +1104,25 @@ paths:
     post:
       description: Rotates the refresh token. Requires the `refresh_token` cookie
         (path /auth/refresh) and sets new `access_token` and `refresh_token` cookies.
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Tokens refreshed
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Refresh the session tokens
       tags:
       - auth
@@ -1053,73 +1132,89 @@ paths:
         the previous one. Requires the `pending_signup` cookie set by POST /users.
         One email per address per 60 seconds; the sign-up itself still expires 1 hour
         after POST /users.
-      produces:
-      - application/json
       responses:
         "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Code sent (auth.signup.codeResent)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: No pending sign-up (auth.signup.noPending)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: An email went to this address in the last 60 seconds, or 5
             in the last hour (auth.email.sendLimit)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error, or the email could not be sent (auth.signup.sendFailed)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Resend the sign-up code
       tags:
       - auth
   /auth/signup/verify:
     post:
-      consumes:
-      - application/json
       description: Creates the account from the pending sign-up with the 6-digit code
         emailed by POST /users. Requires the `pending_signup` cookie set by POST /users,
         so the code only works in the browser that started the sign-up. A code allows
         5 attempts and expires after 10 minutes. On success sets the `access_token`
         and `refresh_token` cookies and clears the `pending_signup` cookie.
-      parameters:
-      - description: Code
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.CodeDTO'
+              description: Code
+              summary: body
+        description: Code
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CodeDTO'
-      produces:
-      - application/json
       responses:
         "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
           description: Account created and logged in (auth.signup.success)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: 'Wrong code (auth.signup.invalidCode), or no pending sign-up:
             missing cookie, expired, already used or out of attempts (auth.signup.noPending)'
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Email already in use (users.email.conflict)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Too many wrong codes for this address in 24 hours (auth.email.codeLocked)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Finish a sign-up
       tags:
       - auth
@@ -1128,67 +1223,81 @@ paths:
       description: Emails a 6-digit code to the current email address of the user.
         Valid for 10 minutes, one request per 60 seconds per session. Requires the
         `access_token` cookie set by POST /auth/login.
-      produces:
-      - application/json
       responses:
         "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Code sent
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Cooldown (auth.stepUp.cooldown) or too many failed codes for
             the user in 24 hours (auth.stepUp.userLocked)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Request a step-up code
       tags:
       - auth
   /auth/step-up/verify:
     post:
-      consumes:
-      - application/json
       description: Elevates the current session for 5 minutes. A code allows 5 attempts.
         Requires the `access_token` cookie set by POST /auth/login.
-      parameters:
-      - description: Code
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.CodeDTO'
+              description: Code
+              summary: body
+        description: Code
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CodeDTO'
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-map_string_int64'
           description: Session elevated; step_up_until is a unix timestamp
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-map_string_int64'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Invalid code (auth.stepUp.invalidCode), no active challenge
             (auth.stepUp.noChallenge) or session revoked after too many failures (auth.stepUp.sessionRevoked,
             clears the auth cookies)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Too many failed codes for the user in 24 hours (auth.stepUp.userLocked)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Verify a step-up code
       tags:
       - auth
@@ -1200,80 +1309,100 @@ paths:
       - description: Cursor from meta.next_cursor
         in: query
         name: cursor
-        type: string
-      - default: 20
-        description: Page size
+        schema:
+          type: string
+      - description: Page size
         in: query
-        maximum: 100
-        minimum: 1
         name: limit
-        type: integer
-      produces:
-      - application/json
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_FeatureFlag'
           description: Feature flag page
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_FeatureFlag'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error (featureFlags.list.badRequest, featureFlags.invalidCursor)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List feature flags
       tags:
       - feature-flags
     post:
-      consumes:
-      - application/json
       description: Requires the `access_token` cookie set by POST /auth/login and
         the admin role. The key is lowercase letters, digits and hyphens, starting
         with a letter or digit.
-      parameters:
-      - description: Feature flag data
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.CreateFeatureFlagDTO'
+              description: Feature flag data
+              summary: body
+        description: Feature flag data
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CreateFeatureFlagDTO'
-      produces:
-      - application/json
       responses:
         "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag'
           description: Feature flag created
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Key already in use (featureFlags.key.conflict)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Create a feature flag
       tags:
       - feature-flags
@@ -1286,32 +1415,41 @@ paths:
         in: path
         name: uuid
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "204":
           description: Feature flag deleted
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Delete a feature flag
       tags:
       - feature-flags
@@ -1323,40 +1461,49 @@ paths:
         in: path
         name: uuid
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlagDetails'
           description: Feature flag
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlagDetails'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Get a feature flag
       tags:
       - feature-flags
     patch:
-      consumes:
-      - application/json
       description: Partially updates the description and whether the flag is enabled
         for everyone. The key cannot change. Requires the `access_token` cookie set
         by POST /auth/login and the admin role.
@@ -1365,40 +1512,54 @@ paths:
         in: path
         name: uuid
         required: true
-        type: string
-      - description: Fields to update
-        in: body
-        name: body
-        required: true
         schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.UpdateFeatureFlagDTO'
-      produces:
-      - application/json
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.UpdateFeatureFlagDTO'
+              description: Fields to update
+              summary: body
+        description: Fields to update
+        required: true
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag'
           description: Feature flag updated
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Update a feature flag
       tags:
       - feature-flags
@@ -1411,37 +1572,47 @@ paths:
         in: path
         name: uuid
         required: true
-        type: string
+        schema:
+          type: string
       - description: User UUID
         in: path
         name: userUuid
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "204":
           description: User removed from the allow-list
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: The user is not in the allow-list (featureFlags.users.notFound)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Disable a feature flag for a user
       tags:
       - feature-flags
@@ -1454,37 +1625,47 @@ paths:
         in: path
         name: uuid
         required: true
-        type: string
+        schema:
+          type: string
       - description: User UUID
         in: path
         name: userUuid
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "204":
           description: User added to the allow-list
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Feature flag or user not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Enable a feature flag for a user
       tags:
       - feature-flags
@@ -1495,33 +1676,37 @@ paths:
         ones that include the user. Without the cookie it only returns the flags enabled
         for everyone. A token that is present but invalid or expired is a 401, so
         refresh the session and retry.'
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_string'
           description: Enabled feature flag keys, sorted
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_string'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Invalid or expired access token
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List the enabled feature flags
       tags:
       - feature-flags
   /health:
     get:
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-string'
           description: OK
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-string'
       summary: Liveness check
       tags:
       - health
@@ -1533,71 +1718,87 @@ paths:
       - description: Cursor from meta.next_cursor
         in: query
         name: cursor
-        type: string
-      - default: 20
-        description: Page size
+        schema:
+          type: string
+      - description: Page size
         in: query
-        maximum: 100
-        minimum: 1
         name: limit
-        type: integer
-      produces:
-      - application/json
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_Organization'
           description: Organization page
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_Organization'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error (organizations.list.badRequest, organizations.invalidCursor)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List all organizations
       tags:
       - organizations
     post:
-      consumes:
-      - application/json
       description: Creates a shared organization with the caller as its owner. Requires
         the `access_token` cookie set by POST /auth/login.
-      parameters:
-      - description: Organization data
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.CreateOrganizationDTO'
+              description: Organization data
+              summary: body
+        description: Organization data
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CreateOrganizationDTO'
-      produces:
-      - application/json
       responses:
         "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
           description: Organization created
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Create an organization
       tags:
       - organizations
@@ -1613,37 +1814,48 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "204":
           description: Organization deleted
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not an owner (organizations.forbidden), or step-up required
             (auth.stepUp.required)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found, or not a member
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Personal organization (organizations.personal.delete)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Delete an organization
       tags:
       - organizations
@@ -1655,36 +1867,43 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
           description: Organization
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found, or not a member
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Get an organization
       tags:
       - organizations
     patch:
-      consumes:
-      - application/json
       description: Renames the organization, the personal one included. Requires the
         `access_token` cookie set by POST /auth/login and the owner role in the organization
         (or the admin role).
@@ -1693,40 +1912,54 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
-      - description: Fields to update
-        in: body
-        name: body
-        required: true
         schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.UpdateOrganizationDTO'
-      produces:
-      - application/json
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.UpdateOrganizationDTO'
+              description: Fields to update
+              summary: body
+        description: Fields to update
+        required: true
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
           description: Organization updated
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not an owner (organizations.forbidden)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found, or not a member
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Update an organization
       tags:
       - organizations
@@ -1740,52 +1973,63 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
+        schema:
+          type: string
       - description: Cursor from meta.next_cursor
         in: query
         name: cursor
-        type: string
-      - default: 20
-        description: Page size
+        schema:
+          type: string
+      - description: Page size
         in: query
-        maximum: 100
-        minimum: 1
         name: limit
-        type: integer
-      produces:
-      - application/json
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitation'
           description: Invitation page
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitation'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error (organizations.invitations.list.badRequest,
             organizations.invalidCursor)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not an owner (organizations.forbidden)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found, or not a member
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List the invitations of an organization
       tags:
       - organizations
     post:
-      consumes:
-      - application/json
       description: Stores an invitation for 7 days and emails the address a link to
         the front end; the link carries no secret. Inviting the same address again
         replaces the invitation. The role is `editor` or `viewer`; owners are promoted
@@ -1796,48 +2040,66 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
-      - description: Invitation
-        in: body
-        name: body
-        required: true
         schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CreateOrganizationInvitationDTO'
-      produces:
-      - application/json
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.CreateOrganizationInvitationDTO'
+              description: Invitation
+              summary: body
+        description: Invitation
+        required: true
       responses:
         "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationInvitation'
           description: Invitation sent
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationInvitation'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not an owner (organizations.forbidden)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found, or not a member
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Personal organization (organizations.personal.members)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Too many emails to this address
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error, or the email could not be sent (organizations.invitations.sendFailed)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Invite someone to an organization
       tags:
       - organizations
@@ -1850,37 +2112,47 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
+        schema:
+          type: string
       - description: Invitation UUID
         in: path
         name: invitationUUID
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "204":
           description: Invitation revoked
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not an owner (organizations.forbidden)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Organization or invitation not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Revoke an invitation
       tags:
       - organizations
@@ -1894,41 +2166,52 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
+        schema:
+          type: string
       - description: Cursor from meta.next_cursor
         in: query
         name: cursor
-        type: string
-      - default: 20
-        description: Page size
+        schema:
+          type: string
+      - description: Page size
         in: query
-        maximum: 100
-        minimum: 1
         name: limit
-        type: integer
-      produces:
-      - application/json
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMemberDetails'
           description: Member page
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMemberDetails'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error (organizations.members.list.badRequest, organizations.invalidCursor)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found, or not a member
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List the members of an organization
       tags:
       - organizations
@@ -1943,48 +2226,58 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
+        schema:
+          type: string
       - description: Member user UUID
         in: path
         name: userUUID
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "204":
           description: Member removed
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not an owner (organizations.forbidden)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Organization or member not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Last owner (organizations.members.lastOwner) or personal organization
             (organizations.personal.members)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Remove a member
       tags:
       - organizations
     patch:
-      consumes:
-      - application/json
       description: Changes a member's role. Ownership is transferred by promoting
         another member to owner and then demoting yourself; the last owner cannot
         be demoted. Requires the `access_token` cookie set by POST /auth/login and
@@ -1994,50 +2287,67 @@ paths:
         in: path
         name: organizationUUID
         required: true
-        type: string
+        schema:
+          type: string
       - description: Member user UUID
         in: path
         name: userUUID
         required: true
-        type: string
-      - description: New role
-        in: body
-        name: body
-        required: true
         schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.UpdateOrganizationMemberDTO'
-      produces:
-      - application/json
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.UpdateOrganizationMemberDTO'
+              description: New role
+              summary: body
+        description: New role
+        required: true
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember'
           description: Member updated
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not an owner (organizations.forbidden)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Organization or member not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Last owner (organizations.members.lastOwner) or personal organization
             (organizations.personal.members)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Change the role of a member
       tags:
       - organizations
@@ -2051,34 +2361,45 @@ paths:
         in: path
         name: invitationUUID
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember'
           description: Membership created
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: No pending invitation for the caller (organizations.invitations.notFound)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Already a member (organizations.members.conflict)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Accept an invitation
       tags:
       - organizations
@@ -2091,45 +2412,54 @@ paths:
         in: path
         name: invitationUUID
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "204":
           description: Invitation declined
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: No invitation for the caller (organizations.invitations.notFound)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Decline an invitation
       tags:
       - organizations
   /ready:
     get:
       description: Pings the database.
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-string'
           description: OK
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-string'
         "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Database not ready
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Readiness check
       tags:
       - health
@@ -2141,88 +2471,108 @@ paths:
       - description: Case-insensitive prefix of the email or name
         in: query
         name: search
-        type: string
+        schema:
+          type: string
       - description: Filter by role
-        enum:
-        - admin
-        - user
         in: query
         name: role
-        type: string
+        schema:
+          enum:
+          - admin
+          - user
+          type: string
       - description: Cursor from meta.next_cursor
         in: query
         name: cursor
-        type: string
-      - default: 20
-        description: Page size
+        schema:
+          type: string
+      - description: Page size
         in: query
-        maximum: 100
-        minimum: 1
         name: limit
-        type: integer
-      produces:
-      - application/json
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_User'
           description: User page
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_User'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error (users.list.badRequest, users.invalidCursor)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List users
       tags:
       - users
     post:
-      consumes:
-      - application/json
       description: Emails a 6-digit code to the address and sets the HttpOnly `pending_signup`
         cookie (`__Host-pending_signup` outside development, valid for 1 hour). No
         account exists until POST /auth/signup/verify succeeds in the same browser.
         One email per address every 60 seconds and 5 per hour.
-      parameters:
-      - description: User data
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.CreateUserDTO'
+              description: User data
+              summary: body
+        description: User data
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CreateUserDTO'
-      produces:
-      - application/json
       responses:
         "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Code sent (users.create.pending)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Email already in use (users.email.conflict)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Too many emails to this address (auth.email.sendLimit)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error, or the email could not be sent (auth.signup.sendFailed)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Start a sign-up
       tags:
       - users
@@ -2237,37 +2587,48 @@ paths:
         in: path
         name: uuid
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "204":
           description: User deleted; deleting your own account also clears the auth
             cookies
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden, or step-up required (auth.stepUp.required)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Self deletion blocked during the email change lock (users.emailChange.locked)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Delete a user
       tags:
       - users
@@ -2278,40 +2639,49 @@ paths:
         in: path
         name: uuid
         required: true
-        type: string
-      produces:
-      - application/json
+        schema:
+          type: string
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
           description: User
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Get a user by UUID
       tags:
       - users
     patch:
-      consumes:
-      - application/json
       description: Partially updates a user. The email changes through POST /users/me/email.
         Requires the `access_token` cookie set by POST /auth/login.
       parameters:
@@ -2319,166 +2689,210 @@ paths:
         in: path
         name: uuid
         required: true
-        type: string
-      - description: Fields to update
-        in: body
-        name: body
-        required: true
         schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.UserUpdateDTO'
-      produces:
-      - application/json
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.UserUpdateDTO'
+              description: Fields to update
+              summary: body
+        description: Fields to update
+        required: true
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
           description: User updated
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Forbidden
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Update a user
       tags:
       - users
   /users/me:
     get:
       description: Requires the `access_token` cookie set by POST /auth/login.
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
           description: Authenticated user
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Get the authenticated user
       tags:
       - users
   /users/me/email:
     post:
-      consumes:
-      - application/json
       description: Emails a 6-digit code to the new address; the email only changes
         after POST /users/me/email/confirm succeeds in the same session. One email
         per address every 60 seconds and 5 per hour, and one request per session every
         60 seconds. Requires the `access_token` cookie set by POST /auth/login and
         a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify).
-      parameters:
-      - description: New email address
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.RequestEmailChangeDTO'
+              description: New email address
+              summary: body
+        description: New email address
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.RequestEmailChangeDTO'
-      produces:
-      - application/json
       responses:
         "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Code sent
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Step-up required (auth.stepUp.required)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Conflict
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Cooldown (users.emailChange.cooldown) or too many emails to
             the address (auth.email.sendLimit)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error, or the email could not be sent (users.emailChange.sendFailed)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Request an email change
       tags:
       - users
   /users/me/email/confirm:
     post:
-      consumes:
-      - application/json
       description: Applies the new email with the code sent to it by POST /users/me/email,
         marks it as verified, signs out every device and clears the auth cookies.
         Only the session that requested the change can confirm it. Requires the `access_token`
         cookie set by POST /auth/login.
-      parameters:
-      - description: Code
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.CodeDTO'
+              description: Code
+              summary: body
+        description: Code
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.CodeDTO'
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
           description: Email changed
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Invalid code (users.emailChange.invalidCode), no active challenge
             for this session (users.emailChange.noChallenge) or stale request (users.emailChange.staleToken)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Conflict, or locked after a recent change (users.emailChange.locked)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Too many failed codes for the address in 24 hours (auth.email.codeLocked)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Confirm an email change
       tags:
       - users
@@ -2487,21 +2901,25 @@ paths:
       description: Lists the pending invitations sent to the caller's email, with
         the organization name, newest first. Requires the `access_token` cookie set
         by POST /auth/login.
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitationDetails'
           description: Pending invitations
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitationDetails'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List my invitations
       tags:
       - organizations
@@ -2514,118 +2932,143 @@ paths:
       - description: Cursor from meta.next_cursor
         in: query
         name: cursor
-        type: string
-      - default: 20
-        description: Page size
+        schema:
+          type: string
+      - description: Page size
         in: query
-        maximum: 100
-        minimum: 1
         name: limit
-        type: integer
-      produces:
-      - application/json
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMembership'
           description: Organization page
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMembership'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error (organizations.list.badRequest, organizations.invalidCursor)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: List my organizations
       tags:
       - organizations
   /users/me/password:
     post:
-      consumes:
-      - application/json
       description: Sets a new password without asking for the current one and signs
         out every other device; the current session stays signed in. Emails the owner
         a notice. Also sets a first password for accounts that only use OAuth. Requires
         the `access_token` cookie set by POST /auth/login and a recent step-up (POST
         /auth/step-up, then POST /auth/step-up/verify).
-      parameters:
-      - description: New password
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.ChangePasswordDTO'
+              description: New password
+              summary: body
+        description: New password
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.ChangePasswordDTO'
-      produces:
-      - application/json
       responses:
         "204":
           description: Password changed
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Step-up required (auth.stepUp.required)
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Change the password
       tags:
       - users
   /users/revert-email-change:
     post:
-      consumes:
-      - application/json
       description: Restores the previous email using the token from the "it wasn't
         me" link, signs out every device and unlinks OAuth providers added since the
         change.
-      parameters:
-      - description: Revert token
-        in: body
-        name: body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/go-net-http-auth-base_internal_domain.RevertEmailChangeDTO'
+              description: Revert token
+              summary: body
+        description: Revert token
         required: true
-        schema:
-          $ref: '#/definitions/go-net-http-auth-base_internal_domain.RevertEmailChangeDTO'
-      produces:
-      - application/json
       responses:
         "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Email change reverted
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Validation error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Not found
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Conflict
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
         "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any'
           description: Internal server error
-          schema:
-            $ref: '#/definitions/go-net-http-auth-base_internal_api.ResponseBody-any'
       summary: Revert an email change
       tags:
       - users
-swagger: "2.0"
+servers:
+- url: /
