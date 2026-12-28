@@ -1,26 +1,39 @@
 package controllers
 
 import (
+	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
 	_ "embed"
+	"encoding/base64"
 	"log/slog"
 	"net/http"
 
 	"go-net-http-auth-base/docs/swagger"
 	"go-net-http-auth-base/internal/middlewares"
-
-	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
-
-const swaggerCSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'"
 
 //go:embed assets/swagger_login.html
 var swaggerLoginPage []byte
 
-//go:embed assets/swagger_ui_logout.js
-var swaggerLogoutScript string
+//go:embed assets/scalar/index.html
+var scalarPage []byte
 
-//go:embed assets/swagger_ui_response_interceptor.js
-var swaggerResponseInterceptor string
+//go:embed assets/scalar/standalone.js
+var scalarBundle []byte
+
+//go:embed assets/scalar/docs.js
+var scalarScript []byte
+
+//go:embed assets/scalar/docs.css
+var scalarStyle []byte
+
+// The login page is static, so its inline script and style are allowed by hash.
+var loginCSP = "default-src 'none'; script-src " + inlineHash(swaggerLoginPage, "script") +
+	"; style-src " + inlineHash(swaggerLoginPage, "style") +
+	"; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+const scalarThemeHash = "'sha256-UJ/OXwmK0FRaUNx6TP7A2UmJa/yW+fshl/tMF+bkz/I='"
 
 type DocsController struct {
 	authMiddleware      middlewares.HandlerMiddleware
@@ -41,37 +54,47 @@ func NewDocsController(
 
 func (c *DocsController) RegisterRoutes(router *http.ServeMux) {
 	router.HandleFunc("GET /swagger/{$}", c.LoginGate)
-	router.HandleFunc("GET /swagger/", c.authMiddleware.Use(c.adminRoleMiddleware.Use(c.swaggerUI())))
+
+	protected := func(pattern string, handler http.HandlerFunc) {
+		router.HandleFunc(pattern, c.authMiddleware.Use(c.adminRoleMiddleware.Use(handler)))
+	}
+	protected("GET /swagger/index.html", c.reference)
+	protected("GET /swagger/doc.json", asset("application/json; charset=utf-8", swagger.Spec))
+	protected("GET /swagger/scalar.js", asset("text/javascript; charset=utf-8", scalarBundle))
+	protected("GET /swagger/docs.js", asset("text/javascript; charset=utf-8", scalarScript))
+	protected("GET /swagger/docs.css", asset("text/css; charset=utf-8", scalarStyle))
 }
 
 func (c *DocsController) LoginGate(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("X-Frame-Options", "DENY")
-	w.Header().Set("Content-Security-Policy", swaggerCSP)
-	if _, err := w.Write(swaggerLoginPage); err != nil {
-		slog.ErrorContext(r.Context(), "LoginGate write failed", "error", err)
-	}
+	w.Header().Set("Content-Security-Policy", loginCSP)
+	asset("text/html; charset=utf-8", swaggerLoginPage)(w, r)
 }
 
-func (c *DocsController) swaggerUI() http.HandlerFunc {
-	ui := httpSwagger.Handler(
-		httpSwagger.AfterScript(swaggerLogoutScript),
-		httpSwagger.UIConfig(map[string]string{"responseInterceptor": swaggerResponseInterceptor}),
-	)
+// Scalar puts the nonce it reads from the page on the style elements it injects,
+// except the theme one, which is allowed by its hash (it changes with the bundle).
+// It also sets style attributes, which can carry neither.
+func (c *DocsController) reference(w http.ResponseWriter, r *http.Request) {
+	nonce := rand.Text()
+	w.Header().Set("Content-Security-Policy",
+		"default-src 'none'; script-src 'self'; style-src 'self' 'nonce-"+nonce+"' "+scalarThemeHash+"; style-src-attr 'unsafe-inline'; "+
+			"img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+	page := bytes.Replace(scalarPage, []byte("{{csp-nonce}}"), []byte(nonce), 1)
+	asset("text/html; charset=utf-8", page)(w, r)
+}
+
+func asset(contentType string, body []byte) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Security-Policy", swaggerCSP)
-		// http-swagger only reads specs from swag v1's registry (ADR-020).
-		if r.URL.Path == "/swagger/doc.json" {
-			c.spec(w, r)
-			return
+		w.Header().Set("Content-Type", contentType)
+		if _, err := w.Write(body); err != nil {
+			slog.ErrorContext(r.Context(), "docs write failed", "path", r.URL.Path, "error", err)
 		}
-		ui(w, r)
 	}
 }
 
-func (c *DocsController) spec(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	if _, err := w.Write(swagger.Spec); err != nil {
-		slog.ErrorContext(r.Context(), "spec write failed", "error", err)
-	}
+func inlineHash(page []byte, tag string) string {
+	_, rest, _ := bytes.Cut(page, []byte("<"+tag+">"))
+	content, _, _ := bytes.Cut(rest, []byte("</"+tag+">"))
+	sum := sha256.Sum256(content)
+	return "'sha256-" + base64.StdEncoding.EncodeToString(sum[:]) + "'"
 }

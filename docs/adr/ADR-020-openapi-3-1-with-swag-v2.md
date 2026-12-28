@@ -1,4 +1,4 @@
-# ADR-020: OpenAPI 3.1 Spec with swag v2
+# ADR-020: OpenAPI 3.1 Spec with swag v2 and Scalar
 
 - **Status:** Accepted
 - **Date:** 2026-12-27
@@ -18,6 +18,10 @@ The alternatives considered were:
 - **swag v2**, which keeps the annotations and emits OpenAPI 3.1. It has only
   release candidates.
 
+For the reference UI, Swagger UI through `http-swagger` was compared with
+**Scalar**, which has a more modern reference and request client. `http-swagger`
+also reads specs only from swag v1's registry and keeps swag v1 in the module.
+
 ## Decision
 
 - Pin swag `v2.0.0-rc6` in the `Makefile` and generate with `--v3.1`.
@@ -33,16 +37,25 @@ The alternatives considered were:
 - Declare the `AccessToken` and `RefreshToken` cookie schemes and give every
   operation an `@ID`. `openapi_spec_test.go` checks the spec against the
   registered routes.
-- Keep Swagger UI (`http-swagger`, which bundles a version that renders 3.1).
-  `DocsController` serves `/swagger/doc.json` itself, because `http-swagger`
-  only reads specs from swag v1's registry.
+- Serve the reference with Scalar. The standalone bundle of
+  `@scalar/api-reference` is pinned and vendored in
+  `internal/controllers/assets/scalar/` (version, integrity, license and upgrade
+  steps in its `README.md`) and embedded with `go:embed`, so there is no CDN and
+  no Node.js build step.
+- `DocsController` serves the page, the bundle and the spec
+  (`/swagger/doc.json`) behind the admin role. `docs.js` disables telemetry, the
+  developer tools, the AI agent, MCP, the third-party AI links, the hosted client
+  button and the request proxy, and adds both logout paths back to the login page.
 - `make swagger-gen` runs `go mod download` first: rc6 exits with an error on a
   cold module cache.
 
 ## Consequences
 
-- The API has no runtime dependency on swag v2; only the CLI is pinned.
-  `swag` v1 stays as an indirect dependency of `http-swagger`.
+- The API has no runtime dependency on swag; only the v2 CLI is pinned.
+- The repository and the binary carry the Scalar bundle (about 5 MB), downloaded
+  again on every page load because all responses are `no-store` (ADR-015).
+- Dependabot does not see the vendored bundle: upgrades and their security
+  advisories are followed by hand.
 - A release candidate may change its output or have bugs (upstream reports
   panics on some query parameters). Upgrades are explicit, and the drift check
   shows every change to the spec.

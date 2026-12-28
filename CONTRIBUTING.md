@@ -17,7 +17,7 @@ This project follows a clean, layered architecture. Understanding this structure
 |  +-----------------+ +-----------------+ +-----------------+              |
 |  | UsersController | | AuthController  | | AuditController |              |
 |  +--------+--------+ +--------+--------+ +--------+--------+              |
-|  (+ DocsController: Swagger UI, HealthController: /health, /ready)        |
+|  (+ DocsController: API docs, HealthController: /health, /ready)          |
 +-----------|-------------------|-------------------|-----------------------+
             |                   |                   |
 +-----------v-------------------v-------------------v-----------------------+
