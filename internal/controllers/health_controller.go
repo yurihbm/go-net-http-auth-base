@@ -27,6 +27,7 @@ func (c *HealthController) RegisterRoutes(router *http.ServeMux) {
 }
 
 // @Summary	Liveness check
+// @ID			getHealth
 // @Tags		health
 // @Produce	json
 // @Success	200	{object}	api.ResponseBody[string]	"OK"
@@ -38,6 +39,7 @@ func (c *HealthController) Health(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Readiness check
+// @ID			getReadiness
 // @Description	Pings the database.
 // @Tags			health
 // @Produce		json

@@ -149,4 +149,4 @@ check:
 swagger-gen:
 	@echo "Generating Swagger docs..."
 	go mod download # swag v2 fails on a cold module cache
-	swag init -g cmd/api/main.go -o docs/swagger --parseInternal --parseDependency --v3.1 --outputTypes json,yaml
+	swag init -g main.go -d ./cmd/api,./internal/controllers,./internal/api,./internal/domain -o docs/swagger --v3.1 --requiredByDefault --outputTypes json,yaml

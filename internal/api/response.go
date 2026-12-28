@@ -7,17 +7,17 @@ import (
 )
 
 type ResponseMeta struct {
-	Total      int64   `json:"total,omitempty"`
-	Limit      int     `json:"limit,omitempty"`
-	NextCursor *string `json:"next_cursor,omitempty"`
+	Total      int64   `json:"total,omitempty" binding:"optional"`
+	Limit      int     `json:"limit,omitempty" binding:"optional"`
+	NextCursor *string `json:"next_cursor,omitempty" binding:"optional"`
 }
 
 type ResponseBody[T any] struct {
 	Data    T                 `json:"data"`
-	Message string            `json:"message,omitempty"`
-	Meta    *ResponseMeta     `json:"meta,omitempty"`
-	Error   string            `json:"error,omitempty"`
-	Details map[string]string `json:"details,omitempty"`
+	Message string            `json:"message,omitempty" binding:"optional"`
+	Meta    *ResponseMeta     `json:"meta,omitempty" binding:"optional"`
+	Error   string            `json:"error,omitempty" binding:"optional"`
+	Details map[string]string `json:"details,omitempty" binding:"optional"`
 }
 
 func WriteJSONResponse[T any](w http.ResponseWriter, status int, body ResponseBody[T]) {

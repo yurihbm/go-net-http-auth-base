@@ -97,6 +97,7 @@ func (c *AuthController) RegisterRoutes(router *http.ServeMux) {
 }
 
 // @Summary		Log in with credentials
+// @ID			login
 // @Description	Authenticates with email and password. Sets the `access_token` and `refresh_token` cookies.
 // @Tags			auth
 // @Accept			json
@@ -105,6 +106,7 @@ func (c *AuthController) RegisterRoutes(router *http.ServeMux) {
 // @Success		200		{object}	api.ResponseBody[any]		"Logged in"
 // @Failure		400		{object}	api.ResponseBody[any]		"Validation error"
 // @Failure		401		{object}	api.ResponseBody[any]		"Unauthorized"
+// @Failure		429		{object}	api.ResponseBody[any]		"Too many requests (rateLimit.exceeded)"
 // @Failure		500		{object}	api.ResponseBody[any]		"Internal server error"
 // @Router			/auth/login [post]
 func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
@@ -143,6 +145,7 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Undo an OAuth provider link
+// @ID			revertOAuthLink
 // @Description	Public. Consumes the token of the undo link emailed when an OAuth login linked a provider to an existing account: unlinks that provider and deletes every session of the user in one transaction, then clears the auth cookies. Single use, valid for 72 hours.
 // @Tags			auth
 // @Accept			json
@@ -151,6 +154,7 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 // @Success		200		{object}	api.ResponseBody[any]		"Provider unlinked and sessions revoked (auth.oauthLink.reverted)"
 // @Failure		400		{object}	api.ResponseBody[any]		"Validation error"
 // @Failure		401		{object}	api.ResponseBody[any]		"Invalid token (auth.invalidToken) or link already removed (auth.oauthLink.staleToken)"
+// @Failure		429		{object}	api.ResponseBody[any]		"Too many requests (rateLimit.exceeded)"
 // @Failure		500		{object}	api.ResponseBody[any]		"Internal server error"
 // @Router			/auth/oauth/revert-link [post]
 func (c *AuthController) RevertOAuthLink(w http.ResponseWriter, r *http.Request) {
@@ -180,12 +184,14 @@ func (c *AuthController) RevertOAuthLink(w http.ResponseWriter, r *http.Request)
 }
 
 // @Summary		Log out
+// @ID			logout
 // @Description	Deletes the current session and clears the auth cookies. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			auth
 // @Produce		json
 // @Success		200	{object}	api.ResponseBody[any]	"Logged out"
 // @Failure		401	{object}	api.ResponseBody[any]	"Unauthorized"
 // @Failure		500	{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/auth/logout [post]
 func (c *AuthController) Logout(w http.ResponseWriter, r *http.Request) {
 	userUUID, sessionUUID := sessionFromRequest(r)
@@ -219,11 +225,13 @@ func (c *AuthController) Logout(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Log out of the other devices
+// @ID			logoutOthers
 // @Description	Deletes every session of the user except the current one. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			auth
 // @Success		204	"Other sessions deleted"
 // @Failure		401	{object}	api.ResponseBody[any]	"Unauthorized, or the current session was revoked or expired"
 // @Failure		500	{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/auth/logout-others [post]
 func (c *AuthController) LogoutOthers(w http.ResponseWriter, r *http.Request) {
 	userUUID, sessionUUID := sessionFromRequest(r)
@@ -238,13 +246,16 @@ func (c *AuthController) LogoutOthers(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Request a step-up code
+// @ID			requestStepUp
 // @Description	Emails a 6-digit code to the current email address of the user. Valid for 10 minutes, one request per 60 seconds per session. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			auth
 // @Produce		json
 // @Success		202	{object}	api.ResponseBody[any]	"Code sent"
 // @Failure		401	{object}	api.ResponseBody[any]	"Unauthorized"
+// @Failure		404	{object}	api.ResponseBody[any]	"Session revoked (sessions.notFound) or account deleted (users.notFound)"
 // @Failure		429	{object}	api.ResponseBody[any]	"Cooldown (auth.stepUp.cooldown) or too many failed codes for the user in 24 hours (auth.stepUp.userLocked)"
 // @Failure		500	{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/auth/step-up [post]
 func (c *AuthController) RequestStepUp(w http.ResponseWriter, r *http.Request) {
 	userUUID, sessionUUID := sessionFromRequest(r)
@@ -261,6 +272,7 @@ func (c *AuthController) RequestStepUp(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Verify a step-up code
+// @ID			verifyStepUp
 // @Description	Elevates the current session for 5 minutes. A code allows 5 attempts. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			auth
 // @Accept			json
@@ -271,6 +283,7 @@ func (c *AuthController) RequestStepUp(w http.ResponseWriter, r *http.Request) {
 // @Failure		401		{object}	api.ResponseBody[any]					"Invalid code (auth.stepUp.invalidCode), no active challenge (auth.stepUp.noChallenge) or session revoked after too many failures (auth.stepUp.sessionRevoked, clears the auth cookies)"
 // @Failure		429		{object}	api.ResponseBody[any]					"Too many failed codes for the user in 24 hours (auth.stepUp.userLocked)"
 // @Failure		500		{object}	api.ResponseBody[any]					"Internal server error"
+// @Security		AccessToken
 // @Router			/auth/step-up/verify [post]
 func (c *AuthController) VerifyStepUp(w http.ResponseWriter, r *http.Request) {
 	dto, err := api.DecodeAndValidate[domain.CodeDTO](r)
@@ -297,6 +310,7 @@ func (c *AuthController) VerifyStepUp(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Finish a sign-up
+// @ID			verifySignup
 // @Description	Creates the account from the pending sign-up with the 6-digit code emailed by POST /users. Requires the `pending_signup` cookie set by POST /users, so the code only works in the browser that started the sign-up. A code allows 5 attempts and expires after 10 minutes. On success sets the `access_token` and `refresh_token` cookies and clears the `pending_signup` cookie.
 // @Tags			auth
 // @Accept			json
@@ -353,6 +367,7 @@ func (c *AuthController) VerifySignup(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Resend the sign-up code
+// @ID			resendSignupCode
 // @Description	Emails a new 6-digit code for the pending sign-up and invalidates the previous one. Requires the `pending_signup` cookie set by POST /users. One email per address per 60 seconds; the sign-up itself still expires 1 hour after POST /users.
 // @Tags			auth
 // @Produce		json
@@ -379,6 +394,7 @@ func (c *AuthController) ResendSignup(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Request a password reset
+// @ID			forgotPassword
 // @Description	Public. Always answers 202 and sets the HttpOnly `password_reset` cookie (`__Host-password_reset` outside development, valid for 10 minutes), whether or not the address belongs to an account. If it does, emails a 6-digit code; the code only works in the browser that holds the cookie. One email per address every 60 seconds and 5 per hour, also for unknown addresses. OAuth-only accounts may use it to set a first password.
 // @Tags			auth
 // @Accept			json
@@ -413,6 +429,7 @@ func (c *AuthController) ForgotPassword(w http.ResponseWriter, r *http.Request) 
 }
 
 // @Summary		Reset the password
+// @ID			resetPassword
 // @Description	Public. Sets a new password with the 6-digit code emailed by POST /auth/password/forgot. Requires the `password_reset` cookie set by that call, so the code only works in the browser that requested it. A code allows 5 attempts and expires after 10 minutes. On success signs out every device, clears the `password_reset` and auth cookies and emails the owner a notice; it does not log in.
 // @Tags			auth
 // @Accept			json
@@ -481,12 +498,14 @@ func (c *AuthController) auditAuth(r *http.Request, action string, err error) {
 }
 
 // @Summary		Refresh the session tokens
+// @ID			refreshSession
 // @Description	Rotates the refresh token. Requires the `refresh_token` cookie (path /auth/refresh) and sets new `access_token` and `refresh_token` cookies.
 // @Tags			auth
 // @Produce		json
 // @Success		200	{object}	api.ResponseBody[any]	"Tokens refreshed"
 // @Failure		401	{object}	api.ResponseBody[any]	"Unauthorized"
 // @Failure		500	{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		RefreshToken
 // @Router			/auth/refresh [post]
 func (c *AuthController) RefreshToken(w http.ResponseWriter, r *http.Request) {
 	refreshToken, err := r.Cookie(api.RefreshTokenCookieName)
@@ -515,6 +534,7 @@ func (c *AuthController) RefreshToken(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Start an OAuth login
+// @ID			loginWithOAuth
 // @Description	Redirects to the OAuth provider and sets the OAuth flow cookies (nonce and PKCE verifier). The redirect_uri must be in the allow list.
 // @Tags			auth
 // @Produce		json
@@ -553,6 +573,7 @@ func (c *AuthController) LoginWithOAuthProvider(w http.ResponseWriter, r *http.R
 }
 
 // @Summary		Finish an OAuth login
+// @ID			oauthCallback
 // @Description	Handles the provider callback and requires the OAuth flow cookies set by the login step. On success sets the `access_token` and `refresh_token` cookies and redirects to the redirect_uri. If the provider email is not verified, emails a one-time code, sets the `pending_signup` cookie and redirects to the redirect_uri with `?verification=required` (the frontend then posts the code to POST /auth/signup/verify); if the address hit the email send limit, redirects with `?error=verification_limited`. If the provider returned an error, redirects to the redirect_uri with `?error=<code>`. If the login fails after the state and browser nonce verify, it also redirects with `?error=missing_code_verifier`, `account_conflict`, `invalid_user_info` or `server_error`; a state or nonce that does not verify is answered as JSON.
 // @Tags			auth
 // @Produce		json
