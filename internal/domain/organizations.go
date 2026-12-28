@@ -91,7 +91,7 @@ type CreateOrganizationDTO struct {
 }
 
 type UpdateOrganizationDTO struct {
-	Name *string `json:"name,omitempty" validate:"omitempty,min=3,max=100"`
+	Name *string `json:"name,omitempty" validate:"omitempty,min=3,max=100" binding:"optional"`
 }
 
 type UpdateOrganizationMemberDTO struct {

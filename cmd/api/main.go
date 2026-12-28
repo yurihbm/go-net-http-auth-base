@@ -60,9 +60,22 @@ func warnMissingTrustedProxies(ctx context.Context, cfg *config.Config) {
 
 // @title			Go net/http Auth Base API
 // @version		1.0
-// @description	REST API for user authentication and user management.
-// @description	Authenticated endpoints need the `access_token` cookie set by `POST /auth/login`. Swagger 2.0 cannot describe cookie auth, so endpoints are not marked as secured here; "Try it out" works because the browser sends the cookie.
-// @BasePath		/
+// @description				REST API for user authentication and user management.
+// @description				Authentication uses HttpOnly cookies: `POST /auth/login` sets `access_token` and `refresh_token`, and `POST /auth/refresh` renews both. Send requests with credentials.
+// @description				Every route may answer 429 (rateLimit.exceeded) when the client exceeds the rate limit. The organization routes exist only when organizations are enabled.
+// @servers.url				/
+// @externalDocs.description	API reference UI
+// @externalDocs.url			/docs/index.html
+
+// @securitydefinitions.apikey	AccessToken
+// @in							cookie
+// @name						access_token
+// @description				Access token cookie set by `POST /auth/login`.
+
+// @securitydefinitions.apikey	RefreshToken
+// @in							cookie
+// @name						refresh_token
+// @description				Refresh token cookie (path `/auth/refresh`) set by `POST /auth/login`.
 func main() {
 	if err := run(); err != nil {
 		os.Exit(1)

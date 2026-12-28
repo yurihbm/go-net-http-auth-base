@@ -23,11 +23,19 @@ subscriber usually controls a whole /64 and can rotate through 2^64 addresses.
   response, plus `Strict-Transport-Security: max-age=31536000; includeSubDomains`
   when the app runs over HTTPS (the same signal as the `Secure` cookie flag: not
   development).
-- **Swagger UI exception.** The login gate (`GET /swagger/`) and the Swagger UI
-  (`GET /swagger/...`) need same-origin assets and inline scripts and styles, so
-  `DocsController` overrides the CSP with
-  `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'`.
-  Both stay behind the auth and admin role middlewares (except the gate).
+- **API docs exception.** The pages under `/docs/` (ADR-020) override the CSP.
+  Both policies start from `default-src 'none'` and keep `connect-src 'self'`,
+  `frame-ancestors 'none'`, `base-uri 'none'` and `form-action 'none'`, without
+  `'unsafe-eval'`.
+  - The login gate (`GET /docs/`, public) allows its inline script and style
+    only by their SHA-256 hashes, computed from the embedded page, plus
+    `img-src 'self'` for the browser's favicon request.
+  - The API reference (`GET /docs/index.html`, behind the auth and admin role
+    middlewares) has `script-src 'self'`, `img-src 'self' data: blob:` and
+    `style-src 'self' 'nonce-...' 'sha256-...'`: a per-request nonce for the style
+    elements Scalar injects and a hash for its theme stylesheet, which Scalar
+    renders without the nonce. It also needs `style-src-attr 'unsafe-inline'`,
+    because Scalar sets style attributes, which accept neither.
 - **Credential limiter.** A second, stricter per-IP token bucket
   (`RATE_LIMIT_CREDENTIALS_PER_MINUTE`, default 5, and
   `RATE_LIMIT_CREDENTIALS_BURST`, default 10) wraps, as the outermost route
@@ -71,8 +79,11 @@ subscriber usually controls a whole /64 and can rotate through 2^64 addresses.
   raised through the environment.
 - Limits stay per instance and in memory: running N instances multiplies the
   effective limit, as accepted in ADR-005.
-- The Swagger CSP allows inline scripts. The UI stays behind the admin role, and
-  the public login gate gets the same CSP, which is safe because it is a static
-  page with no reflected input.
+- The API reference CSP allows inline style attributes, so an HTML injection in
+  the rendered spec could restyle the page, but it could not run scripts or send
+  data to another origin through a fetch or a resource load.
+- The theme hash is tied to the Scalar version and settings: after an upgrade a
+  stale hash shows up only in a browser, as a CSP violation and a partly unstyled
+  page.
 - E2E tests share the `127.0.0.1` bucket, so their config sets high credential
   limits.

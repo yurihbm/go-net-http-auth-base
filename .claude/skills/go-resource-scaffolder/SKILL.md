@@ -33,7 +33,7 @@ The script prints these steps with the names filled in. Copy the checklist into 
 - [ ] 2. Register the factory in handler.go
 - [ ] 3. Add the table to the schema and to every truncateTables
 - [ ] 4. Write the queries, run make sqlc-gen, implement the repository
-- [ ] 5. Add fields, rules and tests; run make swagger-gen
+- [ ] 5. Add fields, rules and tests; run make openapi-gen
 - [ ] 6. Run make check
 ```
 
@@ -54,5 +54,5 @@ The script prints these steps with the names filled in. Copy the checklist into 
 2. Routes: add `ProductsFactory(deps).RegisterRoutes(mux)` in `NewHandler` (`internal/factories/handler.go`), next to the other factories. Pick the route guards as described in the `go-endpoint-checklist` skill.
 3. Schema: while this repository is a template, add the table to `postgres/migrations/000001_init_db.up.sql` and its `DROP` to `.down.sql` (the `go-migration-scaffolder` skill has the workflow). Add the table to every `truncateTables`: `internal/repositories/repositories_test.go`, `internal/tests/integration/integration_test.go` and `internal/tests/e2e/helpers_test.go`.
 4. Queries: write `postgres/queries/products_queries.sql`, run `make sqlc-gen`, and replace the placeholders in `products_repository.go` following `users_repository.go` (`parseUUID`, `isNoRowsError`, `isConflictError`, `domain.NewInternalServerError`, a `toProduct` mapper). The repository integration tests then pass.
-5. Fields and rules: add the fields to the model and DTOs (`validate` tags on create DTOs, pointer fields on update DTOs), map them in the service, add authorization with `domain.Actor` if the resource is per owner, extend the tests, document new error keys in `docs/ERRORS.md`, and run `make swagger-gen`.
+5. Fields and rules: add the fields to the model and DTOs (`validate` tags on create DTOs, pointer fields on update DTOs, `binding:"optional"` on fields a client may omit), add the controller to `markedRouter` and those fields to `optional` in `internal/controllers/openapi_spec_test.go`, map them in the service, add authorization with `domain.Actor` if the resource is per owner, extend the tests, document new error keys in `docs/ERRORS.md`, and run `make openapi-gen`.
 6. Validate: run `make check` and fix every failure until it passes.

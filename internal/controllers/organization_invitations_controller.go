@@ -38,6 +38,7 @@ func (c *OrganizationInvitationsController) RegisterRoutes(router *http.ServeMux
 }
 
 // @Summary		Invite someone to an organization
+// @ID			createOrganizationInvitation
 // @Description	Stores an invitation for 7 days and emails the address a link to the front end; the link carries no secret. Inviting the same address again replaces the invitation. The role is `editor` or `viewer`; owners are promoted after joining. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).
 // @Tags			organizations
 // @Accept			json
@@ -52,6 +53,7 @@ func (c *OrganizationInvitationsController) RegisterRoutes(router *http.ServeMux
 // @Failure		409					{object}	api.ResponseBody[any]							"Personal organization (organizations.personal.members)"
 // @Failure		429					{object}	api.ResponseBody[any]							"Too many emails to this address"
 // @Failure		500					{object}	api.ResponseBody[any]							"Internal server error, or the email could not be sent (organizations.invitations.sendFailed)"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID}/invitations [post]
 func (c *OrganizationInvitationsController) CreateOrganizationInvitation(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, err := pathUUID(r, "organizationUUID", "organizations.invalidUUID")
@@ -89,6 +91,7 @@ func (c *OrganizationInvitationsController) CreateOrganizationInvitation(w http.
 }
 
 // @Summary		List the invitations of an organization
+// @ID			listOrganizationInvitations
 // @Description	Lists the pending invitations, newest first. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).
 // @Tags			organizations
 // @Produce		json
@@ -101,6 +104,7 @@ func (c *OrganizationInvitationsController) CreateOrganizationInvitation(w http.
 // @Failure		403					{object}	api.ResponseBody[any]								"Not an owner (organizations.forbidden)"
 // @Failure		404					{object}	api.ResponseBody[any]								"Not found, or not a member"
 // @Failure		500					{object}	api.ResponseBody[any]								"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID}/invitations [get]
 func (c *OrganizationInvitationsController) ListOrganizationInvitations(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, err := pathUUID(r, "organizationUUID", "organizations.invalidUUID")
@@ -130,6 +134,7 @@ func (c *OrganizationInvitationsController) ListOrganizationInvitations(w http.R
 }
 
 // @Summary		Revoke an invitation
+// @ID			deleteOrganizationInvitation
 // @Description	Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).
 // @Tags			organizations
 // @Produce		json
@@ -141,6 +146,7 @@ func (c *OrganizationInvitationsController) ListOrganizationInvitations(w http.R
 // @Failure		403					{object}	api.ResponseBody[any]	"Not an owner (organizations.forbidden)"
 // @Failure		404					{object}	api.ResponseBody[any]	"Organization or invitation not found"
 // @Failure		500					{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID}/invitations/{invitationUUID} [delete]
 func (c *OrganizationInvitationsController) DeleteOrganizationInvitation(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, err := pathUUID(r, "organizationUUID", "organizations.invalidUUID")
@@ -171,12 +177,14 @@ func (c *OrganizationInvitationsController) DeleteOrganizationInvitation(w http.
 }
 
 // @Summary		List my invitations
+// @ID			listMyOrganizationInvitations
 // @Description	Lists the pending invitations sent to the caller's email, with the organization name, newest first. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			organizations
 // @Produce		json
 // @Success		200	{object}	api.ResponseBody[[]domain.OrganizationInvitationDetails]	"Pending invitations"
 // @Failure		401	{object}	api.ResponseBody[any]									"Unauthorized"
 // @Failure		500	{object}	api.ResponseBody[any]									"Internal server error"
+// @Security		AccessToken
 // @Router			/users/me/organization-invitations [get]
 func (c *OrganizationInvitationsController) ListMyOrganizationInvitations(w http.ResponseWriter, r *http.Request) {
 	invitations, err := c.invitationsService.ListMine(r.Context())
@@ -192,6 +200,7 @@ func (c *OrganizationInvitationsController) ListMyOrganizationInvitations(w http
 }
 
 // @Summary		Accept an invitation
+// @ID			acceptOrganizationInvitation
 // @Description	Joins the organization with the invited role and consumes the invitation. Only a pending invitation sent to the caller's email can be accepted. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			organizations
 // @Produce		json
@@ -202,6 +211,7 @@ func (c *OrganizationInvitationsController) ListMyOrganizationInvitations(w http
 // @Failure		404				{object}	api.ResponseBody[any]						"No pending invitation for the caller (organizations.invitations.notFound)"
 // @Failure		409				{object}	api.ResponseBody[any]						"Already a member (organizations.members.conflict)"
 // @Failure		500				{object}	api.ResponseBody[any]						"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/invitations/{invitationUUID}/accept [post]
 func (c *OrganizationInvitationsController) AcceptOrganizationInvitation(w http.ResponseWriter, r *http.Request) {
 	invitationUUID, err := pathUUID(r, "invitationUUID", "organizations.invitations.invalidUUID")
@@ -229,6 +239,7 @@ func (c *OrganizationInvitationsController) AcceptOrganizationInvitation(w http.
 }
 
 // @Summary		Decline an invitation
+// @ID			declineOrganizationInvitation
 // @Description	Deletes a pending invitation sent to the caller's email. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			organizations
 // @Produce		json
@@ -238,6 +249,7 @@ func (c *OrganizationInvitationsController) AcceptOrganizationInvitation(w http.
 // @Failure		401				{object}	api.ResponseBody[any]	"Unauthorized"
 // @Failure		404				{object}	api.ResponseBody[any]	"No invitation for the caller (organizations.invitations.notFound)"
 // @Failure		500				{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/invitations/{invitationUUID}/decline [post]
 func (c *OrganizationInvitationsController) DeclineOrganizationInvitation(w http.ResponseWriter, r *http.Request) {
 	invitationUUID, err := pathUUID(r, "invitationUUID", "organizations.invitations.invalidUUID")

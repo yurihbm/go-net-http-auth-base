@@ -68,6 +68,7 @@ func (c *UsersController) RegisterRoutes(router *http.ServeMux) {
 }
 
 // @Summary		Start a sign-up
+// @ID			signUp
 // @Description	Emails a 6-digit code to the address and sets the HttpOnly `pending_signup` cookie (`__Host-pending_signup` outside development, valid for 1 hour). No account exists until POST /auth/signup/verify succeeds in the same browser. One email per address every 60 seconds and 5 per hour.
 // @Tags			users
 // @Accept			json
@@ -116,6 +117,7 @@ func (c *UsersController) CreateUser(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Request an email change
+// @ID			requestEmailChange
 // @Description	Emails a 6-digit code to the new address; the email only changes after POST /users/me/email/confirm succeeds in the same session. One email per address every 60 seconds and 5 per hour, and one request per session every 60 seconds. Requires the `access_token` cookie set by POST /auth/login and a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify).
 // @Tags			users
 // @Accept			json
@@ -128,6 +130,7 @@ func (c *UsersController) CreateUser(w http.ResponseWriter, r *http.Request) {
 // @Failure		409		{object}	api.ResponseBody[any]			"Conflict"
 // @Failure		429		{object}	api.ResponseBody[any]			"Cooldown (users.emailChange.cooldown) or too many emails to the address (auth.email.sendLimit)"
 // @Failure		500		{object}	api.ResponseBody[any]			"Internal server error, or the email could not be sent (users.emailChange.sendFailed)"
+// @Security		AccessToken
 // @Router			/users/me/email [post]
 func (c *UsersController) RequestEmailChange(w http.ResponseWriter, r *http.Request) {
 	dto, err := api.DecodeAndValidate[domain.RequestEmailChangeDTO](r)
@@ -156,6 +159,7 @@ func (c *UsersController) RequestEmailChange(w http.ResponseWriter, r *http.Requ
 }
 
 // @Summary		Confirm an email change
+// @ID			confirmEmailChange
 // @Description	Applies the new email with the code sent to it by POST /users/me/email, marks it as verified, signs out every device and clears the auth cookies. Only the session that requested the change can confirm it. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			users
 // @Accept			json
@@ -168,6 +172,7 @@ func (c *UsersController) RequestEmailChange(w http.ResponseWriter, r *http.Requ
 // @Failure		409		{object}	api.ResponseBody[any]			"Conflict, or locked after a recent change (users.emailChange.locked)"
 // @Failure		429		{object}	api.ResponseBody[any]			"Too many failed codes for the address in 24 hours (auth.email.codeLocked)"
 // @Failure		500		{object}	api.ResponseBody[any]			"Internal server error"
+// @Security		AccessToken
 // @Router			/users/me/email/confirm [post]
 func (c *UsersController) ConfirmEmailChange(w http.ResponseWriter, r *http.Request) {
 	dto, err := api.DecodeAndValidate[domain.CodeDTO](r)
@@ -198,6 +203,7 @@ func (c *UsersController) ConfirmEmailChange(w http.ResponseWriter, r *http.Requ
 }
 
 // @Summary		Change the password
+// @ID			changePassword
 // @Description	Sets a new password without asking for the current one and signs out every other device; the current session stays signed in. Emails the owner a notice. Also sets a first password for accounts that only use OAuth. Requires the `access_token` cookie set by POST /auth/login and a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify).
 // @Tags			users
 // @Accept			json
@@ -208,6 +214,7 @@ func (c *UsersController) ConfirmEmailChange(w http.ResponseWriter, r *http.Requ
 // @Failure		401		{object}	api.ResponseBody[any]	"Unauthorized"
 // @Failure		403		{object}	api.ResponseBody[any]	"Step-up required (auth.stepUp.required)"
 // @Failure		500		{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/users/me/password [post]
 func (c *UsersController) ChangePassword(w http.ResponseWriter, r *http.Request) {
 	dto, err := api.DecodeAndValidate[domain.ChangePasswordDTO](r)
@@ -234,6 +241,7 @@ func (c *UsersController) ChangePassword(w http.ResponseWriter, r *http.Request)
 }
 
 // @Summary		Revert an email change
+// @ID			revertEmailChange
 // @Description	Restores the previous email using the token from the "it wasn't me" link, signs out every device and unlinks OAuth providers added since the change.
 // @Tags			users
 // @Accept			json
@@ -244,6 +252,7 @@ func (c *UsersController) ChangePassword(w http.ResponseWriter, r *http.Request)
 // @Failure		401		{object}	api.ResponseBody[any]		"Unauthorized"
 // @Failure		404		{object}	api.ResponseBody[any]		"Not found"
 // @Failure		409		{object}	api.ResponseBody[any]		"Conflict"
+// @Failure		429		{object}	api.ResponseBody[any]		"Too many requests (rateLimit.exceeded)"
 // @Failure		500		{object}	api.ResponseBody[any]		"Internal server error"
 // @Router			/users/revert-email-change [post]
 func (c *UsersController) RevertEmailChange(w http.ResponseWriter, r *http.Request) {
@@ -273,6 +282,7 @@ func (c *UsersController) RevertEmailChange(w http.ResponseWriter, r *http.Reque
 }
 
 // @Summary		Get the authenticated user
+// @ID			getMe
 // @Description	Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			users
 // @Produce		json
@@ -280,6 +290,7 @@ func (c *UsersController) RevertEmailChange(w http.ResponseWriter, r *http.Reque
 // @Failure		401	{object}	api.ResponseBody[any]			"Unauthorized"
 // @Failure		404	{object}	api.ResponseBody[any]			"Not found"
 // @Failure		500	{object}	api.ResponseBody[any]			"Internal server error"
+// @Security		AccessToken
 // @Router			/users/me [get]
 func (c *UsersController) GetMe(w http.ResponseWriter, r *http.Request) {
 	reqContextData, ok := r.Context().Value(shared.RequestContextDataKey).(*shared.RequestContextData)
@@ -305,6 +316,7 @@ func (c *UsersController) GetMe(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Get a user by UUID
+// @ID			getUser
 // @Description	Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			users
 // @Produce		json
@@ -315,6 +327,7 @@ func (c *UsersController) GetMe(w http.ResponseWriter, r *http.Request) {
 // @Failure		403		{object}	api.ResponseBody[any]			"Forbidden"
 // @Failure		404		{object}	api.ResponseBody[any]			"Not found"
 // @Failure		500		{object}	api.ResponseBody[any]			"Internal server error"
+// @Security		AccessToken
 // @Router			/users/{uuid} [get]
 func (c *UsersController) GetUserByUUID(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "users.invalidUserUUID")
@@ -335,6 +348,7 @@ func (c *UsersController) GetUserByUUID(w http.ResponseWriter, r *http.Request) 
 }
 
 // @Summary		Update a user
+// @ID			updateUser
 // @Description	Partially updates a user. The email changes through POST /users/me/email. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			users
 // @Accept			json
@@ -347,6 +361,7 @@ func (c *UsersController) GetUserByUUID(w http.ResponseWriter, r *http.Request) 
 // @Failure		403		{object}	api.ResponseBody[any]			"Forbidden"
 // @Failure		404		{object}	api.ResponseBody[any]			"Not found"
 // @Failure		500		{object}	api.ResponseBody[any]			"Internal server error"
+// @Security		AccessToken
 // @Router			/users/{uuid} [patch]
 func (c *UsersController) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "users.invalidUserUUID")
@@ -394,6 +409,7 @@ func (c *UsersController) UpdateUser(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		Delete a user
+// @ID			deleteUser
 // @Description	Requires the `access_token` cookie set by POST /auth/login and a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify), also for admins. Deleting your own account also clears the `access_token` and `refresh_token` cookies, like POST /auth/logout.
 // @Tags			users
 // @Produce		json
@@ -405,6 +421,7 @@ func (c *UsersController) UpdateUser(w http.ResponseWriter, r *http.Request) {
 // @Failure		404		{object}	api.ResponseBody[any]	"Not found"
 // @Failure		409		{object}	api.ResponseBody[any]	"Self deletion blocked during the email change lock (users.emailChange.locked)"
 // @Failure		500		{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/users/{uuid} [delete]
 func (c *UsersController) DeleteUser(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "users.invalidUserUUID")
@@ -442,6 +459,7 @@ func (c *UsersController) DeleteUser(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary		List users
+// @ID			listUsers
 // @Description	Lists users with cursor pagination, newest first. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			users
 // @Produce		json
@@ -454,6 +472,7 @@ func (c *UsersController) DeleteUser(w http.ResponseWriter, r *http.Request) {
 // @Failure		401		{object}	api.ResponseBody[any]				"Unauthorized"
 // @Failure		403		{object}	api.ResponseBody[any]				"Forbidden"
 // @Failure		500		{object}	api.ResponseBody[any]				"Internal server error"
+// @Security		AccessToken
 // @Router			/users [get]
 func (c *UsersController) ListUsers(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()

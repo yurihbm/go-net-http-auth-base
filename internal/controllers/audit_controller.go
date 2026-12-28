@@ -36,6 +36,7 @@ func (c *AuditController) RegisterRoutes(router *http.ServeMux) {
 }
 
 // @Summary		List audit logs
+// @ID			listAuditLogs
 // @Description	Lists audit logs with cursor pagination. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			audit-logs
 // @Produce		json
@@ -52,6 +53,7 @@ func (c *AuditController) RegisterRoutes(router *http.ServeMux) {
 // @Failure		401				{object}	api.ResponseBody[any]				"Unauthorized"
 // @Failure		403				{object}	api.ResponseBody[any]				"Forbidden"
 // @Failure		500				{object}	api.ResponseBody[any]				"Internal server error"
+// @Security		AccessToken
 // @Router			/audit-logs [get]
 func (c *AuditController) ListAuditLogs(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()

@@ -18,13 +18,13 @@ type FeatureFlagDetails struct {
 
 type CreateFeatureFlagDTO struct {
 	Key             string `json:"key"              validate:"required,min=2,max=64,flagkey"`
-	Description     string `json:"description"      validate:"max=255"`
-	EnabledGlobally bool   `json:"enabled_globally"`
+	Description     string `json:"description"      validate:"max=255" binding:"optional"`
+	EnabledGlobally bool   `json:"enabled_globally" binding:"optional"`
 }
 
 type UpdateFeatureFlagDTO struct {
-	Description     *string `json:"description,omitempty"      validate:"omitempty,max=255"`
-	EnabledGlobally *bool   `json:"enabled_globally,omitempty"`
+	Description     *string `json:"description,omitempty"      validate:"omitempty,max=255" binding:"optional"`
+	EnabledGlobally *bool   `json:"enabled_globally,omitempty" binding:"optional"`
 }
 
 type ListFeatureFlagsDTO struct {

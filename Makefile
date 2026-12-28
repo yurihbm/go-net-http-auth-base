@@ -9,7 +9,7 @@ endif
 AIR_VERSION = v1.65.3
 SQLC_VERSION = v1.31.1
 GOLANG_MIGRATE_VERSION = v4.19.1
-SWAG_VERSION = v1.16.6
+SWAG_VERSION = v2.0.0-rc6
 
 .PHONY: install-tools \
 	install-air \
@@ -27,7 +27,7 @@ SWAG_VERSION = v1.16.6
 	db-app-user \
 	migrate-down \
 	sqlc-gen \
-	swagger-gen \
+	openapi-gen \
 	test-cover \
 	show-cover \
 	test-e2e \
@@ -45,7 +45,7 @@ install-sqlc:
 	go install github.com/sqlc-dev/sqlc/cmd/sqlc@$(SQLC_VERSION)
 
 install-swag:
-	go install github.com/swaggo/swag/cmd/swag@$(SWAG_VERSION)
+	go install github.com/swaggo/swag/v2/cmd/swag@$(SWAG_VERSION)
 
 tidy:
 	go mod tidy
@@ -133,8 +133,8 @@ check:
 	go vet ./...
 	golangci-lint run ./...
 	go test ./...
-	$(MAKE) swagger-gen
-	git diff --exit-code -- docs/swagger
+	$(MAKE) openapi-gen
+	git diff --exit-code -- docs/openapi
 	@echo "Checking sqlc generated code..."
 	@set -e; \
 	container=$$(docker run -d --rm -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=sqlc -p 127.0.0.1::5432 postgres:18-alpine); \
@@ -144,7 +144,11 @@ check:
 	migrate -database "$$url" -path postgres/migrations up; \
 	DATABASE_URL="$$url" sqlc diff
 
-# Generate the Swagger spec from the handler annotations
-swagger-gen:
-	@echo "Generating Swagger docs..."
-	swag init -g cmd/api/main.go -o docs/swagger --parseInternal --parseDependency
+# Generate the OpenAPI 3.1 spec from the handler annotations. No docs.go: the
+# JSON is embedded by docs/openapi/embed.go (ADR-020)
+openapi-gen:
+	@echo "Generating the OpenAPI spec..."
+	go mod download # swag v2 fails on a cold module cache
+	swag init -g main.go -d ./cmd/api,./internal/controllers,./internal/api,./internal/domain -o docs/openapi --v3.1 --requiredByDefault --outputTypes json,yaml
+	mv docs/openapi/swagger.json docs/openapi/openapi.json # swag v2 has no file name option
+	mv docs/openapi/swagger.yaml docs/openapi/openapi.yaml

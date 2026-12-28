@@ -27,7 +27,7 @@ Go with standard `net/http` (Go 1.22+ method patterns), PostgreSQL, `golang-migr
 - `internal/env/`: typed environment variable lookups used by `config`.
 - `postgres/`: connection, migrations, `queries/` and generated `sqlc` code, query tracers, pool metrics, the integration test helper (`NewTestPool`, app and owner pools), the startup role check (`EnsureRuntimeRole`).
 - `docker/`: Dockerfile, dev compose (PostgreSQL, pgAdmin, Grafana LGTM), prod compose, Grafana dashboards.
-- `docs/`: ADRs (`adr/`), generated Swagger spec (`swagger/`), `AUTH.md`, `ERRORS.md`, `AUDIT.md`, `ORGANIZATIONS.md`.
+- `docs/`: ADRs (`adr/`), generated OpenAPI spec (`openapi/`), `AUTH.md`, `ERRORS.md`, `AUDIT.md`, `ORGANIZATIONS.md`.
 
 ## Skills
 
@@ -49,12 +49,12 @@ make migrate-up            # apply pending migrations
 make migrate-down          # revert the last migration
 make migrate-create name=<migration_name>   # new migration (not during the template phase)
 make sqlc-gen              # regenerate Go code from postgres/queries/*.sql
-make swagger-gen           # regenerate docs/swagger/ from the handler annotations
+make openapi-gen           # regenerate docs/openapi/ from the handler annotations
 go test -short ./...       # unit tests (skips integration tests)
 go test ./...              # everything (integration and E2E tests need Docker)
 make test-e2e              # E2E suite only
 make show-cover            # coverage as reported by CI
-make check                 # build, vet, lint, full tests and swagger/sqlc drift (needs Docker)
+make check                 # build, vet, lint, full tests and OpenAPI/sqlc drift (needs Docker)
 ```
 
 ## Rules That Always Apply
@@ -64,8 +64,8 @@ make check                 # build, vet, lint, full tests and swagger/sqlc drift
 - TDD: new logic, bug fixes and features start with a failing test; refactors keep the existing tests green and add missing coverage. Tests live next to the code they test (`_test.go`).
 - Test Naming: one `Test<Type>_<Method>` per tested method (`TestNew<Type>` for constructors), scenarios as `t.Run` subtests (`"success"`, `"error - <description>"`). E2E flows are the exception (`Test<Flow>`). Details in `.claude/rules/testing.md`.
 - Template Phase: while this repository is a template, schema changes go into `postgres/migrations/000001_init_db.up.sql`/`.down.sql` instead of a new migration file. Re-apply with `make migrate-down && make migrate-up`, then `make sqlc-gen`. To leave the template phase, follow "Leaving the template phase" in `README.md`.
-- Before a PR: run `make check`; it runs what the required CI checks run (build, vet, lint, full tests, swagger and sqlc drift).
-- Swagger: every handler carries swag annotations. Run `make swagger-gen` after changing a handler or a DTO it uses and commit `docs/swagger/`; CI fails on drift.
+- Before a PR: run `make check`; it runs what the required CI checks run (build, vet, lint, full tests, OpenAPI and sqlc drift).
+- OpenAPI: every handler carries swag annotations. Run `make openapi-gen` after changing a handler or a DTO it uses and commit `docs/openapi/`; CI fails on drift.
 
 ### Code
 
@@ -101,7 +101,7 @@ Local choices (naming, a new helper, a refactor that keeps behavior) go without 
 
 | Topic | File | Loaded for |
 | --- | --- | --- |
-| Controllers, `api`, Swagger UI | `.claude/rules/controllers.md` | `internal/controllers/**`, `internal/api/**` |
+| Controllers, `api`, API docs | `.claude/rules/controllers.md` | `internal/controllers/**`, `internal/api/**` |
 | Services | `.claude/rules/services.md` | `internal/services/**` |
 | Repositories, transactions, `sqlc`, schema | `.claude/rules/repositories.md` | `internal/repositories/**`, `postgres/**` |
 | Domain models, DTOs, enums | `.claude/rules/domain.md` | `internal/domain/**` |

@@ -1,0 +1,3348 @@
+components:
+  schemas:
+    api.ResponseBody-any:
+      properties:
+        data: {}
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_domain_AuditLog:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/domain.AuditLog'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_domain_FeatureFlag:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/domain.FeatureFlag'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_domain_Organization:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/domain.Organization'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_domain_OrganizationInvitation:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/domain.OrganizationInvitation'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_domain_OrganizationInvitationDetails:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/domain.OrganizationInvitationDetails'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_domain_OrganizationMemberDetails:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/domain.OrganizationMemberDetails'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_domain_OrganizationMembership:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/domain.OrganizationMembership'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_domain_User:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/domain.User'
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-array_string:
+      properties:
+        data:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-domain_FeatureFlag:
+      properties:
+        data:
+          $ref: '#/components/schemas/domain.FeatureFlag'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-domain_FeatureFlagDetails:
+      properties:
+        data:
+          $ref: '#/components/schemas/domain.FeatureFlagDetails'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-domain_Organization:
+      properties:
+        data:
+          $ref: '#/components/schemas/domain.Organization'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-domain_OrganizationInvitation:
+      properties:
+        data:
+          $ref: '#/components/schemas/domain.OrganizationInvitation'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-domain_OrganizationMember:
+      properties:
+        data:
+          $ref: '#/components/schemas/domain.OrganizationMember'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-domain_User:
+      properties:
+        data:
+          $ref: '#/components/schemas/domain.User'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-map_string_int64:
+      properties:
+        data:
+          $ref: '#/components/schemas/map_string_int64'
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseBody-string:
+      properties:
+        data:
+          type: string
+        details:
+          additionalProperties:
+            type: string
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+        meta:
+          $ref: '#/components/schemas/api.ResponseMeta'
+      required:
+      - data
+      type: object
+    api.ResponseMeta:
+      properties:
+        limit:
+          type: integer
+        next_cursor:
+          type: string
+        total:
+          type: integer
+      type: object
+    domain.AuditLog:
+      properties:
+        action:
+          type: string
+        actor_uuid:
+          type: string
+        changes: {}
+        created_at:
+          format: date-time
+          type: string
+        failure_reason:
+          type: string
+        ip_address:
+          type: string
+        request_uuid:
+          type: string
+        resource_type:
+          type: string
+        resource_uuid:
+          type: string
+        status:
+          type: string
+        user_agent:
+          type: string
+        uuid:
+          type: string
+      required:
+      - action
+      - created_at
+      - ip_address
+      - request_uuid
+      - resource_type
+      - resource_uuid
+      - status
+      - user_agent
+      - uuid
+      type: object
+    domain.ChangePasswordDTO:
+      properties:
+        new_password:
+          maxLength: 64
+          minLength: 8
+          type: string
+      required:
+      - new_password
+      type: object
+    domain.CodeDTO:
+      properties:
+        code:
+          type: string
+      required:
+      - code
+      type: object
+    domain.CreateFeatureFlagDTO:
+      properties:
+        description:
+          maxLength: 255
+          type: string
+        enabled_globally:
+          type: boolean
+        key:
+          maxLength: 64
+          minLength: 2
+          type: string
+      required:
+      - key
+      type: object
+    domain.CreateOrganizationDTO:
+      properties:
+        name:
+          maxLength: 100
+          minLength: 3
+          type: string
+      required:
+      - name
+      type: object
+    domain.CreateOrganizationInvitationDTO:
+      properties:
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/domain.OrganizationRole'
+          enum:
+          - editor
+          - viewer
+      required:
+      - email
+      - role
+      type: object
+    domain.CreateUserDTO:
+      properties:
+        email:
+          type: string
+        name:
+          maxLength: 100
+          minLength: 3
+          type: string
+        password:
+          maxLength: 64
+          minLength: 8
+          type: string
+      required:
+      - email
+      - name
+      - password
+      type: object
+    domain.CredentialsLoginDTO:
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+      - email
+      - password
+      type: object
+    domain.FeatureFlag:
+      properties:
+        created_at:
+          type: integer
+        description:
+          type: string
+        enabled_globally:
+          type: boolean
+        key:
+          type: string
+        updated_at:
+          type: integer
+        uuid:
+          type: string
+      required:
+      - created_at
+      - description
+      - enabled_globally
+      - key
+      - updated_at
+      - uuid
+      type: object
+    domain.FeatureFlagDetails:
+      properties:
+        created_at:
+          type: integer
+        description:
+          type: string
+        enabled_globally:
+          type: boolean
+        key:
+          type: string
+        updated_at:
+          type: integer
+        user_uuids:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        uuid:
+          type: string
+      required:
+      - created_at
+      - description
+      - enabled_globally
+      - key
+      - updated_at
+      - user_uuids
+      - uuid
+      type: object
+    domain.ForgotPasswordDTO:
+      properties:
+        email:
+          type: string
+      required:
+      - email
+      type: object
+    domain.Organization:
+      properties:
+        created_at:
+          type: integer
+        name:
+          type: string
+        personal:
+          type: boolean
+        updated_at:
+          type: integer
+        uuid:
+          type: string
+      required:
+      - created_at
+      - name
+      - personal
+      - updated_at
+      - uuid
+      type: object
+    domain.OrganizationInvitation:
+      properties:
+        created_at:
+          type: integer
+        email:
+          type: string
+        expires_at:
+          type: integer
+        invited_by_uuid:
+          type: string
+        organization_uuid:
+          type: string
+        role:
+          $ref: '#/components/schemas/domain.OrganizationRole'
+        uuid:
+          type: string
+      required:
+      - created_at
+      - email
+      - expires_at
+      - organization_uuid
+      - role
+      - uuid
+      type: object
+    domain.OrganizationInvitationDetails:
+      properties:
+        created_at:
+          type: integer
+        email:
+          type: string
+        expires_at:
+          type: integer
+        invited_by_uuid:
+          type: string
+        organization_name:
+          type: string
+        organization_uuid:
+          type: string
+        role:
+          $ref: '#/components/schemas/domain.OrganizationRole'
+        uuid:
+          type: string
+      required:
+      - created_at
+      - email
+      - expires_at
+      - organization_name
+      - organization_uuid
+      - role
+      - uuid
+      type: object
+    domain.OrganizationMember:
+      properties:
+        created_at:
+          type: integer
+        organization_uuid:
+          type: string
+        role:
+          $ref: '#/components/schemas/domain.OrganizationRole'
+        updated_at:
+          type: integer
+        user_uuid:
+          type: string
+      required:
+      - created_at
+      - organization_uuid
+      - role
+      - updated_at
+      - user_uuid
+      type: object
+    domain.OrganizationMemberDetails:
+      properties:
+        created_at:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        organization_uuid:
+          type: string
+        role:
+          $ref: '#/components/schemas/domain.OrganizationRole'
+        updated_at:
+          type: integer
+        user_uuid:
+          type: string
+      required:
+      - created_at
+      - email
+      - name
+      - organization_uuid
+      - role
+      - updated_at
+      - user_uuid
+      type: object
+    domain.OrganizationMembership:
+      properties:
+        created_at:
+          type: integer
+        name:
+          type: string
+        personal:
+          type: boolean
+        role:
+          $ref: '#/components/schemas/domain.OrganizationRole'
+        updated_at:
+          type: integer
+        uuid:
+          type: string
+      required:
+      - created_at
+      - name
+      - personal
+      - role
+      - updated_at
+      - uuid
+      type: object
+    domain.OrganizationRole:
+      enum:
+      - owner
+      - editor
+      - viewer
+      type: string
+      x-enum-varnames:
+      - OrganizationRoleOwner
+      - OrganizationRoleEditor
+      - OrganizationRoleViewer
+    domain.RequestEmailChangeDTO:
+      properties:
+        email:
+          type: string
+      required:
+      - email
+      type: object
+    domain.ResetPasswordDTO:
+      properties:
+        code:
+          type: string
+        password:
+          maxLength: 64
+          minLength: 8
+          type: string
+      required:
+      - code
+      - password
+      type: object
+    domain.RevertEmailChangeDTO:
+      properties:
+        token:
+          type: string
+      required:
+      - token
+      type: object
+    domain.RevertOAuthLinkDTO:
+      properties:
+        token:
+          type: string
+      required:
+      - token
+      type: object
+    domain.UpdateFeatureFlagDTO:
+      properties:
+        description:
+          maxLength: 255
+          type: string
+        enabled_globally:
+          type: boolean
+      type: object
+    domain.UpdateOrganizationDTO:
+      properties:
+        name:
+          maxLength: 100
+          minLength: 3
+          type: string
+      type: object
+    domain.UpdateOrganizationMemberDTO:
+      properties:
+        role:
+          $ref: '#/components/schemas/domain.OrganizationRole'
+      required:
+      - role
+      type: object
+    domain.User:
+      properties:
+        created_at:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          $ref: '#/components/schemas/domain.UserRole'
+        updated_at:
+          type: integer
+        uuid:
+          type: string
+      required:
+      - created_at
+      - email
+      - name
+      - role
+      - updated_at
+      - uuid
+      type: object
+    domain.UserRole:
+      enum:
+      - admin
+      - user
+      type: string
+      x-enum-varnames:
+      - RoleAdmin
+      - RoleUser
+    domain.UserUpdateDTO:
+      properties:
+        name:
+          maxLength: 100
+          minLength: 3
+          type: string
+      type: object
+    map_string_int64:
+      additionalProperties:
+        type: integer
+      type: object
+  securitySchemes:
+    AccessToken:
+      description: Access token cookie set by `POST /auth/login`.
+      in: cookie
+      name: access_token
+      type: apiKey
+    RefreshToken:
+      description: Refresh token cookie (path `/auth/refresh`) set by `POST /auth/login`.
+      in: cookie
+      name: refresh_token
+      type: apiKey
+externalDocs:
+  description: API reference UI
+  url: /docs/index.html
+info:
+  description: |-
+    REST API for user authentication and user management.
+    Authentication uses HttpOnly cookies: `POST /auth/login` sets `access_token` and `refresh_token`, and `POST /auth/refresh` renews both. Send requests with credentials.
+    Every route may answer 429 (rateLimit.exceeded) when the client exceeds the rate limit. The organization routes exist only when organizations are enabled.
+  title: Go net/http Auth Base API
+  version: "1.0"
+openapi: 3.1.0
+paths:
+  /audit-logs:
+    get:
+      description: Lists audit logs with cursor pagination. Requires the `access_token`
+        cookie set by POST /auth/login and the admin role.
+      operationId: listAuditLogs
+      parameters:
+      - description: Filter by action
+        in: query
+        name: action
+        schema:
+          type: string
+      - description: Filter by resource type
+        in: query
+        name: resource_type
+        schema:
+          type: string
+      - description: Filter by status
+        in: query
+        name: status
+        schema:
+          type: string
+      - description: Filter by actor UUID
+        in: query
+        name: actor_uuid
+        schema:
+          type: string
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: Page size
+        in: query
+        name: limit
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+      - description: Start date (RFC3339)
+        in: query
+        name: start_date
+        schema:
+          format: date-time
+          type: string
+      - description: End date, exclusive (RFC3339)
+        in: query
+        name: end_date
+        schema:
+          format: date-time
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_domain_AuditLog'
+          description: Audit log page
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: List audit logs
+      tags:
+      - audit-logs
+  /auth/{provider}/callback:
+    get:
+      description: Handles the provider callback and requires the OAuth flow cookies
+        set by the login step. On success sets the `access_token` and `refresh_token`
+        cookies and redirects to the redirect_uri. If the provider email is not verified,
+        emails a one-time code, sets the `pending_signup` cookie and redirects to
+        the redirect_uri with `?verification=required` (the frontend then posts the
+        code to POST /auth/signup/verify); if the address hit the email send limit,
+        redirects with `?error=verification_limited`. If the provider returned an
+        error, redirects to the redirect_uri with `?error=<code>`. If the login fails
+        after the state and browser nonce verify, it also redirects with `?error=missing_code_verifier`,
+        `account_conflict`, `invalid_user_info` or `server_error`; a state or nonce
+        that does not verify is answered as JSON.
+      operationId: oauthCallback
+      parameters:
+      - description: OAuth provider
+        in: path
+        name: provider
+        required: true
+        schema:
+          enum:
+          - google
+          - microsoft
+          - github
+          type: string
+      - description: State token issued by the login step
+        in: query
+        name: state
+        required: true
+        schema:
+          type: string
+      - description: Authorization code (required unless error is set)
+        in: query
+        name: code
+        schema:
+          type: string
+      - description: Error code returned by the provider
+        in: query
+        name: error
+        schema:
+          type: string
+      - description: Error description returned by the provider
+        in: query
+        name: error_description
+        schema:
+          type: string
+      responses:
+        "302":
+          description: Redirect to the redirect_uri
+          headers:
+            Location:
+              description: redirect_uri, with ?verification=required, ?error=verification_limited,
+                ?error=<code> on provider error or ?error=<code> on login failure
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Conflict
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      summary: Finish an OAuth login
+      tags:
+      - auth
+  /auth/{provider}/login:
+    get:
+      description: Redirects to the OAuth provider and sets the OAuth flow cookies
+        (nonce and PKCE verifier). The redirect_uri must be in the allow list.
+      operationId: loginWithOAuth
+      parameters:
+      - description: OAuth provider
+        in: path
+        name: provider
+        required: true
+        schema:
+          enum:
+          - google
+          - microsoft
+          - github
+          type: string
+      - description: Allowed URI to return to after the login
+        in: query
+        name: redirect_uri
+        required: true
+        schema:
+          type: string
+      responses:
+        "302":
+          description: Redirect to the OAuth provider
+          headers:
+            Location:
+              description: Provider authorization URL
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      summary: Start an OAuth login
+      tags:
+      - auth
+  /auth/login:
+    post:
+      description: Authenticates with email and password. Sets the `access_token`
+        and `refresh_token` cookies.
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.CredentialsLoginDTO'
+              description: Credentials
+              summary: body
+        description: Credentials
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Logged in
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many requests (rateLimit.exceeded)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      summary: Log in with credentials
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      description: Deletes the current session and clears the auth cookies. Requires
+        the `access_token` cookie set by POST /auth/login.
+      operationId: logout
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Logged out
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Log out
+      tags:
+      - auth
+  /auth/logout-others:
+    post:
+      description: Deletes every session of the user except the current one. Requires
+        the `access_token` cookie set by POST /auth/login.
+      operationId: logoutOthers
+      responses:
+        "204":
+          description: Other sessions deleted
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized, or the current session was revoked or expired
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Log out of the other devices
+      tags:
+      - auth
+  /auth/oauth/revert-link:
+    post:
+      description: 'Public. Consumes the token of the undo link emailed when an OAuth
+        login linked a provider to an existing account: unlinks that provider and
+        deletes every session of the user in one transaction, then clears the auth
+        cookies. Single use, valid for 72 hours.'
+      operationId: revertOAuthLink
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.RevertOAuthLinkDTO'
+              description: Revert token
+              summary: body
+        description: Revert token
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Provider unlinked and sessions revoked (auth.oauthLink.reverted)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Invalid token (auth.invalidToken) or link already removed (auth.oauthLink.staleToken)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many requests (rateLimit.exceeded)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      summary: Undo an OAuth provider link
+      tags:
+      - auth
+  /auth/password/forgot:
+    post:
+      description: Public. Always answers 202 and sets the HttpOnly `password_reset`
+        cookie (`__Host-password_reset` outside development, valid for 10 minutes),
+        whether or not the address belongs to an account. If it does, emails a 6-digit
+        code; the code only works in the browser that holds the cookie. One email
+        per address every 60 seconds and 5 per hour, also for unknown addresses. OAuth-only
+        accounts may use it to set a first password.
+      operationId: forgotPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.ForgotPasswordDTO'
+              description: Account email
+              summary: body
+        description: Account email
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Request accepted (auth.passwordReset.requested)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many emails to this address (auth.email.sendLimit)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error, or the email could not be sent (auth.passwordReset.sendFailed)
+      summary: Request a password reset
+      tags:
+      - auth
+  /auth/password/reset:
+    post:
+      description: Public. Sets a new password with the 6-digit code emailed by POST
+        /auth/password/forgot. Requires the `password_reset` cookie set by that call,
+        so the code only works in the browser that requested it. A code allows 5 attempts
+        and expires after 10 minutes. On success signs out every device, clears the
+        `password_reset` and auth cookies and emails the owner a notice; it does not
+        log in.
+      operationId: resetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.ResetPasswordDTO'
+              description: Code and new password
+              summary: body
+        description: Code and new password
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Password reset (auth.passwordReset.success)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: 'Wrong code, or no valid reset: missing cookie, unknown, expired,
+            out of attempts, or the email changed meanwhile (auth.passwordReset.invalidCode)'
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many wrong codes for this address in 24 hours (auth.email.codeLocked)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      summary: Reset the password
+      tags:
+      - auth
+  /auth/refresh:
+    post:
+      description: Rotates the refresh token. Requires the `refresh_token` cookie
+        (path /auth/refresh) and sets new `access_token` and `refresh_token` cookies.
+      operationId: refreshSession
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Tokens refreshed
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - RefreshToken: []
+      summary: Refresh the session tokens
+      tags:
+      - auth
+  /auth/signup/resend:
+    post:
+      description: Emails a new 6-digit code for the pending sign-up and invalidates
+        the previous one. Requires the `pending_signup` cookie set by POST /users.
+        One email per address per 60 seconds; the sign-up itself still expires 1 hour
+        after POST /users.
+      operationId: resendSignupCode
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Code sent (auth.signup.codeResent)
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: No pending sign-up (auth.signup.noPending)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: An email went to this address in the last 60 seconds, or 5
+            in the last hour (auth.email.sendLimit)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error, or the email could not be sent (auth.signup.sendFailed)
+      summary: Resend the sign-up code
+      tags:
+      - auth
+  /auth/signup/verify:
+    post:
+      description: Creates the account from the pending sign-up with the 6-digit code
+        emailed by POST /users. Requires the `pending_signup` cookie set by POST /users,
+        so the code only works in the browser that started the sign-up. A code allows
+        5 attempts and expires after 10 minutes. On success sets the `access_token`
+        and `refresh_token` cookies and clears the `pending_signup` cookie.
+      operationId: verifySignup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.CodeDTO'
+              description: Code
+              summary: body
+        description: Code
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_User'
+          description: Account created and logged in (auth.signup.success)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: 'Wrong code (auth.signup.invalidCode), or no pending sign-up:
+            missing cookie, expired, already used or out of attempts (auth.signup.noPending)'
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Email already in use (users.email.conflict)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many wrong codes for this address in 24 hours (auth.email.codeLocked)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      summary: Finish a sign-up
+      tags:
+      - auth
+  /auth/step-up:
+    post:
+      description: Emails a 6-digit code to the current email address of the user.
+        Valid for 10 minutes, one request per 60 seconds per session. Requires the
+        `access_token` cookie set by POST /auth/login.
+      operationId: requestStepUp
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Code sent
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Session revoked (sessions.notFound) or account deleted (users.notFound)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Cooldown (auth.stepUp.cooldown) or too many failed codes for
+            the user in 24 hours (auth.stepUp.userLocked)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Request a step-up code
+      tags:
+      - auth
+  /auth/step-up/verify:
+    post:
+      description: Elevates the current session for 5 minutes. A code allows 5 attempts.
+        Requires the `access_token` cookie set by POST /auth/login.
+      operationId: verifyStepUp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.CodeDTO'
+              description: Code
+              summary: body
+        description: Code
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-map_string_int64'
+          description: Session elevated; step_up_until is a unix timestamp
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Invalid code (auth.stepUp.invalidCode), no active challenge
+            (auth.stepUp.noChallenge) or session revoked after too many failures (auth.stepUp.sessionRevoked,
+            clears the auth cookies)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many failed codes for the user in 24 hours (auth.stepUp.userLocked)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Verify a step-up code
+      tags:
+      - auth
+  /feature-flags:
+    get:
+      description: Lists feature flags with cursor pagination, newest first. Requires
+        the `access_token` cookie set by POST /auth/login and the admin role.
+      operationId: listFeatureFlags
+      parameters:
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: Page size
+        in: query
+        name: limit
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_domain_FeatureFlag'
+          description: Feature flag page
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error (featureFlags.list.badRequest, featureFlags.invalidCursor)
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: List feature flags
+      tags:
+      - feature-flags
+    post:
+      description: Requires the `access_token` cookie set by POST /auth/login and
+        the admin role. The key is lowercase letters, digits and hyphens, starting
+        with a letter or digit.
+      operationId: createFeatureFlag
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.CreateFeatureFlagDTO'
+              description: Feature flag data
+              summary: body
+        description: Feature flag data
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_FeatureFlag'
+          description: Feature flag created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Key already in use (featureFlags.key.conflict)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Create a feature flag
+      tags:
+      - feature-flags
+  /feature-flags/{uuid}:
+    delete:
+      description: Also removes its allow-list. Requires the `access_token` cookie
+        set by POST /auth/login and the admin role.
+      operationId: deleteFeatureFlag
+      parameters:
+      - description: Feature flag UUID
+        in: path
+        name: uuid
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Feature flag deleted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Delete a feature flag
+      tags:
+      - feature-flags
+    get:
+      description: Returns the flag and the UUIDs of the users in its allow-list.
+        Requires the `access_token` cookie set by POST /auth/login and the admin role.
+      operationId: getFeatureFlag
+      parameters:
+      - description: Feature flag UUID
+        in: path
+        name: uuid
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_FeatureFlagDetails'
+          description: Feature flag
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Get a feature flag
+      tags:
+      - feature-flags
+    patch:
+      description: Partially updates the description and whether the flag is enabled
+        for everyone. The key cannot change. Requires the `access_token` cookie set
+        by POST /auth/login and the admin role.
+      operationId: updateFeatureFlag
+      parameters:
+      - description: Feature flag UUID
+        in: path
+        name: uuid
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.UpdateFeatureFlagDTO'
+              description: Fields to update
+              summary: body
+        description: Fields to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_FeatureFlag'
+          description: Feature flag updated
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Update a feature flag
+      tags:
+      - feature-flags
+  /feature-flags/{uuid}/users/{userUuid}:
+    delete:
+      description: Removes the user from the flag's allow-list. Requires the `access_token`
+        cookie set by POST /auth/login and the admin role.
+      operationId: removeFeatureFlagUser
+      parameters:
+      - description: Feature flag UUID
+        in: path
+        name: uuid
+        required: true
+        schema:
+          type: string
+      - description: User UUID
+        in: path
+        name: userUuid
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: User removed from the allow-list
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: The user is not in the allow-list (featureFlags.users.notFound)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Disable a feature flag for a user
+      tags:
+      - feature-flags
+    put:
+      description: Adds the user to the flag's allow-list. Adding a user twice is
+        not an error. Requires the `access_token` cookie set by POST /auth/login and
+        the admin role.
+      operationId: addFeatureFlagUser
+      parameters:
+      - description: Feature flag UUID
+        in: path
+        name: uuid
+        required: true
+        schema:
+          type: string
+      - description: User UUID
+        in: path
+        name: userUuid
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: User added to the allow-list
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Feature flag or user not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Enable a feature flag for a user
+      tags:
+      - feature-flags
+  /feature-flags/enabled:
+    get:
+      description: 'Returns the keys of the flags enabled for the caller: the ones
+        enabled for everyone plus, when the `access_token` cookie is present, the
+        ones that include the user. Without the cookie it only returns the flags enabled
+        for everyone. A token that is present but invalid or expired is a 401, so
+        refresh the session and retry.'
+      operationId: listEnabledFeatureFlags
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_string'
+          description: Enabled feature flag keys, sorted
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Invalid or expired access token
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      summary: List the enabled feature flags
+      tags:
+      - feature-flags
+  /health:
+    get:
+      operationId: getHealth
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-string'
+          description: OK
+      summary: Liveness check
+      tags:
+      - health
+  /organizations:
+    get:
+      description: Lists every organization, newest first. Requires the `access_token`
+        cookie set by POST /auth/login and the admin role.
+      operationId: listOrganizations
+      parameters:
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: Page size
+        in: query
+        name: limit
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_domain_Organization'
+          description: Organization page
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error (organizations.list.badRequest, organizations.invalidCursor)
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: List all organizations
+      tags:
+      - organizations
+    post:
+      description: Creates a shared organization with the caller as its owner. Requires
+        the `access_token` cookie set by POST /auth/login.
+      operationId: createOrganization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.CreateOrganizationDTO'
+              description: Organization data
+              summary: body
+        description: Organization data
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_Organization'
+          description: Organization created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Account deleted (users.notFound)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Create an organization
+      tags:
+      - organizations
+  /organizations/{organizationUUID}:
+    delete:
+      description: Deletes a shared organization with its memberships. The personal
+        organization is deleted only with the account. Requires the `access_token`
+        cookie set by POST /auth/login, a recent step-up (POST /auth/step-up, then
+        POST /auth/step-up/verify) and the owner role in the organization (or the
+        admin role).
+      operationId: deleteOrganization
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Organization deleted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not an owner (organizations.forbidden), or step-up required
+            (auth.stepUp.required)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found, or not a member
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Personal organization (organizations.personal.delete)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Delete an organization
+      tags:
+      - organizations
+    get:
+      description: Requires the `access_token` cookie set by POST /auth/login and
+        membership in the organization (admins see any organization).
+      operationId: getOrganization
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_Organization'
+          description: Organization
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found, or not a member
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Get an organization
+      tags:
+      - organizations
+    patch:
+      description: Renames the organization, the personal one included. Requires the
+        `access_token` cookie set by POST /auth/login and the owner role in the organization
+        (or the admin role).
+      operationId: updateOrganization
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.UpdateOrganizationDTO'
+              description: Fields to update
+              summary: body
+        description: Fields to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_Organization'
+          description: Organization updated
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not an owner (organizations.forbidden)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found, or not a member
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Update an organization
+      tags:
+      - organizations
+  /organizations/{organizationUUID}/invitations:
+    get:
+      description: Lists the pending invitations, newest first. Requires the `access_token`
+        cookie set by POST /auth/login and the owner role in the organization (or
+        the admin role).
+      operationId: listOrganizationInvitations
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: Page size
+        in: query
+        name: limit
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_domain_OrganizationInvitation'
+          description: Invitation page
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error (organizations.invitations.list.badRequest,
+            organizations.invalidCursor)
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not an owner (organizations.forbidden)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found, or not a member
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: List the invitations of an organization
+      tags:
+      - organizations
+    post:
+      description: Stores an invitation for 7 days and emails the address a link to
+        the front end; the link carries no secret. Inviting the same address again
+        replaces the invitation. The role is `editor` or `viewer`; owners are promoted
+        after joining. Requires the `access_token` cookie set by POST /auth/login
+        and the owner role in the organization (or the admin role).
+      operationId: createOrganizationInvitation
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.CreateOrganizationInvitationDTO'
+              description: Invitation
+              summary: body
+        description: Invitation
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_OrganizationInvitation'
+          description: Invitation sent
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not an owner (organizations.forbidden)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found, or not a member
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Personal organization (organizations.personal.members)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many emails to this address
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error, or the email could not be sent (organizations.invitations.sendFailed)
+      security:
+      - AccessToken: []
+      summary: Invite someone to an organization
+      tags:
+      - organizations
+  /organizations/{organizationUUID}/invitations/{invitationUUID}:
+    delete:
+      description: Requires the `access_token` cookie set by POST /auth/login and
+        the owner role in the organization (or the admin role).
+      operationId: deleteOrganizationInvitation
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      - description: Invitation UUID
+        in: path
+        name: invitationUUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Invitation revoked
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not an owner (organizations.forbidden)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Organization or invitation not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Revoke an invitation
+      tags:
+      - organizations
+  /organizations/{organizationUUID}/members:
+    get:
+      description: Lists the members with their role, name and email, newest user
+        first. Requires the `access_token` cookie set by POST /auth/login and membership
+        in the organization (admins see any organization).
+      operationId: listOrganizationMembers
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: Page size
+        in: query
+        name: limit
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_domain_OrganizationMemberDetails'
+          description: Member page
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error (organizations.members.list.badRequest, organizations.invalidCursor)
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found, or not a member
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: List the members of an organization
+      tags:
+      - organizations
+  /organizations/{organizationUUID}/members/{userUUID}:
+    delete:
+      description: Removes a member, or lets the caller leave the organization when
+        userUUID is their own UUID. The last owner cannot leave or be removed. Requires
+        the `access_token` cookie set by POST /auth/login and the owner role in the
+        organization (or the admin role), except to leave.
+      operationId: removeOrganizationMember
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      - description: Member user UUID
+        in: path
+        name: userUUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Member removed
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not an owner (organizations.forbidden)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Organization or member not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Last owner (organizations.members.lastOwner) or personal organization
+            (organizations.personal.members)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Remove a member
+      tags:
+      - organizations
+    patch:
+      description: Changes a member's role. Ownership is transferred by promoting
+        another member to owner and then demoting yourself; the last owner cannot
+        be demoted. Requires the `access_token` cookie set by POST /auth/login and
+        the owner role in the organization (or the admin role).
+      operationId: updateOrganizationMember
+      parameters:
+      - description: Organization UUID
+        in: path
+        name: organizationUUID
+        required: true
+        schema:
+          type: string
+      - description: Member user UUID
+        in: path
+        name: userUUID
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.UpdateOrganizationMemberDTO'
+              description: New role
+              summary: body
+        description: New role
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_OrganizationMember'
+          description: Member updated
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not an owner (organizations.forbidden)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Organization or member not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Last owner (organizations.members.lastOwner) or personal organization
+            (organizations.personal.members)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Change the role of a member
+      tags:
+      - organizations
+  /organizations/invitations/{invitationUUID}/accept:
+    post:
+      description: Joins the organization with the invited role and consumes the invitation.
+        Only a pending invitation sent to the caller's email can be accepted. Requires
+        the `access_token` cookie set by POST /auth/login.
+      operationId: acceptOrganizationInvitation
+      parameters:
+      - description: Invitation UUID
+        in: path
+        name: invitationUUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_OrganizationMember'
+          description: Membership created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: No pending invitation for the caller (organizations.invitations.notFound)
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Already a member (organizations.members.conflict)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Accept an invitation
+      tags:
+      - organizations
+  /organizations/invitations/{invitationUUID}/decline:
+    post:
+      description: Deletes a pending invitation sent to the caller's email. Requires
+        the `access_token` cookie set by POST /auth/login.
+      operationId: declineOrganizationInvitation
+      parameters:
+      - description: Invitation UUID
+        in: path
+        name: invitationUUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Invitation declined
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: No invitation for the caller (organizations.invitations.notFound)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Decline an invitation
+      tags:
+      - organizations
+  /ready:
+    get:
+      description: Pings the database.
+      operationId: getReadiness
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-string'
+          description: OK
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Database not ready
+      summary: Readiness check
+      tags:
+      - health
+  /users:
+    get:
+      description: Lists users with cursor pagination, newest first. Requires the
+        `access_token` cookie set by POST /auth/login and the admin role.
+      operationId: listUsers
+      parameters:
+      - description: Case-insensitive prefix of the email or name
+        in: query
+        name: search
+        schema:
+          type: string
+      - description: Filter by role
+        in: query
+        name: role
+        schema:
+          enum:
+          - admin
+          - user
+          type: string
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: Page size
+        in: query
+        name: limit
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_domain_User'
+          description: User page
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error (users.list.badRequest, users.invalidCursor)
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: List users
+      tags:
+      - users
+    post:
+      description: Emails a 6-digit code to the address and sets the HttpOnly `pending_signup`
+        cookie (`__Host-pending_signup` outside development, valid for 1 hour). No
+        account exists until POST /auth/signup/verify succeeds in the same browser.
+        One email per address every 60 seconds and 5 per hour.
+      operationId: signUp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.CreateUserDTO'
+              description: User data
+              summary: body
+        description: User data
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Code sent (users.create.pending)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Email already in use (users.email.conflict)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many emails to this address (auth.email.sendLimit)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error, or the email could not be sent (auth.signup.sendFailed)
+      summary: Start a sign-up
+      tags:
+      - users
+  /users/{uuid}:
+    delete:
+      description: Requires the `access_token` cookie set by POST /auth/login and
+        a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify), also
+        for admins. Deleting your own account also clears the `access_token` and `refresh_token`
+        cookies, like POST /auth/logout.
+      operationId: deleteUser
+      parameters:
+      - description: User UUID
+        in: path
+        name: uuid
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: User deleted; deleting your own account also clears the auth
+            cookies
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden, or step-up required (auth.stepUp.required)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Self deletion blocked during the email change lock (users.emailChange.locked)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Delete a user
+      tags:
+      - users
+    get:
+      description: Requires the `access_token` cookie set by POST /auth/login.
+      operationId: getUser
+      parameters:
+      - description: User UUID
+        in: path
+        name: uuid
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_User'
+          description: User
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Get a user by UUID
+      tags:
+      - users
+    patch:
+      description: Partially updates a user. The email changes through POST /users/me/email.
+        Requires the `access_token` cookie set by POST /auth/login.
+      operationId: updateUser
+      parameters:
+      - description: User UUID
+        in: path
+        name: uuid
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.UserUpdateDTO'
+              description: Fields to update
+              summary: body
+        description: Fields to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_User'
+          description: User updated
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Update a user
+      tags:
+      - users
+  /users/me:
+    get:
+      description: Requires the `access_token` cookie set by POST /auth/login.
+      operationId: getMe
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_User'
+          description: Authenticated user
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Get the authenticated user
+      tags:
+      - users
+  /users/me/email:
+    post:
+      description: Emails a 6-digit code to the new address; the email only changes
+        after POST /users/me/email/confirm succeeds in the same session. One email
+        per address every 60 seconds and 5 per hour, and one request per session every
+        60 seconds. Requires the `access_token` cookie set by POST /auth/login and
+        a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify).
+      operationId: requestEmailChange
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.RequestEmailChangeDTO'
+              description: New email address
+              summary: body
+        description: New email address
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Code sent
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Step-up required (auth.stepUp.required)
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Cooldown (users.emailChange.cooldown) or too many emails to
+            the address (auth.email.sendLimit)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error, or the email could not be sent (users.emailChange.sendFailed)
+      security:
+      - AccessToken: []
+      summary: Request an email change
+      tags:
+      - users
+  /users/me/email/confirm:
+    post:
+      description: Applies the new email with the code sent to it by POST /users/me/email,
+        marks it as verified, signs out every device and clears the auth cookies.
+        Only the session that requested the change can confirm it. Requires the `access_token`
+        cookie set by POST /auth/login.
+      operationId: confirmEmailChange
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.CodeDTO'
+              description: Code
+              summary: body
+        description: Code
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-domain_User'
+          description: Email changed
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Invalid code (users.emailChange.invalidCode), no active challenge
+            for this session (users.emailChange.noChallenge) or stale request (users.emailChange.staleToken)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Conflict, or locked after a recent change (users.emailChange.locked)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many failed codes for the address in 24 hours (auth.email.codeLocked)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Confirm an email change
+      tags:
+      - users
+  /users/me/organization-invitations:
+    get:
+      description: Lists the pending invitations sent to the caller's email, with
+        the organization name, newest first. Requires the `access_token` cookie set
+        by POST /auth/login.
+      operationId: listMyOrganizationInvitations
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_domain_OrganizationInvitationDetails'
+          description: Pending invitations
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: List my invitations
+      tags:
+      - organizations
+  /users/me/organizations:
+    get:
+      description: Lists the organizations the caller is a member of, with the caller's
+        role, newest first; the personal organization is always one of them. Requires
+        the `access_token` cookie set by POST /auth/login.
+      operationId: listMyOrganizations
+      parameters:
+      - description: Cursor from meta.next_cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: Page size
+        in: query
+        name: limit
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-array_domain_OrganizationMembership'
+          description: Organization page
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error (organizations.list.badRequest, organizations.invalidCursor)
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: List my organizations
+      tags:
+      - organizations
+  /users/me/password:
+    post:
+      description: Sets a new password without asking for the current one and signs
+        out every other device; the current session stays signed in. Emails the owner
+        a notice. Also sets a first password for accounts that only use OAuth. Requires
+        the `access_token` cookie set by POST /auth/login and a recent step-up (POST
+        /auth/step-up, then POST /auth/step-up/verify).
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.ChangePasswordDTO'
+              description: New password
+              summary: body
+        description: New password
+        required: true
+      responses:
+        "204":
+          description: Password changed
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Step-up required (auth.stepUp.required)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      security:
+      - AccessToken: []
+      summary: Change the password
+      tags:
+      - users
+  /users/revert-email-change:
+    post:
+      description: Restores the previous email using the token from the "it wasn't
+        me" link, signs out every device and unlinks OAuth providers added since the
+        change.
+      operationId: revertEmailChange
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/domain.RevertEmailChangeDTO'
+              description: Revert token
+              summary: body
+        description: Revert token
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Email change reverted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Validation error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Too many requests (rateLimit.exceeded)
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Internal server error
+      summary: Revert an email change
+      tags:
+      - users
+servers:
+- url: /

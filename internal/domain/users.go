@@ -53,7 +53,7 @@ type CreateOAuthUserDTO struct {
 }
 
 type UserUpdateDTO struct {
-	Name *string `json:"name,omitempty" validate:"omitempty,min=3,max=100"`
+	Name *string `json:"name,omitempty" validate:"omitempty,min=3,max=100" binding:"optional"`
 }
 
 type RequestEmailChangeDTO struct {
