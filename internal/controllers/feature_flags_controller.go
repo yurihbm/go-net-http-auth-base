@@ -48,6 +48,7 @@ func (c *FeatureFlagsController) RegisterRoutes(router *http.ServeMux) {
 }
 
 // @Summary		List the enabled feature flags
+// @ID			listEnabledFeatureFlags
 // @Description	Returns the keys of the flags enabled for the caller: the ones enabled for everyone plus, when the `access_token` cookie is present, the ones that include the user. Without the cookie it only returns the flags enabled for everyone. A token that is present but invalid or expired is a 401, so refresh the session and retry.
 // @Tags			feature-flags
 // @Produce		json
@@ -69,6 +70,7 @@ func (c *FeatureFlagsController) ListEnabledFeatureFlags(w http.ResponseWriter, 
 }
 
 // @Summary		Create a feature flag
+// @ID			createFeatureFlag
 // @Description	Requires the `access_token` cookie set by POST /auth/login and the admin role. The key is lowercase letters, digits and hyphens, starting with a letter or digit.
 // @Tags			feature-flags
 // @Accept			json
@@ -80,6 +82,7 @@ func (c *FeatureFlagsController) ListEnabledFeatureFlags(w http.ResponseWriter, 
 // @Failure		403		{object}	api.ResponseBody[any]					"Forbidden"
 // @Failure		409		{object}	api.ResponseBody[any]					"Key already in use (featureFlags.key.conflict)"
 // @Failure		500		{object}	api.ResponseBody[any]					"Internal server error"
+// @Security		AccessToken
 // @Router			/feature-flags [post]
 func (c *FeatureFlagsController) CreateFeatureFlag(w http.ResponseWriter, r *http.Request) {
 	dto, err := api.DecodeAndValidate[domain.CreateFeatureFlagDTO](r)
@@ -113,6 +116,7 @@ func (c *FeatureFlagsController) CreateFeatureFlag(w http.ResponseWriter, r *htt
 }
 
 // @Summary		List feature flags
+// @ID			listFeatureFlags
 // @Description	Lists feature flags with cursor pagination, newest first. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			feature-flags
 // @Produce		json
@@ -123,6 +127,7 @@ func (c *FeatureFlagsController) CreateFeatureFlag(w http.ResponseWriter, r *htt
 // @Failure		401		{object}	api.ResponseBody[any]						"Unauthorized"
 // @Failure		403		{object}	api.ResponseBody[any]						"Forbidden"
 // @Failure		500		{object}	api.ResponseBody[any]						"Internal server error"
+// @Security		AccessToken
 // @Router			/feature-flags [get]
 func (c *FeatureFlagsController) ListFeatureFlags(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
@@ -158,6 +163,7 @@ func (c *FeatureFlagsController) ListFeatureFlags(w http.ResponseWriter, r *http
 }
 
 // @Summary		Get a feature flag
+// @ID			getFeatureFlag
 // @Description	Returns the flag and the UUIDs of the users in its allow-list. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			feature-flags
 // @Produce		json
@@ -168,6 +174,7 @@ func (c *FeatureFlagsController) ListFeatureFlags(w http.ResponseWriter, r *http
 // @Failure		403		{object}	api.ResponseBody[any]							"Forbidden"
 // @Failure		404		{object}	api.ResponseBody[any]							"Not found"
 // @Failure		500		{object}	api.ResponseBody[any]							"Internal server error"
+// @Security		AccessToken
 // @Router			/feature-flags/{uuid} [get]
 func (c *FeatureFlagsController) GetFeatureFlag(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "featureFlags.invalidFlagUUID")
@@ -189,6 +196,7 @@ func (c *FeatureFlagsController) GetFeatureFlag(w http.ResponseWriter, r *http.R
 }
 
 // @Summary		Update a feature flag
+// @ID			updateFeatureFlag
 // @Description	Partially updates the description and whether the flag is enabled for everyone. The key cannot change. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			feature-flags
 // @Accept			json
@@ -201,6 +209,7 @@ func (c *FeatureFlagsController) GetFeatureFlag(w http.ResponseWriter, r *http.R
 // @Failure		403		{object}	api.ResponseBody[any]					"Forbidden"
 // @Failure		404		{object}	api.ResponseBody[any]					"Not found"
 // @Failure		500		{object}	api.ResponseBody[any]					"Internal server error"
+// @Security		AccessToken
 // @Router			/feature-flags/{uuid} [patch]
 func (c *FeatureFlagsController) UpdateFeatureFlag(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "featureFlags.invalidFlagUUID")
@@ -235,6 +244,7 @@ func (c *FeatureFlagsController) UpdateFeatureFlag(w http.ResponseWriter, r *htt
 }
 
 // @Summary		Delete a feature flag
+// @ID			deleteFeatureFlag
 // @Description	Also removes its allow-list. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			feature-flags
 // @Produce		json
@@ -245,6 +255,7 @@ func (c *FeatureFlagsController) UpdateFeatureFlag(w http.ResponseWriter, r *htt
 // @Failure		403		{object}	api.ResponseBody[any]	"Forbidden"
 // @Failure		404		{object}	api.ResponseBody[any]	"Not found"
 // @Failure		500		{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/feature-flags/{uuid} [delete]
 func (c *FeatureFlagsController) DeleteFeatureFlag(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "featureFlags.invalidFlagUUID")
@@ -269,6 +280,7 @@ func (c *FeatureFlagsController) DeleteFeatureFlag(w http.ResponseWriter, r *htt
 }
 
 // @Summary		Enable a feature flag for a user
+// @ID			addFeatureFlagUser
 // @Description	Adds the user to the flag's allow-list. Adding a user twice is not an error. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			feature-flags
 // @Produce		json
@@ -280,6 +292,7 @@ func (c *FeatureFlagsController) DeleteFeatureFlag(w http.ResponseWriter, r *htt
 // @Failure		403			{object}	api.ResponseBody[any]	"Forbidden"
 // @Failure		404			{object}	api.ResponseBody[any]	"Feature flag or user not found"
 // @Failure		500			{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/feature-flags/{uuid}/users/{userUuid} [put]
 func (c *FeatureFlagsController) AddFeatureFlagUser(w http.ResponseWriter, r *http.Request) {
 	flagUUID, userUUID, err := featureFlagUserPath(r)
@@ -305,6 +318,7 @@ func (c *FeatureFlagsController) AddFeatureFlagUser(w http.ResponseWriter, r *ht
 }
 
 // @Summary		Disable a feature flag for a user
+// @ID			removeFeatureFlagUser
 // @Description	Removes the user from the flag's allow-list. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			feature-flags
 // @Produce		json
@@ -316,6 +330,7 @@ func (c *FeatureFlagsController) AddFeatureFlagUser(w http.ResponseWriter, r *ht
 // @Failure		403			{object}	api.ResponseBody[any]	"Forbidden"
 // @Failure		404			{object}	api.ResponseBody[any]	"The user is not in the allow-list (featureFlags.users.notFound)"
 // @Failure		500			{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/feature-flags/{uuid}/users/{userUuid} [delete]
 func (c *FeatureFlagsController) RemoveFeatureFlagUser(w http.ResponseWriter, r *http.Request) {
 	flagUUID, userUUID, err := featureFlagUserPath(r)

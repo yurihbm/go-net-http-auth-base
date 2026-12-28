@@ -33,6 +33,7 @@ func (c *{{Resources}}Controller) RegisterRoutes(router *http.ServeMux) {
 }
 
 // @Summary		Create a {{resource}}
+// @ID			create{{Resource}}
 // @Description	Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			{{resources}}
 // @Accept			json
@@ -43,6 +44,7 @@ func (c *{{Resources}}Controller) RegisterRoutes(router *http.ServeMux) {
 // @Failure		401		{object}	api.ResponseBody[any]				"Unauthorized"
 // @Failure		409		{object}	api.ResponseBody[any]				"Conflict"
 // @Failure		500		{object}	api.ResponseBody[any]				"Internal server error"
+// @Security		AccessToken
 // @Router			/{{resources_kebab}} [post]
 func (c *{{Resources}}Controller) Create(w http.ResponseWriter, r *http.Request) {
 	dto, err := api.DecodeAndValidate[domain.Create{{Resource}}DTO](r)
@@ -64,6 +66,7 @@ func (c *{{Resources}}Controller) Create(w http.ResponseWriter, r *http.Request)
 }
 
 // @Summary		Get a {{resource}} by UUID
+// @ID			get{{Resource}}
 // @Description	Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			{{resources}}
 // @Produce		json
@@ -73,6 +76,7 @@ func (c *{{Resources}}Controller) Create(w http.ResponseWriter, r *http.Request)
 // @Failure		401		{object}	api.ResponseBody[any]				"Unauthorized"
 // @Failure		404		{object}	api.ResponseBody[any]				"Not found"
 // @Failure		500		{object}	api.ResponseBody[any]				"Internal server error"
+// @Security		AccessToken
 // @Router			/{{resources_kebab}}/{uuid} [get]
 func (c *{{Resources}}Controller) GetByUUID(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "{{resources}}.invalidUUID")
@@ -94,6 +98,7 @@ func (c *{{Resources}}Controller) GetByUUID(w http.ResponseWriter, r *http.Reque
 }
 
 // @Summary		Update a {{resource}}
+// @ID			update{{Resource}}
 // @Description	Partially updates a {{resource}}. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			{{resources}}
 // @Accept			json
@@ -106,6 +111,7 @@ func (c *{{Resources}}Controller) GetByUUID(w http.ResponseWriter, r *http.Reque
 // @Failure		404		{object}	api.ResponseBody[any]				"Not found"
 // @Failure		409		{object}	api.ResponseBody[any]				"Conflict"
 // @Failure		500		{object}	api.ResponseBody[any]				"Internal server error"
+// @Security		AccessToken
 // @Router			/{{resources_kebab}}/{uuid} [patch]
 func (c *{{Resources}}Controller) Update(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "{{resources}}.invalidUUID")
@@ -133,6 +139,7 @@ func (c *{{Resources}}Controller) Update(w http.ResponseWriter, r *http.Request)
 }
 
 // @Summary		Delete a {{resource}}
+// @ID			delete{{Resource}}
 // @Description	Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			{{resources}}
 // @Produce		json
@@ -142,6 +149,7 @@ func (c *{{Resources}}Controller) Update(w http.ResponseWriter, r *http.Request)
 // @Failure		401		{object}	api.ResponseBody[any]	"Unauthorized"
 // @Failure		404		{object}	api.ResponseBody[any]	"Not found"
 // @Failure		500		{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/{{resources_kebab}}/{uuid} [delete]
 func (c *{{Resources}}Controller) Delete(w http.ResponseWriter, r *http.Request) {
 	uuid, err := pathUUID(r, "uuid", "{{resources}}.invalidUUID")

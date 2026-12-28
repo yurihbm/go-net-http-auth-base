@@ -1,7 +1,7 @@
 {
     "components": {
         "schemas": {
-            "go-net-http-auth-base_internal_api.ResponseBody-any": {
+            "api.ResponseBody-any": {
                 "properties": {
                     "data": {},
                     "details": {
@@ -17,16 +17,19 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_AuditLog": {
+            "api.ResponseBody-array_domain_AuditLog": {
                 "properties": {
                     "data": {
                         "items": {
-                            "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.AuditLog"
+                            "$ref": "#/components/schemas/domain.AuditLog"
                         },
                         "type": "array",
                         "uniqueItems": false
@@ -44,16 +47,19 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_FeatureFlag": {
+            "api.ResponseBody-array_domain_FeatureFlag": {
                 "properties": {
                     "data": {
                         "items": {
-                            "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.FeatureFlag"
+                            "$ref": "#/components/schemas/domain.FeatureFlag"
                         },
                         "type": "array",
                         "uniqueItems": false
@@ -71,16 +77,19 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_Organization": {
+            "api.ResponseBody-array_domain_Organization": {
                 "properties": {
                     "data": {
                         "items": {
-                            "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.Organization"
+                            "$ref": "#/components/schemas/domain.Organization"
                         },
                         "type": "array",
                         "uniqueItems": false
@@ -98,16 +107,19 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitation": {
+            "api.ResponseBody-array_domain_OrganizationInvitation": {
                 "properties": {
                     "data": {
                         "items": {
-                            "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationInvitation"
+                            "$ref": "#/components/schemas/domain.OrganizationInvitation"
                         },
                         "type": "array",
                         "uniqueItems": false
@@ -125,16 +137,19 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitationDetails": {
+            "api.ResponseBody-array_domain_OrganizationInvitationDetails": {
                 "properties": {
                     "data": {
                         "items": {
-                            "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationInvitationDetails"
+                            "$ref": "#/components/schemas/domain.OrganizationInvitationDetails"
                         },
                         "type": "array",
                         "uniqueItems": false
@@ -152,16 +167,19 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMemberDetails": {
+            "api.ResponseBody-array_domain_OrganizationMemberDetails": {
                 "properties": {
                     "data": {
                         "items": {
-                            "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationMemberDetails"
+                            "$ref": "#/components/schemas/domain.OrganizationMemberDetails"
                         },
                         "type": "array",
                         "uniqueItems": false
@@ -179,16 +197,19 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMembership": {
+            "api.ResponseBody-array_domain_OrganizationMembership": {
                 "properties": {
                     "data": {
                         "items": {
-                            "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationMembership"
+                            "$ref": "#/components/schemas/domain.OrganizationMembership"
                         },
                         "type": "array",
                         "uniqueItems": false
@@ -206,16 +227,19 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_User": {
+            "api.ResponseBody-array_domain_User": {
                 "properties": {
                     "data": {
                         "items": {
-                            "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.User"
+                            "$ref": "#/components/schemas/domain.User"
                         },
                         "type": "array",
                         "uniqueItems": false
@@ -233,12 +257,15 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-array_string": {
+            "api.ResponseBody-array_string": {
                 "properties": {
                     "data": {
                         "items": {
@@ -260,15 +287,18 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag": {
+            "api.ResponseBody-domain_FeatureFlag": {
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.FeatureFlag"
+                        "$ref": "#/components/schemas/domain.FeatureFlag"
                     },
                     "details": {
                         "additionalProperties": {
@@ -283,15 +313,18 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlagDetails": {
+            "api.ResponseBody-domain_FeatureFlagDetails": {
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.FeatureFlagDetails"
+                        "$ref": "#/components/schemas/domain.FeatureFlagDetails"
                     },
                     "details": {
                         "additionalProperties": {
@@ -306,15 +339,18 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization": {
+            "api.ResponseBody-domain_Organization": {
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.Organization"
+                        "$ref": "#/components/schemas/domain.Organization"
                     },
                     "details": {
                         "additionalProperties": {
@@ -329,15 +365,18 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationInvitation": {
+            "api.ResponseBody-domain_OrganizationInvitation": {
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationInvitation"
+                        "$ref": "#/components/schemas/domain.OrganizationInvitation"
                     },
                     "details": {
                         "additionalProperties": {
@@ -352,15 +391,18 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember": {
+            "api.ResponseBody-domain_OrganizationMember": {
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationMember"
+                        "$ref": "#/components/schemas/domain.OrganizationMember"
                     },
                     "details": {
                         "additionalProperties": {
@@ -375,15 +417,18 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User": {
+            "api.ResponseBody-domain_User": {
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.User"
+                        "$ref": "#/components/schemas/domain.User"
                     },
                     "details": {
                         "additionalProperties": {
@@ -398,12 +443,15 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-map_string_int64": {
+            "api.ResponseBody-map_string_int64": {
                 "properties": {
                     "data": {
                         "$ref": "#/components/schemas/map_string_int64"
@@ -421,12 +469,15 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseBody-string": {
+            "api.ResponseBody-string": {
                 "properties": {
                     "data": {
                         "type": "string"
@@ -444,12 +495,15 @@
                         "type": "string"
                     },
                     "meta": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseMeta"
+                        "$ref": "#/components/schemas/api.ResponseMeta"
                     }
                 },
+                "required": [
+                    "data"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_api.ResponseMeta": {
+            "api.ResponseMeta": {
                 "properties": {
                     "limit": {
                         "type": "integer"
@@ -463,7 +517,7 @@
                 },
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.AuditLog": {
+            "domain.AuditLog": {
                 "properties": {
                     "action": {
                         "type": "string"
@@ -473,6 +527,7 @@
                     },
                     "changes": {},
                     "created_at": {
+                        "format": "date-time",
                         "type": "string"
                     },
                     "failure_reason": {
@@ -500,9 +555,20 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "action",
+                    "created_at",
+                    "ip_address",
+                    "request_uuid",
+                    "resource_type",
+                    "resource_uuid",
+                    "status",
+                    "user_agent",
+                    "uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.ChangePasswordDTO": {
+            "domain.ChangePasswordDTO": {
                 "properties": {
                     "new_password": {
                         "maxLength": 64,
@@ -515,7 +581,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.CodeDTO": {
+            "domain.CodeDTO": {
                 "properties": {
                     "code": {
                         "type": "string"
@@ -526,7 +592,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.CreateFeatureFlagDTO": {
+            "domain.CreateFeatureFlagDTO": {
                 "properties": {
                     "description": {
                         "maxLength": 255,
@@ -546,7 +612,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.CreateOrganizationDTO": {
+            "domain.CreateOrganizationDTO": {
                 "properties": {
                     "name": {
                         "maxLength": 100,
@@ -559,13 +625,13 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.CreateOrganizationInvitationDTO": {
+            "domain.CreateOrganizationInvitationDTO": {
                 "properties": {
                     "email": {
                         "type": "string"
                     },
                     "role": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole",
+                        "$ref": "#/components/schemas/domain.OrganizationRole",
                         "enum": [
                             "editor",
                             "viewer"
@@ -578,7 +644,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.CreateUserDTO": {
+            "domain.CreateUserDTO": {
                 "properties": {
                     "email": {
                         "type": "string"
@@ -601,7 +667,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.CredentialsLoginDTO": {
+            "domain.CredentialsLoginDTO": {
                 "properties": {
                     "email": {
                         "type": "string"
@@ -616,7 +682,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.FeatureFlag": {
+            "domain.FeatureFlag": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -637,9 +703,17 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "description",
+                    "enabled_globally",
+                    "key",
+                    "updated_at",
+                    "uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.FeatureFlagDetails": {
+            "domain.FeatureFlagDetails": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -667,9 +741,18 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "description",
+                    "enabled_globally",
+                    "key",
+                    "updated_at",
+                    "user_uuids",
+                    "uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.ForgotPasswordDTO": {
+            "domain.ForgotPasswordDTO": {
                 "properties": {
                     "email": {
                         "type": "string"
@@ -680,7 +763,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.Organization": {
+            "domain.Organization": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -698,9 +781,16 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "name",
+                    "personal",
+                    "updated_at",
+                    "uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.OrganizationInvitation": {
+            "domain.OrganizationInvitation": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -718,15 +808,23 @@
                         "type": "string"
                     },
                     "role": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole"
+                        "$ref": "#/components/schemas/domain.OrganizationRole"
                     },
                     "uuid": {
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "email",
+                    "expires_at",
+                    "organization_uuid",
+                    "role",
+                    "uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.OrganizationInvitationDetails": {
+            "domain.OrganizationInvitationDetails": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -747,15 +845,24 @@
                         "type": "string"
                     },
                     "role": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole"
+                        "$ref": "#/components/schemas/domain.OrganizationRole"
                     },
                     "uuid": {
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "email",
+                    "expires_at",
+                    "organization_name",
+                    "organization_uuid",
+                    "role",
+                    "uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.OrganizationMember": {
+            "domain.OrganizationMember": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -764,7 +871,7 @@
                         "type": "string"
                     },
                     "role": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole"
+                        "$ref": "#/components/schemas/domain.OrganizationRole"
                     },
                     "updated_at": {
                         "type": "integer"
@@ -773,9 +880,16 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "organization_uuid",
+                    "role",
+                    "updated_at",
+                    "user_uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.OrganizationMemberDetails": {
+            "domain.OrganizationMemberDetails": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -790,7 +904,7 @@
                         "type": "string"
                     },
                     "role": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole"
+                        "$ref": "#/components/schemas/domain.OrganizationRole"
                     },
                     "updated_at": {
                         "type": "integer"
@@ -799,9 +913,18 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "email",
+                    "name",
+                    "organization_uuid",
+                    "role",
+                    "updated_at",
+                    "user_uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.OrganizationMembership": {
+            "domain.OrganizationMembership": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -813,7 +936,7 @@
                         "type": "boolean"
                     },
                     "role": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole"
+                        "$ref": "#/components/schemas/domain.OrganizationRole"
                     },
                     "updated_at": {
                         "type": "integer"
@@ -822,9 +945,17 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "name",
+                    "personal",
+                    "role",
+                    "updated_at",
+                    "uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.OrganizationRole": {
+            "domain.OrganizationRole": {
                 "enum": [
                     "owner",
                     "editor",
@@ -837,7 +968,7 @@
                     "OrganizationRoleViewer"
                 ]
             },
-            "go-net-http-auth-base_internal_domain.RequestEmailChangeDTO": {
+            "domain.RequestEmailChangeDTO": {
                 "properties": {
                     "email": {
                         "type": "string"
@@ -848,7 +979,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.ResetPasswordDTO": {
+            "domain.ResetPasswordDTO": {
                 "properties": {
                     "code": {
                         "type": "string"
@@ -865,7 +996,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.RevertEmailChangeDTO": {
+            "domain.RevertEmailChangeDTO": {
                 "properties": {
                     "token": {
                         "type": "string"
@@ -876,7 +1007,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.RevertOAuthLinkDTO": {
+            "domain.RevertOAuthLinkDTO": {
                 "properties": {
                     "token": {
                         "type": "string"
@@ -887,7 +1018,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.UpdateFeatureFlagDTO": {
+            "domain.UpdateFeatureFlagDTO": {
                 "properties": {
                     "description": {
                         "maxLength": 255,
@@ -899,7 +1030,7 @@
                 },
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.UpdateOrganizationDTO": {
+            "domain.UpdateOrganizationDTO": {
                 "properties": {
                     "name": {
                         "maxLength": 100,
@@ -909,10 +1040,10 @@
                 },
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.UpdateOrganizationMemberDTO": {
+            "domain.UpdateOrganizationMemberDTO": {
                 "properties": {
                     "role": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.OrganizationRole"
+                        "$ref": "#/components/schemas/domain.OrganizationRole"
                     }
                 },
                 "required": [
@@ -920,7 +1051,7 @@
                 ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.User": {
+            "domain.User": {
                 "properties": {
                     "created_at": {
                         "type": "integer"
@@ -932,7 +1063,7 @@
                         "type": "string"
                     },
                     "role": {
-                        "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.UserRole"
+                        "$ref": "#/components/schemas/domain.UserRole"
                     },
                     "updated_at": {
                         "type": "integer"
@@ -941,9 +1072,17 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "created_at",
+                    "email",
+                    "name",
+                    "role",
+                    "updated_at",
+                    "uuid"
+                ],
                 "type": "object"
             },
-            "go-net-http-auth-base_internal_domain.UserRole": {
+            "domain.UserRole": {
                 "enum": [
                     "admin",
                     "user"
@@ -954,7 +1093,7 @@
                     "RoleUser"
                 ]
             },
-            "go-net-http-auth-base_internal_domain.UserUpdateDTO": {
+            "domain.UserUpdateDTO": {
                 "properties": {
                     "name": {
                         "maxLength": 100,
@@ -970,21 +1109,36 @@
                 },
                 "type": "object"
             }
+        },
+        "securitySchemes": {
+            "AccessToken": {
+                "description": "Access token cookie set by `POST /auth/login`.",
+                "in": "cookie",
+                "name": "access_token",
+                "type": "apiKey"
+            },
+            "RefreshToken": {
+                "description": "Refresh token cookie (path `/auth/refresh`) set by `POST /auth/login`.",
+                "in": "cookie",
+                "name": "refresh_token",
+                "type": "apiKey"
+            }
         }
     },
     "info": {
-        "description": "REST API for user authentication and user management.\nAuthenticated endpoints need the `access_token` cookie set by `POST /auth/login`. Endpoints are not marked as secured here; \"Try it out\" works because the browser sends the cookie.",
+        "description": "REST API for user authentication and user management.\nAuthentication uses HttpOnly cookies: `POST /auth/login` sets `access_token` and `refresh_token`, and `POST /auth/refresh` renews both. Send requests with credentials.\nEvery route may answer 429 (rateLimit.exceeded) when the client exceeds the rate limit. The organization routes exist only when organizations are enabled.",
         "title": "Go net/http Auth Base API",
         "version": "1.0"
     },
     "externalDocs": {
-        "description": "",
-        "url": ""
+        "description": "API reference UI",
+        "url": "/swagger/index.html"
     },
     "paths": {
         "/audit-logs": {
             "get": {
                 "description": "Lists audit logs with cursor pagination. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "listAuditLogs",
                 "parameters": [
                     {
                         "description": "Filter by action",
@@ -1061,7 +1215,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_AuditLog"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_domain_AuditLog"
                                 }
                             }
                         },
@@ -1071,7 +1225,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1081,7 +1235,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1091,7 +1245,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1101,13 +1255,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "List audit logs",
                 "tags": [
                     "audit-logs"
@@ -1117,11 +1276,12 @@
         "/auth/login": {
             "post": {
                 "description": "Authenticates with email and password. Sets the `access_token` and `refresh_token` cookies.",
+                "operationId": "login",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.CredentialsLoginDTO",
+                                "$ref": "#/components/schemas/domain.CredentialsLoginDTO",
                                 "summary": "body",
                                 "description": "Credentials"
                             }
@@ -1135,7 +1295,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1145,7 +1305,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1155,17 +1315,27 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Unauthorized"
                     },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
+                                }
+                            }
+                        },
+                        "description": "Too many requests (rateLimit.exceeded)"
+                    },
                     "500": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1181,12 +1351,13 @@
         "/auth/logout": {
             "post": {
                 "description": "Deletes the current session and clears the auth cookies. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "logout",
                 "responses": {
                     "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1196,7 +1367,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1206,13 +1377,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Log out",
                 "tags": [
                     "auth"
@@ -1222,6 +1398,7 @@
         "/auth/logout-others": {
             "post": {
                 "description": "Deletes every session of the user except the current one. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "logoutOthers",
                 "responses": {
                     "204": {
                         "description": "Other sessions deleted"
@@ -1230,7 +1407,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1240,13 +1417,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Log out of the other devices",
                 "tags": [
                     "auth"
@@ -1256,11 +1438,12 @@
         "/auth/oauth/revert-link": {
             "post": {
                 "description": "Public. Consumes the token of the undo link emailed when an OAuth login linked a provider to an existing account: unlinks that provider and deletes every session of the user in one transaction, then clears the auth cookies. Single use, valid for 72 hours.",
+                "operationId": "revertOAuthLink",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.RevertOAuthLinkDTO",
+                                "$ref": "#/components/schemas/domain.RevertOAuthLinkDTO",
                                 "summary": "body",
                                 "description": "Revert token"
                             }
@@ -1274,7 +1457,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1284,7 +1467,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1294,17 +1477,27 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Invalid token (auth.invalidToken) or link already removed (auth.oauthLink.staleToken)"
                     },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
+                                }
+                            }
+                        },
+                        "description": "Too many requests (rateLimit.exceeded)"
+                    },
                     "500": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1320,11 +1513,12 @@
         "/auth/password/forgot": {
             "post": {
                 "description": "Public. Always answers 202 and sets the HttpOnly `password_reset` cookie (`__Host-password_reset` outside development, valid for 10 minutes), whether or not the address belongs to an account. If it does, emails a 6-digit code; the code only works in the browser that holds the cookie. One email per address every 60 seconds and 5 per hour, also for unknown addresses. OAuth-only accounts may use it to set a first password.",
+                "operationId": "forgotPassword",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.ForgotPasswordDTO",
+                                "$ref": "#/components/schemas/domain.ForgotPasswordDTO",
                                 "summary": "body",
                                 "description": "Account email"
                             }
@@ -1338,7 +1532,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1348,7 +1542,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1358,7 +1552,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1368,7 +1562,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1384,11 +1578,12 @@
         "/auth/password/reset": {
             "post": {
                 "description": "Public. Sets a new password with the 6-digit code emailed by POST /auth/password/forgot. Requires the `password_reset` cookie set by that call, so the code only works in the browser that requested it. A code allows 5 attempts and expires after 10 minutes. On success signs out every device, clears the `password_reset` and auth cookies and emails the owner a notice; it does not log in.",
+                "operationId": "resetPassword",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.ResetPasswordDTO",
+                                "$ref": "#/components/schemas/domain.ResetPasswordDTO",
                                 "summary": "body",
                                 "description": "Code and new password"
                             }
@@ -1402,7 +1597,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1412,7 +1607,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1422,7 +1617,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1432,7 +1627,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1442,7 +1637,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1458,12 +1653,13 @@
         "/auth/refresh": {
             "post": {
                 "description": "Rotates the refresh token. Requires the `refresh_token` cookie (path /auth/refresh) and sets new `access_token` and `refresh_token` cookies.",
+                "operationId": "refreshSession",
                 "responses": {
                     "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1473,7 +1669,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1483,13 +1679,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "RefreshToken": []
+                    }
+                ],
                 "summary": "Refresh the session tokens",
                 "tags": [
                     "auth"
@@ -1499,12 +1700,13 @@
         "/auth/signup/resend": {
             "post": {
                 "description": "Emails a new 6-digit code for the pending sign-up and invalidates the previous one. Requires the `pending_signup` cookie set by POST /users. One email per address per 60 seconds; the sign-up itself still expires 1 hour after POST /users.",
+                "operationId": "resendSignupCode",
                 "responses": {
                     "202": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1514,7 +1716,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1524,7 +1726,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1534,7 +1736,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1550,11 +1752,12 @@
         "/auth/signup/verify": {
             "post": {
                 "description": "Creates the account from the pending sign-up with the 6-digit code emailed by POST /users. Requires the `pending_signup` cookie set by POST /users, so the code only works in the browser that started the sign-up. A code allows 5 attempts and expires after 10 minutes. On success sets the `access_token` and `refresh_token` cookies and clears the `pending_signup` cookie.",
+                "operationId": "verifySignup",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.CodeDTO",
+                                "$ref": "#/components/schemas/domain.CodeDTO",
                                 "summary": "body",
                                 "description": "Code"
                             }
@@ -1568,7 +1771,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_User"
                                 }
                             }
                         },
@@ -1578,7 +1781,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1588,7 +1791,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1598,7 +1801,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1608,7 +1811,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1618,7 +1821,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1634,12 +1837,13 @@
         "/auth/step-up": {
             "post": {
                 "description": "Emails a 6-digit code to the current email address of the user. Valid for 10 minutes, one request per 60 seconds per session. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "requestStepUp",
                 "responses": {
                     "202": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1649,7 +1853,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1659,7 +1863,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1669,13 +1873,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Request a step-up code",
                 "tags": [
                     "auth"
@@ -1685,11 +1894,12 @@
         "/auth/step-up/verify": {
             "post": {
                 "description": "Elevates the current session for 5 minutes. A code allows 5 attempts. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "verifyStepUp",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.CodeDTO",
+                                "$ref": "#/components/schemas/domain.CodeDTO",
                                 "summary": "body",
                                 "description": "Code"
                             }
@@ -1703,7 +1913,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-map_string_int64"
+                                    "$ref": "#/components/schemas/api.ResponseBody-map_string_int64"
                                 }
                             }
                         },
@@ -1713,7 +1923,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1723,7 +1933,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1733,7 +1943,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1743,13 +1953,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Verify a step-up code",
                 "tags": [
                     "auth"
@@ -1759,6 +1974,7 @@
         "/auth/{provider}/callback": {
             "get": {
                 "description": "Handles the provider callback and requires the OAuth flow cookies set by the login step. On success sets the `access_token` and `refresh_token` cookies and redirects to the redirect_uri. If the provider email is not verified, emails a one-time code, sets the `pending_signup` cookie and redirects to the redirect_uri with `?verification=required` (the frontend then posts the code to POST /auth/signup/verify); if the address hit the email send limit, redirects with `?error=verification_limited`. If the provider returned an error, redirects to the redirect_uri with `?error=\u003ccode\u003e`. If the login fails after the state and browser nonce verify, it also redirects with `?error=missing_code_verifier`, `account_conflict`, `invalid_user_info` or `server_error`; a state or nonce that does not verify is answered as JSON.",
+                "operationId": "oauthCallback",
                 "parameters": [
                     {
                         "description": "OAuth provider",
@@ -1824,7 +2040,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1834,7 +2050,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1844,7 +2060,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1854,7 +2070,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1864,7 +2080,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1880,6 +2096,7 @@
         "/auth/{provider}/login": {
             "get": {
                 "description": "Redirects to the OAuth provider and sets the OAuth flow cookies (nonce and PKCE verifier). The redirect_uri must be in the allow list.",
+                "operationId": "loginWithOAuth",
                 "parameters": [
                     {
                         "description": "OAuth provider",
@@ -1921,7 +2138,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1931,7 +2148,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1947,6 +2164,7 @@
         "/feature-flags": {
             "get": {
                 "description": "Lists feature flags with cursor pagination, newest first. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "listFeatureFlags",
                 "parameters": [
                     {
                         "description": "Cursor from meta.next_cursor",
@@ -1973,7 +2191,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_FeatureFlag"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_domain_FeatureFlag"
                                 }
                             }
                         },
@@ -1983,7 +2201,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -1993,7 +2211,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2003,7 +2221,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2013,13 +2231,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "List feature flags",
                 "tags": [
                     "feature-flags"
@@ -2027,11 +2250,12 @@
             },
             "post": {
                 "description": "Requires the `access_token` cookie set by POST /auth/login and the admin role. The key is lowercase letters, digits and hyphens, starting with a letter or digit.",
+                "operationId": "createFeatureFlag",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.CreateFeatureFlagDTO",
+                                "$ref": "#/components/schemas/domain.CreateFeatureFlagDTO",
                                 "summary": "body",
                                 "description": "Feature flag data"
                             }
@@ -2045,7 +2269,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_FeatureFlag"
                                 }
                             }
                         },
@@ -2055,7 +2279,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2065,7 +2289,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2075,7 +2299,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2085,7 +2309,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2095,13 +2319,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Create a feature flag",
                 "tags": [
                     "feature-flags"
@@ -2111,12 +2340,13 @@
         "/feature-flags/enabled": {
             "get": {
                 "description": "Returns the keys of the flags enabled for the caller: the ones enabled for everyone plus, when the `access_token` cookie is present, the ones that include the user. Without the cookie it only returns the flags enabled for everyone. A token that is present but invalid or expired is a 401, so refresh the session and retry.",
+                "operationId": "listEnabledFeatureFlags",
                 "responses": {
                     "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_string"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_string"
                                 }
                             }
                         },
@@ -2126,7 +2356,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2136,7 +2366,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2152,6 +2382,7 @@
         "/feature-flags/{uuid}": {
             "delete": {
                 "description": "Also removes its allow-list. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "deleteFeatureFlag",
                 "parameters": [
                     {
                         "description": "Feature flag UUID",
@@ -2171,7 +2402,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2181,7 +2412,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2191,7 +2422,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2201,7 +2432,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2211,13 +2442,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Delete a feature flag",
                 "tags": [
                     "feature-flags"
@@ -2225,6 +2461,7 @@
             },
             "get": {
                 "description": "Returns the flag and the UUIDs of the users in its allow-list. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "getFeatureFlag",
                 "parameters": [
                     {
                         "description": "Feature flag UUID",
@@ -2241,7 +2478,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlagDetails"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_FeatureFlagDetails"
                                 }
                             }
                         },
@@ -2251,7 +2488,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2261,7 +2498,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2271,7 +2508,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2281,7 +2518,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2291,13 +2528,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Get a feature flag",
                 "tags": [
                     "feature-flags"
@@ -2305,6 +2547,7 @@
             },
             "patch": {
                 "description": "Partially updates the description and whether the flag is enabled for everyone. The key cannot change. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "updateFeatureFlag",
                 "parameters": [
                     {
                         "description": "Feature flag UUID",
@@ -2320,7 +2563,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.UpdateFeatureFlagDTO",
+                                "$ref": "#/components/schemas/domain.UpdateFeatureFlagDTO",
                                 "summary": "body",
                                 "description": "Fields to update"
                             }
@@ -2334,7 +2577,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_FeatureFlag"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_FeatureFlag"
                                 }
                             }
                         },
@@ -2344,7 +2587,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2354,7 +2597,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2364,7 +2607,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2374,7 +2617,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2384,13 +2627,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Update a feature flag",
                 "tags": [
                     "feature-flags"
@@ -2400,6 +2648,7 @@
         "/feature-flags/{uuid}/users/{userUuid}": {
             "delete": {
                 "description": "Removes the user from the flag's allow-list. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "removeFeatureFlagUser",
                 "parameters": [
                     {
                         "description": "Feature flag UUID",
@@ -2428,7 +2677,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2438,7 +2687,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2448,7 +2697,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2458,7 +2707,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2468,13 +2717,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Disable a feature flag for a user",
                 "tags": [
                     "feature-flags"
@@ -2482,6 +2736,7 @@
             },
             "put": {
                 "description": "Adds the user to the flag's allow-list. Adding a user twice is not an error. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "addFeatureFlagUser",
                 "parameters": [
                     {
                         "description": "Feature flag UUID",
@@ -2510,7 +2765,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2520,7 +2775,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2530,7 +2785,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2540,7 +2795,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2550,13 +2805,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Enable a feature flag for a user",
                 "tags": [
                     "feature-flags"
@@ -2565,12 +2825,13 @@
         },
         "/health": {
             "get": {
+                "operationId": "getHealth",
                 "responses": {
                     "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-string"
+                                    "$ref": "#/components/schemas/api.ResponseBody-string"
                                 }
                             }
                         },
@@ -2586,6 +2847,7 @@
         "/organizations": {
             "get": {
                 "description": "Lists every organization, newest first. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "listOrganizations",
                 "parameters": [
                     {
                         "description": "Cursor from meta.next_cursor",
@@ -2612,7 +2874,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_Organization"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_domain_Organization"
                                 }
                             }
                         },
@@ -2622,7 +2884,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2632,7 +2894,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2642,7 +2904,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2652,13 +2914,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "List all organizations",
                 "tags": [
                     "organizations"
@@ -2666,11 +2933,12 @@
             },
             "post": {
                 "description": "Creates a shared organization with the caller as its owner. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "createOrganization",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.CreateOrganizationDTO",
+                                "$ref": "#/components/schemas/domain.CreateOrganizationDTO",
                                 "summary": "body",
                                 "description": "Organization data"
                             }
@@ -2684,7 +2952,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_Organization"
                                 }
                             }
                         },
@@ -2694,7 +2962,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2704,7 +2972,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2714,13 +2982,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Create an organization",
                 "tags": [
                     "organizations"
@@ -2730,6 +3003,7 @@
         "/organizations/invitations/{invitationUUID}/accept": {
             "post": {
                 "description": "Joins the organization with the invited role and consumes the invitation. Only a pending invitation sent to the caller's email can be accepted. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "acceptOrganizationInvitation",
                 "parameters": [
                     {
                         "description": "Invitation UUID",
@@ -2746,7 +3020,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_OrganizationMember"
                                 }
                             }
                         },
@@ -2756,7 +3030,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2766,7 +3040,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2776,7 +3050,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2786,7 +3060,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2796,13 +3070,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Accept an invitation",
                 "tags": [
                     "organizations"
@@ -2812,6 +3091,7 @@
         "/organizations/invitations/{invitationUUID}/decline": {
             "post": {
                 "description": "Deletes a pending invitation sent to the caller's email. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "declineOrganizationInvitation",
                 "parameters": [
                     {
                         "description": "Invitation UUID",
@@ -2831,7 +3111,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2841,7 +3121,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2851,7 +3131,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2861,13 +3141,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Decline an invitation",
                 "tags": [
                     "organizations"
@@ -2877,6 +3162,7 @@
         "/organizations/{organizationUUID}": {
             "delete": {
                 "description": "Deletes a shared organization with its memberships. The personal organization is deleted only with the account. Requires the `access_token` cookie set by POST /auth/login, a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify) and the owner role in the organization (or the admin role).",
+                "operationId": "deleteOrganization",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -2896,7 +3182,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2906,7 +3192,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2916,7 +3202,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2926,7 +3212,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2936,7 +3222,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2946,13 +3232,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Delete an organization",
                 "tags": [
                     "organizations"
@@ -2960,6 +3251,7 @@
             },
             "get": {
                 "description": "Requires the `access_token` cookie set by POST /auth/login and membership in the organization (admins see any organization).",
+                "operationId": "getOrganization",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -2976,7 +3268,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_Organization"
                                 }
                             }
                         },
@@ -2986,7 +3278,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -2996,7 +3288,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3006,7 +3298,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3016,13 +3308,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Get an organization",
                 "tags": [
                     "organizations"
@@ -3030,6 +3327,7 @@
             },
             "patch": {
                 "description": "Renames the organization, the personal one included. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).",
+                "operationId": "updateOrganization",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -3045,7 +3343,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.UpdateOrganizationDTO",
+                                "$ref": "#/components/schemas/domain.UpdateOrganizationDTO",
                                 "summary": "body",
                                 "description": "Fields to update"
                             }
@@ -3059,7 +3357,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_Organization"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_Organization"
                                 }
                             }
                         },
@@ -3069,7 +3367,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3079,7 +3377,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3089,7 +3387,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3099,7 +3397,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3109,13 +3407,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Update an organization",
                 "tags": [
                     "organizations"
@@ -3125,6 +3428,7 @@
         "/organizations/{organizationUUID}/invitations": {
             "get": {
                 "description": "Lists the pending invitations, newest first. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).",
+                "operationId": "listOrganizationInvitations",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -3160,7 +3464,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitation"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_domain_OrganizationInvitation"
                                 }
                             }
                         },
@@ -3170,7 +3474,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3180,7 +3484,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3190,7 +3494,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3200,7 +3504,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3210,13 +3514,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "List the invitations of an organization",
                 "tags": [
                     "organizations"
@@ -3224,6 +3533,7 @@
             },
             "post": {
                 "description": "Stores an invitation for 7 days and emails the address a link to the front end; the link carries no secret. Inviting the same address again replaces the invitation. The role is `editor` or `viewer`; owners are promoted after joining. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).",
+                "operationId": "createOrganizationInvitation",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -3239,7 +3549,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.CreateOrganizationInvitationDTO",
+                                "$ref": "#/components/schemas/domain.CreateOrganizationInvitationDTO",
                                 "summary": "body",
                                 "description": "Invitation"
                             }
@@ -3253,7 +3563,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationInvitation"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_OrganizationInvitation"
                                 }
                             }
                         },
@@ -3263,7 +3573,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3273,7 +3583,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3283,7 +3593,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3293,7 +3603,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3303,7 +3613,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3313,7 +3623,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3323,13 +3633,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error, or the email could not be sent (organizations.invitations.sendFailed)"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Invite someone to an organization",
                 "tags": [
                     "organizations"
@@ -3339,6 +3654,7 @@
         "/organizations/{organizationUUID}/invitations/{invitationUUID}": {
             "delete": {
                 "description": "Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).",
+                "operationId": "deleteOrganizationInvitation",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -3367,7 +3683,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3377,7 +3693,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3387,7 +3703,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3397,7 +3713,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3407,13 +3723,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Revoke an invitation",
                 "tags": [
                     "organizations"
@@ -3423,6 +3744,7 @@
         "/organizations/{organizationUUID}/members": {
             "get": {
                 "description": "Lists the members with their role, name and email, newest user first. Requires the `access_token` cookie set by POST /auth/login and membership in the organization (admins see any organization).",
+                "operationId": "listOrganizationMembers",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -3458,7 +3780,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMemberDetails"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_domain_OrganizationMemberDetails"
                                 }
                             }
                         },
@@ -3468,7 +3790,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3478,7 +3800,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3488,7 +3810,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3498,13 +3820,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "List the members of an organization",
                 "tags": [
                     "organizations"
@@ -3514,6 +3841,7 @@
         "/organizations/{organizationUUID}/members/{userUUID}": {
             "delete": {
                 "description": "Removes a member, or lets the caller leave the organization when userUUID is their own UUID. The last owner cannot leave or be removed. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role), except to leave.",
+                "operationId": "removeOrganizationMember",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -3542,7 +3870,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3552,7 +3880,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3562,7 +3890,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3572,7 +3900,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3582,7 +3910,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3592,13 +3920,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Remove a member",
                 "tags": [
                     "organizations"
@@ -3606,6 +3939,7 @@
             },
             "patch": {
                 "description": "Changes a member's role. Ownership is transferred by promoting another member to owner and then demoting yourself; the last owner cannot be demoted. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).",
+                "operationId": "updateOrganizationMember",
                 "parameters": [
                     {
                         "description": "Organization UUID",
@@ -3630,7 +3964,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.UpdateOrganizationMemberDTO",
+                                "$ref": "#/components/schemas/domain.UpdateOrganizationMemberDTO",
                                 "summary": "body",
                                 "description": "New role"
                             }
@@ -3644,7 +3978,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_OrganizationMember"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_OrganizationMember"
                                 }
                             }
                         },
@@ -3654,7 +3988,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3664,7 +3998,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3674,7 +4008,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3684,7 +4018,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3694,7 +4028,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3704,13 +4038,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Change the role of a member",
                 "tags": [
                     "organizations"
@@ -3720,12 +4059,13 @@
         "/ready": {
             "get": {
                 "description": "Pings the database.",
+                "operationId": "getReadiness",
                 "responses": {
                     "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-string"
+                                    "$ref": "#/components/schemas/api.ResponseBody-string"
                                 }
                             }
                         },
@@ -3735,7 +4075,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3751,6 +4091,7 @@
         "/users": {
             "get": {
                 "description": "Lists users with cursor pagination, newest first. Requires the `access_token` cookie set by POST /auth/login and the admin role.",
+                "operationId": "listUsers",
                 "parameters": [
                     {
                         "description": "Case-insensitive prefix of the email or name",
@@ -3797,7 +4138,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_User"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_domain_User"
                                 }
                             }
                         },
@@ -3807,7 +4148,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3817,7 +4158,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3827,7 +4168,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3837,13 +4178,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "List users",
                 "tags": [
                     "users"
@@ -3851,11 +4197,12 @@
             },
             "post": {
                 "description": "Emails a 6-digit code to the address and sets the HttpOnly `pending_signup` cookie (`__Host-pending_signup` outside development, valid for 1 hour). No account exists until POST /auth/signup/verify succeeds in the same browser. One email per address every 60 seconds and 5 per hour.",
+                "operationId": "signUp",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.CreateUserDTO",
+                                "$ref": "#/components/schemas/domain.CreateUserDTO",
                                 "summary": "body",
                                 "description": "User data"
                             }
@@ -3869,7 +4216,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3879,7 +4226,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3889,7 +4236,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3899,7 +4246,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3909,7 +4256,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3925,12 +4272,13 @@
         "/users/me": {
             "get": {
                 "description": "Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "getMe",
                 "responses": {
                     "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_User"
                                 }
                             }
                         },
@@ -3940,7 +4288,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3950,7 +4298,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -3960,13 +4308,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Get the authenticated user",
                 "tags": [
                     "users"
@@ -3976,11 +4329,12 @@
         "/users/me/email": {
             "post": {
                 "description": "Emails a 6-digit code to the new address; the email only changes after POST /users/me/email/confirm succeeds in the same session. One email per address every 60 seconds and 5 per hour, and one request per session every 60 seconds. Requires the `access_token` cookie set by POST /auth/login and a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify).",
+                "operationId": "requestEmailChange",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.RequestEmailChangeDTO",
+                                "$ref": "#/components/schemas/domain.RequestEmailChangeDTO",
                                 "summary": "body",
                                 "description": "New email address"
                             }
@@ -3994,7 +4348,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4004,7 +4358,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4014,7 +4368,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4024,7 +4378,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4034,7 +4388,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4044,7 +4398,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4054,13 +4408,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error, or the email could not be sent (users.emailChange.sendFailed)"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Request an email change",
                 "tags": [
                     "users"
@@ -4070,11 +4429,12 @@
         "/users/me/email/confirm": {
             "post": {
                 "description": "Applies the new email with the code sent to it by POST /users/me/email, marks it as verified, signs out every device and clears the auth cookies. Only the session that requested the change can confirm it. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "confirmEmailChange",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.CodeDTO",
+                                "$ref": "#/components/schemas/domain.CodeDTO",
                                 "summary": "body",
                                 "description": "Code"
                             }
@@ -4088,7 +4448,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_User"
                                 }
                             }
                         },
@@ -4098,7 +4458,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4108,7 +4468,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4118,7 +4478,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4128,7 +4488,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4138,7 +4498,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4148,13 +4508,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Confirm an email change",
                 "tags": [
                     "users"
@@ -4164,12 +4529,13 @@
         "/users/me/organization-invitations": {
             "get": {
                 "description": "Lists the pending invitations sent to the caller's email, with the organization name, newest first. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "listMyOrganizationInvitations",
                 "responses": {
                     "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationInvitationDetails"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_domain_OrganizationInvitationDetails"
                                 }
                             }
                         },
@@ -4179,7 +4545,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4189,13 +4555,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "List my invitations",
                 "tags": [
                     "organizations"
@@ -4205,6 +4576,7 @@
         "/users/me/organizations": {
             "get": {
                 "description": "Lists the organizations the caller is a member of, with the caller's role, newest first; the personal organization is always one of them. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "listMyOrganizations",
                 "parameters": [
                     {
                         "description": "Cursor from meta.next_cursor",
@@ -4231,7 +4603,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-array_go-net-http-auth-base_internal_domain_OrganizationMembership"
+                                    "$ref": "#/components/schemas/api.ResponseBody-array_domain_OrganizationMembership"
                                 }
                             }
                         },
@@ -4241,7 +4613,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4251,7 +4623,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4261,13 +4633,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "List my organizations",
                 "tags": [
                     "organizations"
@@ -4277,11 +4654,12 @@
         "/users/me/password": {
             "post": {
                 "description": "Sets a new password without asking for the current one and signs out every other device; the current session stays signed in. Emails the owner a notice. Also sets a first password for accounts that only use OAuth. Requires the `access_token` cookie set by POST /auth/login and a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify).",
+                "operationId": "changePassword",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.ChangePasswordDTO",
+                                "$ref": "#/components/schemas/domain.ChangePasswordDTO",
                                 "summary": "body",
                                 "description": "New password"
                             }
@@ -4298,7 +4676,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4308,7 +4686,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4318,7 +4696,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4328,13 +4706,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Change the password",
                 "tags": [
                     "users"
@@ -4344,11 +4727,12 @@
         "/users/revert-email-change": {
             "post": {
                 "description": "Restores the previous email using the token from the \"it wasn't me\" link, signs out every device and unlinks OAuth providers added since the change.",
+                "operationId": "revertEmailChange",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.RevertEmailChangeDTO",
+                                "$ref": "#/components/schemas/domain.RevertEmailChangeDTO",
                                 "summary": "body",
                                 "description": "Revert token"
                             }
@@ -4362,7 +4746,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4372,7 +4756,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4382,7 +4766,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4392,7 +4776,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4402,17 +4786,27 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Conflict"
                     },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
+                                }
+                            }
+                        },
+                        "description": "Too many requests (rateLimit.exceeded)"
+                    },
                     "500": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4428,6 +4822,7 @@
         "/users/{uuid}": {
             "delete": {
                 "description": "Requires the `access_token` cookie set by POST /auth/login and a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify), also for admins. Deleting your own account also clears the `access_token` and `refresh_token` cookies, like POST /auth/logout.",
+                "operationId": "deleteUser",
                 "parameters": [
                     {
                         "description": "User UUID",
@@ -4447,7 +4842,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4457,7 +4852,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4467,7 +4862,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4477,7 +4872,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4487,7 +4882,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4497,13 +4892,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Delete a user",
                 "tags": [
                     "users"
@@ -4511,6 +4911,7 @@
             },
             "get": {
                 "description": "Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "getUser",
                 "parameters": [
                     {
                         "description": "User UUID",
@@ -4527,7 +4928,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_User"
                                 }
                             }
                         },
@@ -4537,7 +4938,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4547,7 +4948,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4557,7 +4958,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4567,7 +4968,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4577,13 +4978,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Get a user by UUID",
                 "tags": [
                     "users"
@@ -4591,6 +4997,7 @@
             },
             "patch": {
                 "description": "Partially updates a user. The email changes through POST /users/me/email. Requires the `access_token` cookie set by POST /auth/login.",
+                "operationId": "updateUser",
                 "parameters": [
                     {
                         "description": "User UUID",
@@ -4606,7 +5013,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/go-net-http-auth-base_internal_domain.UserUpdateDTO",
+                                "$ref": "#/components/schemas/domain.UserUpdateDTO",
                                 "summary": "body",
                                 "description": "Fields to update"
                             }
@@ -4620,7 +5027,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-go-net-http-auth-base_internal_domain_User"
+                                    "$ref": "#/components/schemas/api.ResponseBody-domain_User"
                                 }
                             }
                         },
@@ -4630,7 +5037,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4640,7 +5047,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4650,7 +5057,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4660,7 +5067,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
@@ -4670,13 +5077,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/go-net-http-auth-base_internal_api.ResponseBody-any"
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
                                 }
                             }
                         },
                         "description": "Internal server error"
                     }
                 },
+                "security": [
+                    {
+                        "AccessToken": []
+                    }
+                ],
                 "summary": "Update a user",
                 "tags": [
                     "users"

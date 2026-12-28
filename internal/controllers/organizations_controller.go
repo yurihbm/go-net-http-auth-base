@@ -49,6 +49,7 @@ func (c *OrganizationsController) RegisterRoutes(router *http.ServeMux) {
 }
 
 // @Summary		List my organizations
+// @ID			listMyOrganizations
 // @Description	Lists the organizations the caller is a member of, with the caller's role, newest first; the personal organization is always one of them. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			organizations
 // @Produce		json
@@ -58,6 +59,7 @@ func (c *OrganizationsController) RegisterRoutes(router *http.ServeMux) {
 // @Failure		400		{object}	api.ResponseBody[any]							"Validation error (organizations.list.badRequest, organizations.invalidCursor)"
 // @Failure		401		{object}	api.ResponseBody[any]							"Unauthorized"
 // @Failure		500		{object}	api.ResponseBody[any]							"Internal server error"
+// @Security		AccessToken
 // @Router			/users/me/organizations [get]
 func (c *OrganizationsController) ListMyOrganizations(w http.ResponseWriter, r *http.Request) {
 	dto, err := parseListOrganizations(r)
@@ -76,6 +78,7 @@ func (c *OrganizationsController) ListMyOrganizations(w http.ResponseWriter, r *
 }
 
 // @Summary		List all organizations
+// @ID			listOrganizations
 // @Description	Lists every organization, newest first. Requires the `access_token` cookie set by POST /auth/login and the admin role.
 // @Tags			organizations
 // @Produce		json
@@ -86,6 +89,7 @@ func (c *OrganizationsController) ListMyOrganizations(w http.ResponseWriter, r *
 // @Failure		401		{object}	api.ResponseBody[any]					"Unauthorized"
 // @Failure		403		{object}	api.ResponseBody[any]					"Forbidden"
 // @Failure		500		{object}	api.ResponseBody[any]					"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations [get]
 func (c *OrganizationsController) ListOrganizations(w http.ResponseWriter, r *http.Request) {
 	dto, err := parseListOrganizations(r)
@@ -104,6 +108,7 @@ func (c *OrganizationsController) ListOrganizations(w http.ResponseWriter, r *ht
 }
 
 // @Summary		Create an organization
+// @ID			createOrganization
 // @Description	Creates a shared organization with the caller as its owner. Requires the `access_token` cookie set by POST /auth/login.
 // @Tags			organizations
 // @Accept			json
@@ -113,6 +118,7 @@ func (c *OrganizationsController) ListOrganizations(w http.ResponseWriter, r *ht
 // @Failure		400		{object}	api.ResponseBody[any]					"Validation error"
 // @Failure		401		{object}	api.ResponseBody[any]					"Unauthorized"
 // @Failure		500		{object}	api.ResponseBody[any]					"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations [post]
 func (c *OrganizationsController) CreateOrganization(w http.ResponseWriter, r *http.Request) {
 	dto, err := api.DecodeAndValidate[domain.CreateOrganizationDTO](r)
@@ -144,6 +150,7 @@ func (c *OrganizationsController) CreateOrganization(w http.ResponseWriter, r *h
 }
 
 // @Summary		Get an organization
+// @ID			getOrganization
 // @Description	Requires the `access_token` cookie set by POST /auth/login and membership in the organization (admins see any organization).
 // @Tags			organizations
 // @Produce		json
@@ -153,6 +160,7 @@ func (c *OrganizationsController) CreateOrganization(w http.ResponseWriter, r *h
 // @Failure		401					{object}	api.ResponseBody[any]					"Unauthorized"
 // @Failure		404					{object}	api.ResponseBody[any]					"Not found, or not a member"
 // @Failure		500					{object}	api.ResponseBody[any]					"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID} [get]
 func (c *OrganizationsController) GetOrganization(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, err := pathUUID(r, "organizationUUID", "organizations.invalidUUID")
@@ -174,6 +182,7 @@ func (c *OrganizationsController) GetOrganization(w http.ResponseWriter, r *http
 }
 
 // @Summary		Update an organization
+// @ID			updateOrganization
 // @Description	Renames the organization, the personal one included. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).
 // @Tags			organizations
 // @Accept			json
@@ -186,6 +195,7 @@ func (c *OrganizationsController) GetOrganization(w http.ResponseWriter, r *http
 // @Failure		403					{object}	api.ResponseBody[any]					"Not an owner (organizations.forbidden)"
 // @Failure		404					{object}	api.ResponseBody[any]					"Not found, or not a member"
 // @Failure		500					{object}	api.ResponseBody[any]					"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID} [patch]
 func (c *OrganizationsController) UpdateOrganization(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, err := pathUUID(r, "organizationUUID", "organizations.invalidUUID")
@@ -220,6 +230,7 @@ func (c *OrganizationsController) UpdateOrganization(w http.ResponseWriter, r *h
 }
 
 // @Summary		Delete an organization
+// @ID			deleteOrganization
 // @Description	Deletes a shared organization with its memberships. The personal organization is deleted only with the account. Requires the `access_token` cookie set by POST /auth/login, a recent step-up (POST /auth/step-up, then POST /auth/step-up/verify) and the owner role in the organization (or the admin role).
 // @Tags			organizations
 // @Produce		json
@@ -231,6 +242,7 @@ func (c *OrganizationsController) UpdateOrganization(w http.ResponseWriter, r *h
 // @Failure		404					{object}	api.ResponseBody[any]	"Not found, or not a member"
 // @Failure		409					{object}	api.ResponseBody[any]	"Personal organization (organizations.personal.delete)"
 // @Failure		500					{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID} [delete]
 func (c *OrganizationsController) DeleteOrganization(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, err := pathUUID(r, "organizationUUID", "organizations.invalidUUID")
@@ -255,6 +267,7 @@ func (c *OrganizationsController) DeleteOrganization(w http.ResponseWriter, r *h
 }
 
 // @Summary		List the members of an organization
+// @ID			listOrganizationMembers
 // @Description	Lists the members with their role, name and email, newest user first. Requires the `access_token` cookie set by POST /auth/login and membership in the organization (admins see any organization).
 // @Tags			organizations
 // @Produce		json
@@ -266,6 +279,7 @@ func (c *OrganizationsController) DeleteOrganization(w http.ResponseWriter, r *h
 // @Failure		401					{object}	api.ResponseBody[any]								"Unauthorized"
 // @Failure		404					{object}	api.ResponseBody[any]								"Not found, or not a member"
 // @Failure		500					{object}	api.ResponseBody[any]								"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID}/members [get]
 func (c *OrganizationsController) ListOrganizationMembers(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, err := pathUUID(r, "organizationUUID", "organizations.invalidUUID")
@@ -295,6 +309,7 @@ func (c *OrganizationsController) ListOrganizationMembers(w http.ResponseWriter,
 }
 
 // @Summary		Change the role of a member
+// @ID			updateOrganizationMember
 // @Description	Changes a member's role. Ownership is transferred by promoting another member to owner and then demoting yourself; the last owner cannot be demoted. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role).
 // @Tags			organizations
 // @Accept			json
@@ -309,6 +324,7 @@ func (c *OrganizationsController) ListOrganizationMembers(w http.ResponseWriter,
 // @Failure		404					{object}	api.ResponseBody[any]						"Organization or member not found"
 // @Failure		409					{object}	api.ResponseBody[any]						"Last owner (organizations.members.lastOwner) or personal organization (organizations.personal.members)"
 // @Failure		500					{object}	api.ResponseBody[any]						"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID}/members/{userUUID} [patch]
 func (c *OrganizationsController) UpdateOrganizationMember(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, userUUID, err := organizationMemberPath(r)
@@ -343,6 +359,7 @@ func (c *OrganizationsController) UpdateOrganizationMember(w http.ResponseWriter
 }
 
 // @Summary		Remove a member
+// @ID			removeOrganizationMember
 // @Description	Removes a member, or lets the caller leave the organization when userUUID is their own UUID. The last owner cannot leave or be removed. Requires the `access_token` cookie set by POST /auth/login and the owner role in the organization (or the admin role), except to leave.
 // @Tags			organizations
 // @Produce		json
@@ -355,6 +372,7 @@ func (c *OrganizationsController) UpdateOrganizationMember(w http.ResponseWriter
 // @Failure		404					{object}	api.ResponseBody[any]	"Organization or member not found"
 // @Failure		409					{object}	api.ResponseBody[any]	"Last owner (organizations.members.lastOwner) or personal organization (organizations.personal.members)"
 // @Failure		500					{object}	api.ResponseBody[any]	"Internal server error"
+// @Security		AccessToken
 // @Router			/organizations/{organizationUUID}/members/{userUUID} [delete]
 func (c *OrganizationsController) RemoveOrganizationMember(w http.ResponseWriter, r *http.Request) {
 	organizationUUID, userUUID, err := organizationMemberPath(r)

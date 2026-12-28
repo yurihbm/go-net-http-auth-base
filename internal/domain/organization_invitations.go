@@ -12,7 +12,7 @@ type OrganizationInvitation struct {
 	OrganizationUUID string           `json:"organization_uuid"`
 	Email            string           `json:"email"`
 	Role             OrganizationRole `json:"role"`
-	InvitedByUUID    string           `json:"invited_by_uuid,omitempty"`
+	InvitedByUUID    string           `json:"invited_by_uuid,omitempty" binding:"optional"`
 	ExpiresAt        int64            `json:"expires_at"`
 	CreatedAt        int64            `json:"created_at"`
 }
