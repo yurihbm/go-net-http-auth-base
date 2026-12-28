@@ -1132,7 +1132,7 @@
     },
     "externalDocs": {
         "description": "API reference UI",
-        "url": "/swagger/index.html"
+        "url": "/docs/index.html"
     },
     "paths": {
         "/audit-logs": {

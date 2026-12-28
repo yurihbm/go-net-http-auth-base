@@ -161,7 +161,7 @@ try {
     console.log(`2. Register the routes in internal/factories/handler.go (NewHandler): ${Resources}Factory(deps).RegisterRoutes(mux)`);
     console.log(`3. Add the ${resources_snake} table to postgres/migrations/000001_init_db.up.sql/.down.sql and "${resources_snake}" to truncateTables in internal/repositories/repositories_test.go.`);
     console.log(`4. Write postgres/queries/${resources_snake}_queries.sql, run make sqlc-gen and replace the placeholders in ${resources_snake}_repository.go (its integration tests fail until then).`);
-    console.log("5. Add the fields to the domain model and DTOs (with validate tags, plus binding:\"optional\" on omittable ones), add the controller to markedRouter in internal/controllers/openapi_spec_test.go, then run make swagger-gen.");
+    console.log("5. Add the fields to the domain model and DTOs (with validate tags, plus binding:\"optional\" on omittable ones), add the controller to markedRouter in internal/controllers/openapi_spec_test.go, then run make openapi-gen.");
 
 } catch (error: any) {
     console.error("Error generating files:", error.message);

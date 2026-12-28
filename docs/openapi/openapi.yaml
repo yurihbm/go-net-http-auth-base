@@ -769,7 +769,7 @@ components:
       type: apiKey
 externalDocs:
   description: API reference UI
-  url: /swagger/index.html
+  url: /docs/index.html
 info:
   description: |-
     REST API for user authentication and user management.

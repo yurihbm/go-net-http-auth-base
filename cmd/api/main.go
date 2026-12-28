@@ -65,7 +65,7 @@ func warnMissingTrustedProxies(ctx context.Context, cfg *config.Config) {
 // @description				Every route may answer 429 (rateLimit.exceeded) when the client exceeds the rate limit. The organization routes exist only when organizations are enabled.
 // @servers.url				/
 // @externalDocs.description	API reference UI
-// @externalDocs.url			/swagger/index.html
+// @externalDocs.url			/docs/index.html
 
 // @securitydefinitions.apikey	AccessToken
 // @in							cookie

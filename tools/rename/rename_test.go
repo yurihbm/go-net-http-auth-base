@@ -77,11 +77,11 @@ func TestReadModule(t *testing.T) {
 
 func TestRewrite(t *testing.T) {
 	t.Run("success - import paths get the module", func(t *testing.T) {
-		in := "import (\n\t\"go-net-http-auth-base/internal/api\"\n\t_ \"go-net-http-auth-base/docs/swagger\"\n)\n"
+		in := "import (\n\t\"go-net-http-auth-base/internal/api\"\n\t_ \"go-net-http-auth-base/docs/openapi\"\n)\n"
 
 		out, _ := Rewrite(in, "go-net-http-auth-base", testOptions)
 
-		assert.Equal(t, "import (\n\t\"github.com/acme/foo/internal/api\"\n\t_ \"github.com/acme/foo/docs/swagger\"\n)\n", out)
+		assert.Equal(t, "import (\n\t\"github.com/acme/foo/internal/api\"\n\t_ \"github.com/acme/foo/docs/openapi\"\n)\n", out)
 	})
 
 	t.Run("success - names get the name", func(t *testing.T) {
@@ -136,7 +136,7 @@ func TestRun(t *testing.T) {
 		writeFile(t, root, "main.go", "package main\n\nimport _ \"go-net-http-auth-base/internal/x\"\n")
 		writeFile(t, root, "internal/x/x.go", "package x\n\nconst Name = \"go-net-http-auth-base\"\n")
 		writeFile(t, root, "README.md", "# Go net/http Auth Base\n[b](https://github.com/yurihbm/go-net-http-auth-base/x)\n")
-		writeFile(t, root, "docs/swagger/swagger.json", "go-net-http-auth-base\n")
+		writeFile(t, root, "docs/openapi/openapi.json", "go-net-http-auth-base\n")
 		writeFile(t, root, ".git/config", "go-net-http-auth-base\n")
 		writeFile(t, root, ".claude/worktrees/w/a.txt", "go-net-http-auth-base\n")
 		writeFile(t, root, "bin/app", "go-net-http-auth-base\n")
@@ -178,7 +178,7 @@ func TestRun(t *testing.T) {
 		_, err := Run(root, testOptions)
 
 		require.NoError(t, err)
-		for _, rel := range []string{"go.sum", "docs/swagger/swagger.json", ".git/config", ".claude/worktrees/w/a.txt", "bin/app", "tmp/a.txt", "tools/rename/rename.go", ".env", ".env.local", "blob.bin"} {
+		for _, rel := range []string{"go.sum", "docs/openapi/openapi.json", ".git/config", ".claude/worktrees/w/a.txt", "bin/app", "tmp/a.txt", "tools/rename/rename.go", ".env", ".env.local", "blob.bin"} {
 			assert.Contains(t, readFile(t, root, rel), "go-net-http-auth-base", rel)
 		}
 	})

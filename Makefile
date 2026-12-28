@@ -27,7 +27,7 @@ SWAG_VERSION = v2.0.0-rc6
 	db-app-user \
 	migrate-down \
 	sqlc-gen \
-	swagger-gen \
+	openapi-gen \
 	test-cover \
 	show-cover \
 	test-e2e \
@@ -133,8 +133,8 @@ check:
 	go vet ./...
 	golangci-lint run ./...
 	go test ./...
-	$(MAKE) swagger-gen
-	git diff --exit-code -- docs/swagger
+	$(MAKE) openapi-gen
+	git diff --exit-code -- docs/openapi
 	@echo "Checking sqlc generated code..."
 	@set -e; \
 	container=$$(docker run -d --rm -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=sqlc -p 127.0.0.1::5432 postgres:18-alpine); \
@@ -145,8 +145,10 @@ check:
 	DATABASE_URL="$$url" sqlc diff
 
 # Generate the OpenAPI 3.1 spec from the handler annotations. No docs.go: the
-# JSON is embedded by docs/swagger/embed.go (ADR-020)
-swagger-gen:
-	@echo "Generating Swagger docs..."
+# JSON is embedded by docs/openapi/embed.go (ADR-020)
+openapi-gen:
+	@echo "Generating the OpenAPI spec..."
 	go mod download # swag v2 fails on a cold module cache
-	swag init -g main.go -d ./cmd/api,./internal/controllers,./internal/api,./internal/domain -o docs/swagger --v3.1 --requiredByDefault --outputTypes json,yaml
+	swag init -g main.go -d ./cmd/api,./internal/controllers,./internal/api,./internal/domain -o docs/openapi --v3.1 --requiredByDefault --outputTypes json,yaml
+	mv docs/openapi/swagger.json docs/openapi/openapi.json # swag v2 has no file name option
+	mv docs/openapi/swagger.yaml docs/openapi/openapi.yaml

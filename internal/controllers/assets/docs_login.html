@@ -209,7 +209,7 @@ async function check(canRefresh, afterLogin) {
   if (res.ok) {
     const body = await res.json();
     if (body.data && body.data.role === 'admin') {
-      location.replace('/swagger/index.html');
+      location.replace('/docs/index.html');
       return;
     }
     if (afterLogin) {

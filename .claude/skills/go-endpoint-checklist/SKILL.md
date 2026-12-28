@@ -1,6 +1,6 @@
 ---
 name: go-endpoint-checklist
-description: Walks through adding an HTTP endpoint to an existing resource in this Go API, from the domain DTO and service method to the handler, route guards, Swagger, docs and tests, finishing with make check. Use when asked to add a route, endpoint or handler to a controller that already exists (users, auth, audit); for a new resource, use go-resource-scaffolder instead.
+description: Walks through adding an HTTP endpoint to an existing resource in this Go API, from the domain DTO and service method to the handler, route guards, OpenAPI spec, docs and tests, finishing with make check. Use when asked to add a route, endpoint or handler to a controller that already exists (users, auth, audit); for a new resource, use go-resource-scaffolder instead.
 ---
 
 # Add an Endpoint to an Existing Resource
@@ -17,7 +17,7 @@ Work through the checklist in order and keep it in your reply, ticking items as 
 - [ ] 7. Wiring: new controller dependencies in the factory and dependencies.go
 - [ ] 8. Docs: ERRORS.md, AUDIT.md, AUTH.md
 - [ ] 9. Integration or E2E test, if the criteria apply
-- [ ] 10. make swagger-gen, then make check
+- [ ] 10. make openapi-gen, then make check
 ```
 
 ## 1. Domain
@@ -61,7 +61,7 @@ Read this only when the endpoint needs a new middleware or a header change.
 
 - Per-route middlewares implement `middlewares.HandlerMiddleware` (`Use(http.HandlerFunc) http.HandlerFunc`) and are injected into controllers; global ones implement `middlewares.GlobalMiddleware` (`Use(http.Handler) http.Handler`). Each has a constructor, a `<name>_factory.go` in `internal/factories` and tests next to it; controller tests use `mocks.AuthMiddlewareMock`.
 - The global chain is built in `NewHandler` (`internal/factories/handler.go`). When it changes, update the order listed in ADR-005 and `.claude/rules/telemetry.md` in the same change.
-- `SecurityHeadersMiddleware` sets a deny-all CSP on every response. A handler that serves HTML or scripts sets its own `Content-Security-Policy`, as `DocsController` does with `swaggerCSP` (ADR-015).
+- `SecurityHeadersMiddleware` sets a deny-all CSP on every response. A handler that serves HTML or scripts sets its own `Content-Security-Policy`, as `DocsController` does with `loginCSP` (ADR-015).
 
 ## 7. Wiring
 
@@ -82,4 +82,4 @@ Apply `.claude/rules/testing.md`:
 
 ## 10. Validate
 
-Run `make swagger-gen` and commit `docs/swagger/`, then `make check` (build, vet, lint, every test, Swagger and sqlc drift; needs Docker). Fix any failure and run it again until it passes.
+Run `make openapi-gen` and commit `docs/openapi/`, then `make check` (build, vet, lint, every test, OpenAPI and sqlc drift; needs Docker). Fix any failure and run it again until it passes.
