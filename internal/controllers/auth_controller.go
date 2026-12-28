@@ -252,6 +252,7 @@ func (c *AuthController) LogoutOthers(w http.ResponseWriter, r *http.Request) {
 // @Produce		json
 // @Success		202	{object}	api.ResponseBody[any]	"Code sent"
 // @Failure		401	{object}	api.ResponseBody[any]	"Unauthorized"
+// @Failure		404	{object}	api.ResponseBody[any]	"Session revoked (sessions.notFound) or account deleted (users.notFound)"
 // @Failure		429	{object}	api.ResponseBody[any]	"Cooldown (auth.stepUp.cooldown) or too many failed codes for the user in 24 hours (auth.stepUp.userLocked)"
 // @Failure		500	{object}	api.ResponseBody[any]	"Internal server error"
 // @Security		AccessToken

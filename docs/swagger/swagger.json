@@ -1859,6 +1859,16 @@
                         },
                         "description": "Unauthorized"
                     },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
+                                }
+                            }
+                        },
+                        "description": "Session revoked (sessions.notFound) or account deleted (users.notFound)"
+                    },
                     "429": {
                         "content": {
                             "application/json": {
@@ -2977,6 +2987,16 @@
                             }
                         },
                         "description": "Unauthorized"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.ResponseBody-any"
+                                }
+                            }
+                        },
+                        "description": "Account deleted (users.notFound)"
                     },
                     "500": {
                         "content": {

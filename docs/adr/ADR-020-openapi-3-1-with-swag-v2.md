@@ -50,5 +50,9 @@ The alternatives considered were:
 - swag cannot emit an empty security requirement. Public operations carry no
   `security` (linters that require it on every operation report them), and the
   optional cookie of `GET /feature-flags/enabled` is only in its description.
+- The API tolerates JSON `null` on the fields of the PATCH bodies and the
+  optional ones of the create feature flag body, and treats it as "unchanged"
+  (on create, as omitted). This is deliberately not part of the contract: the
+  spec declares them non-null, as we use no 3.1 null type with swag rc6.
 - The paths keep the `swagger` name (`docs/swagger/`, `/swagger/`,
   `make swagger-gen`).

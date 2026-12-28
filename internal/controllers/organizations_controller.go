@@ -117,6 +117,7 @@ func (c *OrganizationsController) ListOrganizations(w http.ResponseWriter, r *ht
 // @Success		201		{object}	api.ResponseBody[domain.Organization]	"Organization created"
 // @Failure		400		{object}	api.ResponseBody[any]					"Validation error"
 // @Failure		401		{object}	api.ResponseBody[any]					"Unauthorized"
+// @Failure		404		{object}	api.ResponseBody[any]					"Account deleted (users.notFound)"
 // @Failure		500		{object}	api.ResponseBody[any]					"Internal server error"
 // @Security		AccessToken
 // @Router			/organizations [post]
