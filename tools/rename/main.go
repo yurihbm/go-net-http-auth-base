@@ -27,15 +27,15 @@ func main() {
 		os.Exit(1)
 	}
 
-	swagger := exec.Command("make", "swagger-gen")
-	swagger.Stdout, swagger.Stderr = os.Stdout, os.Stderr
-	if err := swagger.Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "error: make swagger-gen failed (install swag with make install-swag):", err)
+	openapi := exec.Command("make", "openapi-gen")
+	openapi.Stdout, openapi.Stderr = os.Stdout, os.Stderr
+	if err := openapi.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "error: make openapi-gen failed (install swag with make install-swag):", err)
 		os.Exit(1)
 	}
 
 	sort.Strings(res.Changed)
-	fmt.Printf("Renamed the template: %d files changed, docs/swagger regenerated.\n\nManual steps left:\n", len(res.Changed))
+	fmt.Printf("Renamed the template: %d files changed, docs/openapi regenerated.\n\nManual steps left:\n", len(res.Changed))
 	for _, m := range res.Manual {
 		fmt.Println("  -", m)
 	}

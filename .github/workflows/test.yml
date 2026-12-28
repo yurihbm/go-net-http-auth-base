@@ -25,12 +25,12 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Check Swagger docs are up to date
+      - name: Check the OpenAPI spec is up to date
         run: |
           SWAG_VERSION=$(sed -n 's/^SWAG_VERSION = //p' Makefile)
           go install github.com/swaggo/swag/v2/cmd/swag@$SWAG_VERSION
-          make swagger-gen
-          test -z "$(git status --porcelain docs/swagger)" || { git status --porcelain docs/swagger; git diff docs/swagger; exit 1; }
+          make openapi-gen
+          test -z "$(git status --porcelain docs/openapi)" || { git status --porcelain docs/openapi; git diff docs/openapi; exit 1; }
 
       - name: Run tests
         run: |

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"go-net-http-auth-base/docs/swagger"
+	"go-net-http-auth-base/docs/openapi"
 	"go-net-http-auth-base/internal/api"
 	"go-net-http-auth-base/internal/controllers"
 
@@ -75,7 +75,7 @@ type openAPIDocument struct {
 func loadSpec(t *testing.T) openAPIDocument {
 	t.Helper()
 	var document openAPIDocument
-	require.NoError(t, json.Unmarshal(swagger.Spec, &document))
+	require.NoError(t, json.Unmarshal(openapi.Spec, &document))
 	return document
 }
 

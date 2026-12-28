@@ -87,7 +87,7 @@ The reasoning behind these choices is recorded in the [Architecture Decision Rec
 - **Errors**: Return the typed domain errors and let `api.HandleError` pick the status code (see [docs/ERRORS.md](docs/ERRORS.md)).
 - **Context**: `context.Context` is the first argument of every service and repository method, from `r.Context()` down to the database.
 - **Comments**: Only swag annotations on handlers and comments that explain complex business logic.
-- **API Docs**: After changing handler annotations, run `make swagger-gen` and commit `docs/swagger/` (CI fails on drift).
+- **API Docs**: After changing handler annotations, run `make openapi-gen` and commit `docs/openapi/` (CI fails on drift).
 - **Schema**: While this is still a template, schema changes go into `000001_init_db.up.sql`/`.down.sql` instead of new migration files (see "Leaving the template phase" in the README for when this changes).
 
 ## 🧭 Architecture Decision Records
@@ -148,9 +148,9 @@ Examples:
 2.  **Install dependencies**: Run `make setup`.
 3.  **Make your changes** following the code standards.
 4.  **Add tests** for your changes.
-5.  **Run the checks**: `make check` builds, vets, lints, runs every test and fails on Swagger or sqlc drift (needs Docker).
+5.  **Run the checks**: `make check` builds, vets, lints, runs every test and fails on OpenAPI or sqlc drift (needs Docker).
 6.  **Check CI status** after pushing.
-7.  **Update docs**: `make swagger-gen` for handler changes, an ADR for architectural decisions, and README/AGENTS.md (or the matching `.claude/rules/` file or `docs/AUTH.md`) when a convention, flow or command changes.
+7.  **Update docs**: `make openapi-gen` for handler changes, an ADR for architectural decisions, and README/AGENTS.md (or the matching `.claude/rules/` file or `docs/AUTH.md`) when a convention, flow or command changes.
 8.  **Commit your changes** using the conventional commit format.
 9.  **Push to your fork** and submit a Pull Request.
 10. **Description**: Provide a clear description of your changes and link to any relevant issues.

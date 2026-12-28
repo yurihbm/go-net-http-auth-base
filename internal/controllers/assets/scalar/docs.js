@@ -1,6 +1,6 @@
 (function () {
   function backToLogin() {
-    location.replace('/swagger/');
+    location.replace('/docs/');
   }
 
   function post(path) {
@@ -25,7 +25,7 @@
   });
 
   Scalar.createApiReference('#app', {
-    url: 'doc.json',
+    url: 'openapi.json',
     telemetry: false,
     showDeveloperTools: 'never',
     agent: { disabled: true },

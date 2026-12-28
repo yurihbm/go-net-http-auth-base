@@ -38,7 +38,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 		controllers.NewDocsController(authMiddleware, adminRoleMiddleware).RegisterRoutes(router)
 
 		w := httptest.NewRecorder()
-		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/docs/openapi.json", nil))
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Contains(t, w.Header().Get("Content-Type"), "application/json")
@@ -72,7 +72,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 	}
 
 	t.Run("success - serves the Scalar reference with same-origin assets only", func(t *testing.T) {
-		w := get(newRouter(), "/swagger/index.html")
+		w := get(newRouter(), "/docs/index.html")
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Equal(t, "text/html; charset=utf-8", w.Header().Get("Content-Type"))
@@ -85,7 +85,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 
 	t.Run("success - allows only same-origin scripts and known style elements", func(t *testing.T) {
 		router := newRouter()
-		w := get(router, "/swagger/index.html")
+		w := get(router, "/docs/index.html")
 
 		nonce := nonceOf(w)
 		require.NotEmpty(t, nonce)
@@ -94,13 +94,13 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 				"style-src 'self' 'nonce-"+nonce+"' 'sha256-UJ/OXwmK0FRaUNx6TP7A2UmJa/yW+fshl/tMF+bkz/I='; style-src-attr 'unsafe-inline'; "+
 				"img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 			w.Header().Get("Content-Security-Policy"))
-		assert.NotEqual(t, nonce, nonceOf(get(router, "/swagger/index.html")))
+		assert.NotEqual(t, nonce, nonceOf(get(router, "/docs/index.html")))
 	})
 
 	assets := []struct{ path, contentType, contains string }{
-		{"/swagger/scalar.js", "text/javascript; charset=utf-8", "createApiReference"},
-		{"/swagger/docs.js", "text/javascript; charset=utf-8", "/auth/logout"},
-		{"/swagger/docs.css", "text/css; charset=utf-8", "--scalar-custom-header-height"},
+		{"/docs/scalar.js", "text/javascript; charset=utf-8", "createApiReference"},
+		{"/docs/docs.js", "text/javascript; charset=utf-8", "/auth/logout"},
+		{"/docs/docs.css", "text/css; charset=utf-8", "--scalar-custom-header-height"},
 	}
 
 	t.Run("success - serves the embedded assets", func(t *testing.T) {
@@ -115,8 +115,17 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 		}
 	})
 
+	t.Run("success - points the reference at the spec and back to the login gate", func(t *testing.T) {
+		router := newRouter()
+		script := get(router, "/docs/docs.js").Body.String()
+
+		assert.Contains(t, script, "url: 'openapi.json'")
+		assert.Contains(t, script, "location.replace('/docs/')")
+		assert.Contains(t, get(router, "/docs/").Body.String(), "location.replace('/docs/index.html')")
+	})
+
 	t.Run("success - disables every Scalar feature that reaches outside", func(t *testing.T) {
-		script := get(newRouter(), "/swagger/docs.js").Body.String()
+		script := get(newRouter(), "/docs/docs.js").Body.String()
 
 		for _, setting := range []string{
 			"telemetry: false",
@@ -135,7 +144,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 		router := http.NewServeMux()
 		controllers.NewDocsController(rejectingMiddleware{http.StatusUnauthorized}, rejectingMiddleware{http.StatusForbidden}).RegisterRoutes(router)
 
-		paths := []string{"/swagger/index.html"}
+		paths := []string{"/docs/index.html"}
 		for _, asset := range assets {
 			paths = append(paths, asset.path)
 		}
@@ -151,7 +160,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 		controllers.NewDocsController(rejectingMiddleware{http.StatusUnauthorized}, adminRoleMiddleware).RegisterRoutes(router)
 
 		w := httptest.NewRecorder()
-		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/docs/openapi.json", nil))
 
 		assert.Equal(t, http.StatusUnauthorized, w.Code)
 		assert.NotContains(t, w.Body.String(), `"openapi"`)
@@ -164,7 +173,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 		controllers.NewDocsController(authMiddleware, rejectingMiddleware{http.StatusForbidden}).RegisterRoutes(router)
 
 		w := httptest.NewRecorder()
-		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/docs/openapi.json", nil))
 
 		assert.Equal(t, http.StatusForbidden, w.Code)
 		assert.NotContains(t, w.Body.String(), `"openapi"`)
@@ -175,7 +184,7 @@ func TestDocsController_RegisterRoutes(t *testing.T) {
 		controllers.NewDocsController(rejectingMiddleware{http.StatusUnauthorized}, rejectingMiddleware{http.StatusForbidden}).RegisterRoutes(router)
 
 		w := httptest.NewRecorder()
-		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/swagger/", nil))
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/docs/", nil))
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Equal(t, "text/html; charset=utf-8", w.Header().Get("Content-Type"))

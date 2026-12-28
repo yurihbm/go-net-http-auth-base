@@ -23,14 +23,14 @@ subscriber usually controls a whole /64 and can rotate through 2^64 addresses.
   response, plus `Strict-Transport-Security: max-age=31536000; includeSubDomains`
   when the app runs over HTTPS (the same signal as the `Secure` cookie flag: not
   development).
-- **API docs exception.** The pages under `/swagger/` (ADR-020) override the CSP.
+- **API docs exception.** The pages under `/docs/` (ADR-020) override the CSP.
   Both policies start from `default-src 'none'` and keep `connect-src 'self'`,
   `frame-ancestors 'none'`, `base-uri 'none'` and `form-action 'none'`, without
   `'unsafe-eval'`.
-  - The login gate (`GET /swagger/`, public) allows its inline script and style
+  - The login gate (`GET /docs/`, public) allows its inline script and style
     only by their SHA-256 hashes, computed from the embedded page, plus
     `img-src 'self'` for the browser's favicon request.
-  - The API reference (`GET /swagger/index.html`, behind the auth and admin role
+  - The API reference (`GET /docs/index.html`, behind the auth and admin role
     middlewares) has `script-src 'self'`, `img-src 'self' data: blob:` and
     `style-src 'self' 'nonce-...' 'sha256-...'`: a per-request nonce for the style
     elements Scalar injects and a hash for its theme stylesheet, which Scalar

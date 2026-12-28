@@ -19,6 +19,6 @@
    `package/THIRD_PARTY_NOTICES` here and update the values above.
 3. Check the settings in `docs.js` against the new configuration options,
    including new ones that are enabled by default.
-4. Open `/swagger/` as an admin with the browser console and network tab open:
+4. Open `/docs/` as an admin with the browser console and network tab open:
    no requests to other origins, no CSP violations, a request sent from the
    reference succeeds, and both Logout paths return to the login page.

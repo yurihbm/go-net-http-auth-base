@@ -9,12 +9,12 @@ import (
 	"log/slog"
 	"net/http"
 
-	"go-net-http-auth-base/docs/swagger"
+	"go-net-http-auth-base/docs/openapi"
 	"go-net-http-auth-base/internal/middlewares"
 )
 
-//go:embed assets/swagger_login.html
-var swaggerLoginPage []byte
+//go:embed assets/docs_login.html
+var loginPage []byte
 
 //go:embed assets/scalar/index.html
 var scalarPage []byte
@@ -29,8 +29,8 @@ var scalarScript []byte
 var scalarStyle []byte
 
 // The login page is static, so its inline script and style are allowed by hash.
-var loginCSP = "default-src 'none'; script-src " + inlineHash(swaggerLoginPage, "script") +
-	"; style-src " + inlineHash(swaggerLoginPage, "style") +
+var loginCSP = "default-src 'none'; script-src " + inlineHash(loginPage, "script") +
+	"; style-src " + inlineHash(loginPage, "style") +
 	"; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 const scalarThemeHash = "'sha256-UJ/OXwmK0FRaUNx6TP7A2UmJa/yW+fshl/tMF+bkz/I='"
@@ -53,22 +53,22 @@ func NewDocsController(
 }
 
 func (c *DocsController) RegisterRoutes(router *http.ServeMux) {
-	router.HandleFunc("GET /swagger/{$}", c.LoginGate)
+	router.HandleFunc("GET /docs/{$}", c.LoginGate)
 
 	protected := func(pattern string, handler http.HandlerFunc) {
 		router.HandleFunc(pattern, c.authMiddleware.Use(c.adminRoleMiddleware.Use(handler)))
 	}
-	protected("GET /swagger/index.html", c.reference)
-	protected("GET /swagger/doc.json", asset("application/json; charset=utf-8", swagger.Spec))
-	protected("GET /swagger/scalar.js", asset("text/javascript; charset=utf-8", scalarBundle))
-	protected("GET /swagger/docs.js", asset("text/javascript; charset=utf-8", scalarScript))
-	protected("GET /swagger/docs.css", asset("text/css; charset=utf-8", scalarStyle))
+	protected("GET /docs/index.html", c.reference)
+	protected("GET /docs/openapi.json", asset("application/json; charset=utf-8", openapi.Spec))
+	protected("GET /docs/scalar.js", asset("text/javascript; charset=utf-8", scalarBundle))
+	protected("GET /docs/docs.js", asset("text/javascript; charset=utf-8", scalarScript))
+	protected("GET /docs/docs.css", asset("text/css; charset=utf-8", scalarStyle))
 }
 
 func (c *DocsController) LoginGate(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Frame-Options", "DENY")
 	w.Header().Set("Content-Security-Policy", loginCSP)
-	asset("text/html; charset=utf-8", swaggerLoginPage)(w, r)
+	asset("text/html; charset=utf-8", loginPage)(w, r)
 }
 
 // Scalar puts the nonce it reads from the page on the style elements it injects,
