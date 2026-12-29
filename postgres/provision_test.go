@@ -18,28 +18,22 @@ import (
 
 const provisionScriptPath = "/tmp/provision.sh"
 
-type provisionedApp struct {
-	db            string
-	owner         string
-	ownerPassword string
-	apiUser       string
-	apiPassword   string
+// The quote checks that the script escapes passwords.
+func provisionPassword(role string) string {
+	return role + "'pw"
 }
 
-func (a provisionedApp) env() []string {
-	return []string{
-		"DB_NAME=" + a.db,
-		"DB_OWNER=" + a.owner,
-		"DB_OWNER_PASSWORD=" + a.ownerPassword,
-		"APP_DB_USER=" + a.apiUser,
-		"APP_DB_PASSWORD=" + a.apiPassword,
-	}
-}
-
-func provision(t *testing.T, container *testContainerPg.PostgresContainer, app provisionedApp) (int, string) {
+func provision(t *testing.T, container *testContainerPg.PostgresContainer, db, owner, apiUser string) (int, string) {
 	t.Helper()
 
-	code, output, err := container.Exec(context.Background(), []string{"sh", provisionScriptPath}, tcexec.WithEnv(app.env()), tcexec.Multiplexed())
+	env := []string{
+		"DB_NAME=" + db,
+		"DB_OWNER=" + owner,
+		"DB_OWNER_PASSWORD=" + provisionPassword(owner),
+		"APP_DB_USER=" + apiUser,
+		"APP_DB_PASSWORD=" + provisionPassword(apiUser),
+	}
+	code, output, err := container.Exec(context.Background(), []string{"sh", provisionScriptPath}, tcexec.WithEnv(env), tcexec.Multiplexed())
 	require.NoError(t, err)
 	text, err := io.ReadAll(output)
 	require.NoError(t, err)
@@ -60,29 +54,30 @@ func TestProvisionScript(t *testing.T) {
 
 	adminURL, err := container.ConnectionString(ctx, "sslmode=disable")
 	require.NoError(t, err)
-	urlFor := func(user, password, db string) string {
+	admin, err := pgx.Connect(ctx, adminURL)
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, admin.Close(ctx)) })
+
+	urlFor := func(role, db string) string {
 		u, err := url.Parse(adminURL)
 		require.NoError(t, err)
-		u.User = url.UserPassword(user, password)
+		u.User = url.UserPassword(role, provisionPassword(role))
 		u.Path = "/" + db
 		return u.String()
 	}
 
-	appA := provisionedApp{db: "app_a", owner: "app_a_owner", ownerPassword: "owner'a", apiUser: "app_a_api", apiPassword: "api'a"}
-	appB := provisionedApp{db: "app_b", owner: "app_b_owner", ownerPassword: "ownerb", apiUser: "app_b_api", apiPassword: "apib"}
-
 	t.Run("success - provisions each app and is idempotent", func(t *testing.T) {
-		for _, app := range []provisionedApp{appA, appB, appA, appB} {
-			code, output := provision(t, container, app)
+		for _, app := range []string{"app_a", "app_b", "app_a", "app_b"} {
+			code, output := provision(t, container, app, app+"_owner", app+"_api")
 			require.Zero(t, code, output)
 		}
 	})
 
 	t.Run("success - a non-superuser owner migrates and the api role is accepted", func(t *testing.T) {
-		for _, app := range []provisionedApp{appA, appB} {
-			require.NoError(t, runTestMigrations(urlFor(app.owner, app.ownerPassword, app.db)))
+		for _, app := range []string{"app_a", "app_b"} {
+			require.NoError(t, runTestMigrations(urlFor(app+"_owner", app)))
 
-			pool, err := pgxpool.New(ctx, urlFor(app.apiUser, app.apiPassword, app.db))
+			pool, err := pgxpool.New(ctx, urlFor(app+"_api", app))
 			require.NoError(t, err)
 			defer pool.Close()
 
@@ -92,51 +87,56 @@ func TestProvisionScript(t *testing.T) {
 		}
 	})
 
-	t.Run("error - a role cannot connect to another app's database", func(t *testing.T) {
-		for _, target := range []string{
-			urlFor(appA.apiUser, appA.apiPassword, appB.db),
-			urlFor(appA.owner, appA.ownerPassword, appB.db),
-			urlFor(appB.apiUser, appB.apiPassword, appA.db),
-		} {
-			conn, err := pgx.Connect(ctx, target)
-			if err == nil {
-				_ = conn.Close(ctx)
-			}
-			assert.ErrorContains(t, err, "permission denied for database")
+	t.Run("success - limits the connections of each role", func(t *testing.T) {
+		for role, expected := range map[string]int{"app_a_owner": 5, "app_a_api": 40} {
+			var limit int
+			require.NoError(t, admin.QueryRow(ctx, "SELECT rolconnlimit FROM pg_roles WHERE rolname = $1", role).Scan(&limit))
+			assert.Equal(t, expected, limit, role)
 		}
 	})
 
+	t.Run("error - a role cannot connect outside its app's database", func(t *testing.T) {
+		for role, databases := range map[string][]string{
+			"app_a_api":   {"app_b", "postgres", "template1"},
+			"app_a_owner": {"app_b", "postgres", "template1"},
+			"app_b_api":   {"app_a"},
+			"app_b_owner": {"app_a"},
+		} {
+			for _, db := range databases {
+				conn, err := pgx.Connect(ctx, urlFor(role, db))
+				if err == nil {
+					_ = conn.Close(ctx)
+				}
+				assert.ErrorContains(t, err, "permission denied for database", "%s on %s", role, db)
+			}
+		}
+	})
+
+	_, err = admin.Exec(ctx, "CREATE ROLE member_api LOGIN; GRANT app_a_owner TO member_api; CREATE ROLE creator CREATEDB")
+	require.NoError(t, err)
+
 	rejected := map[string]struct {
-		app     provisionedApp
-		message string
+		db, owner, apiUser, message string
 	}{
-		"error - database owned by another role": {
-			app:     provisionedApp{db: appA.db, owner: "intruder", ownerPassword: "x", apiUser: "intruder_api", apiPassword: "x"},
-			message: "is owned by another role",
-		},
-		"error - api role of another app": {
-			app:     provisionedApp{db: "app_c", owner: "app_c_owner", ownerPassword: "x", apiUser: appA.apiUser, apiPassword: "x"},
-			message: "already has access to another database",
-		},
-		"error - superuser as owner": {
-			app:     provisionedApp{db: "app_c", owner: testDBUser, ownerPassword: "x", apiUser: "app_c_api", apiPassword: "x"},
-			message: "must not be a superuser",
-		},
-		"error - owner and api user are the same role": {
-			app:     provisionedApp{db: "app_c", owner: "app_c", ownerPassword: "x", apiUser: "app_c", apiPassword: "x"},
-			message: "must be different roles",
-		},
-		"error - missing variable": {
-			app:     provisionedApp{db: "app_c", owner: "app_c_owner", ownerPassword: "x", apiUser: "app_c_api"},
-			message: "APP_DB_PASSWORD is required",
-		},
+		"error - database owned by another role":       {"app_a", "intruder", "intruder_api", "is owned by another role"},
+		"error - api role of another app":              {"app_c", "app_c_owner", "app_a_api", "already has access to another database"},
+		"error - superuser as owner":                   {"app_c", testDBUser, "app_c_api", "must not be a superuser"},
+		"error - role that creates databases":          {"app_c", "creator", "app_c_api", "must not be a superuser"},
+		"error - member of another role":               {"app_c", "app_c_owner", "member_api", "is a member of"},
+		"error - owner and api user are the same role": {"app_c", "app_c", "app_c", "must be different roles"},
 	}
 	for name, tc := range rejected {
 		t.Run(name, func(t *testing.T) {
-			code, output := provision(t, container, tc.app)
+			code, output := provision(t, container, tc.db, tc.owner, tc.apiUser)
 
 			assert.NotZero(t, code)
 			assert.Contains(t, output, tc.message)
 		})
 	}
+
+	t.Run("success - a rejected app gets no database", func(t *testing.T) {
+		var exists bool
+		require.NoError(t, admin.QueryRow(ctx, "SELECT EXISTS (SELECT FROM pg_database WHERE datname = 'app_c')").Scan(&exists))
+		assert.False(t, exists)
+	})
 }

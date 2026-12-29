@@ -22,9 +22,7 @@ run_psql() {
 		--dbname postgres \
 		-v db="$DB_NAME" \
 		-v owner="$DB_OWNER" \
-		-v owner_password="$DB_OWNER_PASSWORD" \
 		-v app_user="$APP_DB_USER" \
-		-v app_password="$APP_DB_PASSWORD" \
 		"$@"
 }
 
@@ -32,9 +30,16 @@ run_psql() {
 # give one app access to the other's data.
 problems=$(
 	run_psql -tA <<'SQL'
-SELECT format('role %s must not be a superuser, create roles or bypass row-level security', rolname)
+SELECT format('role %s must not be a superuser, create roles or databases, replicate or bypass row-level security', rolname)
 FROM pg_roles
-WHERE rolname IN (:'owner', :'app_user') AND (rolsuper OR rolcreaterole OR rolbypassrls);
+WHERE rolname IN (:'owner', :'app_user')
+	AND (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls);
+
+SELECT format('role %s is a member of %s', m.rolname, r.rolname)
+FROM pg_auth_members a
+JOIN pg_roles m ON m.oid = a.member
+JOIN pg_roles r ON r.oid = a.roleid
+WHERE m.rolname = :'owner' OR (m.rolname = :'app_user' AND r.rolname <> 'app_runtime');
 
 SELECT format('database %s is owned by another role', datname)
 FROM pg_database
@@ -54,16 +59,23 @@ fi
 
 # app_runtime is created here because the owner cannot create roles, and its
 # members get CONNECT one by one: it is shared by every app on the server.
+# The passwords are read from the environment, never passed in the arguments of
+# psql, and no statement is logged.
 run_psql <<'SQL'
+\getenv owner_password DB_OWNER_PASSWORD
+\getenv app_password APP_DB_PASSWORD
+SET log_statement = 'none';
+SET log_min_error_statement = 'panic';
+
 SELECT 'CREATE ROLE app_runtime NOLOGIN NOBYPASSRLS'
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app_runtime')
 \gexec
 
-SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'owner', :'owner_password')
+SELECT format('CREATE ROLE %I LOGIN CONNECTION LIMIT 5 PASSWORD %L', :'owner', :'owner_password')
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'owner')
 \gexec
 
-SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'app_user', :'app_password')
+SELECT format('CREATE ROLE %I LOGIN CONNECTION LIMIT 40 PASSWORD %L', :'app_user', :'app_password')
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'app_user')
 \gexec
 
@@ -73,6 +85,6 @@ SELECT format('CREATE DATABASE %I OWNER %I', :'db', :'owner')
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db')
 \gexec
 
-REVOKE ALL ON DATABASE :"db" FROM PUBLIC;
+REVOKE ALL ON DATABASE postgres, template1, :"db" FROM PUBLIC;
 GRANT CONNECT ON DATABASE :"db" TO :"app_user";
 SQL
