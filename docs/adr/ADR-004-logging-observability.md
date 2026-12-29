@@ -77,5 +77,6 @@ exporters), and a hand-written wrapper would duplicate it with weaker types.
   rule. They have to be derived in middleware or from spans.
 - Dashboards query Prometheus-translated metric names, so renaming an instrument
   means updating the dashboard JSON by hand.
-- The LGTM stack is only provisioned for development. Production backends,
-  retention and alerting are left to each service.
+- The LGTM stack is meant for development. Apps sharing a VPS may opt into one
+  instance of it (ADR-021); a production-grade backend and alerting are left to
+  each service.

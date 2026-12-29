@@ -309,6 +309,17 @@ Only Traefik publishes ports (80 and 443). The database sits on an `internal` ne
 
 The pools of all apps must fit in the server's `max_connections` (100 by default). The API role of each app is limited to 40 connections and the owner to 5 (`ALTER ROLE ... CONNECTION LIMIT` changes it), so keep `DB_MAX_CONNS` below that. Back up each database (`pg_dump`).
 
+**Shared observability (optional).** Add `COMPOSE_PROFILES=observability` and `GRAFANA_ADMIN_PASSWORD` to the shared `.env` to run one Grafana LGTM stack for every app, then set in each app:
+
+```bash
+OTEL_ENABLED=true
+OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318
+OTEL_SERVICE_NAME=my-app   # unique per app; the dashboards filter by it
+```
+
+Grafana listens only on the VPS loopback: open it with `ssh -L 3000:127.0.0.1:3000 <vps>` and sign in as `admin`. Data is kept for 14 days and the container is limited to 2 GB. The `grafana/otel-lgtm` image is meant for development, demo and test environments; where telemetry matters, point `OTEL_EXPORTER_OTLP_ENDPOINT` at a managed or dedicated backend instead. No app code changes.
+
+
 #### Option 2: Manual Build & Run (no TLS)
 
 1. **Build the image**

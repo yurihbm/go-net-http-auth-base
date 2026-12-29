@@ -33,6 +33,11 @@ started once, also when it runs a single app:
   Docker socket (ADR-013). Routes name the app's container, because every app
   answers to the alias `api`.
 
+- **Grafana LGTM**, optional (`observability` profile), receiving OTLP from every
+  app on the shared networks. Each app sets its own `OTEL_SERVICE_NAME`, which
+  the dashboards already filter by. Grafana requires a password, refuses
+  anonymous visitors and listens on the loopback; OTLP is not published.
+
 `docker/docker-compose.prod.yaml` runs one app (`migrate` and `api`) and joins
 those networks. Its project name is `<PROJECT_NAME>-prod`, unique per app on the
 host.
@@ -56,6 +61,10 @@ superuser, so no app holds the server's superuser password:
 - A database created by other means keeps `CONNECT` for `PUBLIC`, so app roles
   can connect to it, without grants on its tables. Provision every database on
   the server this way.
+- Accepted residual risk: `grafana/otel-lgtm` is published for development, demo
+  and test environments. One container holds every app's telemetry, without
+  redundancy, and any container on the shared networks can write to it. The
+  endpoint is a variable, so moving to a dedicated backend changes no code.
 - Accepted residual risk: containers on a shared network reach each other's
   ports. A compromised app can call another API directly, bypassing Traefik, and
   its own `X-Forwarded-For` is not trusted there, since only the proxy's address

@@ -41,6 +41,38 @@ services:
     networks:
       - internal
 
+  lgtm:
+    # Optional: COMPOSE_PROFILES=observability in this directory's .env.
+    profiles: [observability]
+    image: grafana/otel-lgtm:0.44.0
+    container_name: shared-lgtm
+    restart: always
+    mem_limit: ${LGTM_MEMORY_LIMIT:-2g}
+    # Refuses to start on Grafana's default password. A ${VAR:?} would also fail
+    # the hosts that leave this profile off.
+    command:
+      - /bin/bash
+      - -c
+      - ': "$${GF_SECURITY_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}"; exec /otel-lgtm/run-all.sh'
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      # The image lets anonymous visitors in as Admin by default.
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=14d
+      LOKI_EXTRA_ARGS: -store.retention=14d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
+    # Grafana only, on the loopback (reach it through an SSH tunnel). OTLP has no
+    # authentication and is never published.
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - lgtm_data:/data
+      - ../grafana/provisioning/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/go-net-http-auth-base.yaml:ro
+      - ../grafana/provisioning/empty.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/grafana-dashboards.yaml:ro
+      - ../grafana/dashboards:/otel-lgtm/custom-dashboards:ro
+    networks:
+      - edge
+      - internal
+
 networks:
   edge:
     name: shared_edge
@@ -57,3 +89,4 @@ networks:
 volumes:
   traefik_acme:
   postgres_data:
+  lgtm_data:
