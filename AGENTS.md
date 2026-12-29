@@ -26,7 +26,7 @@ Go with standard `net/http` (Go 1.22+ method patterns), PostgreSQL, `golang-migr
 - `internal/shared/`: request context data (`RequestContextData`) shared by middlewares, `api` and controllers.
 - `internal/env/`: typed environment variable lookups used by `config`.
 - `postgres/`: connection, migrations, `queries/` and generated `sqlc` code, query tracers, pool metrics, the integration test helper (`NewTestPool`, app and owner pools), the startup role check (`EnsureRuntimeRole`).
-- `docker/`: Dockerfile, dev compose (PostgreSQL, pgAdmin, Grafana LGTM), prod compose, shared services for several apps on one host (`shared/`), Grafana dashboards.
+- `docker/`: Dockerfile, dev compose (PostgreSQL, pgAdmin, Grafana LGTM), prod compose, services shared by the apps on a host (`shared/`), Grafana dashboards.
 - `docs/`: ADRs (`adr/`), generated OpenAPI spec (`openapi/`), `AUTH.md`, `ERRORS.md`, `AUDIT.md`, `ORGANIZATIONS.md`.
 
 ## Skills

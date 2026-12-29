@@ -38,11 +38,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
       - postgres_data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
     networks:
       - internal
 
@@ -61,6 +56,4 @@ networks:
 
 volumes:
   traefik_acme:
-    name: shared_traefik_acme
   postgres_data:
-    name: shared_pg_data

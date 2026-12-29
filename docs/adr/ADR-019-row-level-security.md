@@ -89,8 +89,8 @@ The alternatives considered were:
 - `app_runtime` is shared by every database of a server, so apps sharing one
   are kept apart by `CONNECT` privileges (ADR-021).
 - Deployments need a second database role and a second URL. A data volume
-  created before this decision needs `make db-app-user` (dev) or the same
-  script run once (prod). `app_runtime` is cluster-wide, so the down migration
+  created before this decision needs `make db-app-user` (dev); production
+  databases get their roles from `make db-provision` (ADR-021). `app_runtime` is cluster-wide, so the down migration
   only removes its privileges in the database.
 - The prod `api` service still receives the whole `.env`, including the owner
   credentials of `MIGRATE_DATABASE_URL`; it never uses them.

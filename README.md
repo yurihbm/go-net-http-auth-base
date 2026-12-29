@@ -254,20 +254,42 @@ To build and run the application in a production-ready Docker container, you hav
 
 #### Option 1: Docker Compose with Traefik (Recommended)
 
-This method sets up the application, a PostgreSQL database and [Traefik](https://traefik.io) as reverse proxy and TLS terminator with automatic Let's Encrypt certificates ([ADR-013](docs/adr/ADR-013-traefik-reverse-proxy.md)). TLS is required in production because the auth cookies are `Secure`/`__Host-`.
+A host runs one PostgreSQL server and one [Traefik](https://traefik.io) (reverse proxy and TLS terminator with automatic Let's Encrypt certificates) in `docker/shared/`, shared by every app on it, even if there is only one ([ADR-021](docs/adr/ADR-021-shared-vps.md)). TLS is required in production because the auth cookies are `Secure`/`__Host-`.
 
 1. **Point DNS and open ports**: create an A/AAAA record for your domain pointing to the VPS and allow inbound ports 80 and 443 (80 redirects to 443 and serves as fallback for Let's Encrypt).
 
-2. **Create the .env file**
+2. **Start the shared services once per host** (from this repository, or from a copy of `docker/shared/`, `docker/grafana/` and `docker/postgres/`), with a `.env` next to the compose file holding `POSTGRES_PASSWORD` (the server's superuser) and `ACME_EMAIL` (Let's Encrypt contact):
+
+   ```bash
+   docker compose -f docker/shared/docker-compose.yaml up -d
+   ```
+
+3. **Create the app's `.env`**
 
    ```bash
    cp .env.example .env
    # Edit .env with your configuration
    ```
 
-   Besides the usual variables, set `COMPOSE_PROFILES=db,proxy` (without it neither PostgreSQL nor Traefik starts), a `PROJECT_NAME` unique on the host, `API_ENV=production`, `API_DOMAIN` (the domain routed to the API, e.g. `api.example.com`), `ACME_EMAIL` (Let's Encrypt contact), `API_URL=https://<API_DOMAIN>`, `OAUTH_CALLBACK_ALLOW_LIST` and `CORS_ALLOWED_ORIGINS` with `https://` URLs, and, only if you change the `edge` subnet in the compose file, `TRUSTED_PROXIES` (the compose file defaults it to the current subnet, `172.30.0.0/24`). The API logs a warning at startup when `TRUSTED_PROXIES` is empty in production.
+   Besides the usual variables, set a `PROJECT_NAME` unique on the host, `API_ENV=production`, `API_URL=https://<your domain>`, `OAUTH_CALLBACK_ALLOW_LIST` and `CORS_ALLOWED_ORIGINS` with `https://` URLs, and a database and roles of this app only:
 
-3. **Run with Docker Compose**
+   ```bash
+   POSTGRES_DB=my_app
+   POSTGRES_USER=my_app_owner
+   POSTGRES_PASSWORD=change-me-owner   # use URL-safe passwords
+   APP_DB_USER=my_app_api
+   APP_DB_PASSWORD=change-me-api
+   MIGRATE_DATABASE_URL=postgres://my_app_owner:change-me-owner@postgres:5432/my_app?sslmode=disable
+   DATABASE_URL=postgres://my_app_api:change-me-api@postgres:5432/my_app?sslmode=disable
+   ```
+
+4. **Create the database and roles** (idempotent; it needs no superuser password, and it keeps the password of a role that exists):
+
+   ```bash
+   make db-provision
+   ```
+
+5. **Start the app**:
 
    ```bash
    docker compose --env-file .env -f docker/docker-compose.prod.yaml up -d --build
@@ -275,63 +297,17 @@ This method sets up the application, a PostgreSQL database and [Traefik](https:/
 
    The `docker/docker-compose.prod.yaml` file runs an ephemeral service called `migrate` that performs the database migration. When running the migration on a CI/CD pipeline, remove this service.
 
-4. **Create the first admin** (after signing up through the API):
+6. **Route to it**: copy `docker/shared/routes/app.yaml.sample` to `<app>.yaml` beside it and set the domain and `http://<PROJECT_NAME>-api-prod:<API_PORT>`. Traefik reloads by itself.
+
+7. **Create the first admin** (after signing up through the API):
 
    ```bash
    docker compose --env-file .env -f docker/docker-compose.prod.yaml exec api ./promote-admin <email>
    ```
 
-What the file runs is chosen in `.env` ([ADR-021](docs/adr/ADR-021-shared-vps.md)):
+Only Traefik publishes ports (80 and 443). The database sits on an `internal` network with no external access, and the APIs are reachable only through Traefik, which routes by the files in `docker/shared/routes/` (file provider; the Docker socket is not mounted, [ADR-013](docs/adr/ADR-013-traefik-reverse-proxy.md)). Always pass `--env-file .env` to the app's `docker compose`, also for `down`, `logs` and `exec`.
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `COMPOSE_PROFILES` | - | `db` starts the app's PostgreSQL, `proxy` its Traefik |
-| `INTERNAL_NETWORK`, `EDGE_NETWORK` | `<PROJECT_NAME>_internal`, `<PROJECT_NAME>_edge` | Name of the database and proxy networks |
-| `INTERNAL_NETWORK_EXTERNAL`, `EDGE_NETWORK_EXTERNAL` | `false` | `true` joins an existing network instead of creating it |
-
-A deployment made when the compose project was still named `docker` must be stopped once before the next `up` (the volumes are kept): `docker compose -p docker --env-file .env -f docker/docker-compose.prod.yaml --profile db --profile proxy down`.
-
-Only Traefik publishes ports (80 and 443). The database sits on an `internal` network with no external access, and the API is reachable only through Traefik, which routes by the versioned file `docker/traefik/dynamic.yaml` (file provider; the Docker socket is not mounted, [ADR-013](docs/adr/ADR-013-traefik-reverse-proxy.md)). The domain and port come from `API_DOMAIN` and `API_PORT`. To add another service to the same Traefik, add a router and a service to that file. Always pass `--env-file .env` to `docker compose`, also for `down`, `logs` and `exec`.
-
-#### Several apps on one VPS
-
-Apps created from this template can share one PostgreSQL server and one Traefik ([ADR-021](docs/adr/ADR-021-shared-vps.md)). Nothing but Traefik publishes a port.
-
-1. **Start the shared services once** (from a copy of `docker/shared/`), with a `.env` next to its compose file holding `POSTGRES_PASSWORD` (the server's superuser) and `ACME_EMAIL`:
-
-   ```bash
-   docker compose -f docker/shared/docker-compose.yaml up -d
-   ```
-
-2. **Configure each app's `.env`**, leaving `COMPOSE_PROFILES` empty:
-
-   ```bash
-   PROJECT_NAME=my-app   # unique on the host
-   COMPOSE_PROFILES=
-   INTERNAL_NETWORK=shared_internal
-   INTERNAL_NETWORK_EXTERNAL=true
-   EDGE_NETWORK=shared_edge
-   EDGE_NETWORK_EXTERNAL=true
-   TRUSTED_PROXIES=172.30.0.2
-   # Database and roles of this app only; use URL-safe passwords
-   POSTGRES_DB=my_app
-   POSTGRES_USER=my_app_owner
-   POSTGRES_PASSWORD=change-me-owner
-   APP_DB_USER=my_app_api
-   APP_DB_PASSWORD=change-me-api
-   MIGRATE_DATABASE_URL=postgres://my_app_owner:change-me-owner@postgres:5432/my_app?sslmode=disable
-   DATABASE_URL=postgres://my_app_api:change-me-api@postgres:5432/my_app?sslmode=disable
-   ```
-
-3. **Create the app's database and roles** (idempotent; it needs no superuser password, and it keeps the password of a role that exists):
-
-   ```bash
-   make db-provision
-   ```
-
-4. **Start the app** with the same command as above, then **route to it**: copy `docker/shared/routes/app.yaml.sample` to `<app>.yaml` beside it and set the domain and `http://<PROJECT_NAME>-api-prod:<API_PORT>`. Traefik reloads by itself.
-
-The two choices are independent: an app can keep its own database (`COMPOSE_PROFILES=db`, default internal network) behind the shared Traefik. An app running alone uses the subnet of `shared_edge`, so stop it before starting the shared services. Size the connection pools so `DB_MAX_CONNS` summed over the apps stays below the server's `max_connections` (100 by default), and back up each database (`pg_dump`).
+The pools of all apps must fit in the server's `max_connections` (100 by default). The API role of each app is limited to 40 connections and the owner to 5 (`ALTER ROLE ... CONNECTION LIMIT` changes it), so keep `DB_MAX_CONNS` below that. Back up each database (`pg_dump`).
 
 #### Option 2: Manual Build & Run (no TLS)
 

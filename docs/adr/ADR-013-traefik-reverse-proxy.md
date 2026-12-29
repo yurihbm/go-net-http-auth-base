@@ -9,7 +9,7 @@ Outside development the auth cookies are `Secure` (ADR-005; the OAuth, pending
 sign-up and password reset flow cookies are also `__Host-` prefixed), so
 browsers drop them over plain HTTP and logins do not stick: production needs
 TLS. A VPS has a known and small set of routes, and everything on it sits behind
-one Traefik, started by the only app or shared by several (ADR-021).
+one Traefik, shared by its apps (ADR-021).
 ADR-012 needs a known proxy address to trust `X-Forwarded-For`.
 
 Traefik is the only container that faces the internet, so it must not hold
@@ -20,20 +20,20 @@ more privileges than routing needs.
 - **Traefik v3, pinned to an exact tag.** It terminates TLS with Let's Encrypt
   (TLS-ALPN challenge, certificates in the `traefik_acme` volume) and redirects
   port 80 to 443. Its static configuration is `command:` flags only.
-- **File provider, no Docker socket.** Routes come from the versioned
-  `docker/traefik/dynamic.yaml`, mounted read-only, with
-  `--providers.file.watch=false` because the file only changes with a deploy,
-  which recreates the container. The router (`Host(API_DOMAIN)`, entry point
-  `websecure`, `letsencrypt` certificate resolver) and the service
-  (`http://api:<API_PORT>`) live in that file. The file provider renders it as
-  a Go template, so `{{ env "API_DOMAIN" }}` and `{{ env "API_PORT" }}` read the
-  variables compose passes to the Traefik container.
-- **Networks.** `edge` (fixed subnet `172.30.0.0/24`) holds Traefik and the API;
-  `internal` (`internal: true`) holds the database, migration and API. The
-  database has no route to the outside. The API sits on both, so it keeps
-  outbound access (OAuth providers, email, telemetry) through `edge`.
-- **Client IP.** `docker-compose.prod.yaml` sets `TRUSTED_PROXIES` for the API
-  to `${TRUSTED_PROXIES:-172.30.0.0/24}`, which makes the API trust
+- **File provider, no Docker socket.** Traefik is one of the services the host
+  shares (`docker/shared/`, ADR-021). Routes are one file per app in
+  `docker/shared/routes/`, mounted read-only and watched, so adding an app does
+  not restart it. Each file holds the router (`Host`, entry point `websecure`,
+  `letsencrypt` certificate resolver) and the service
+  (`http://<PROJECT_NAME>-api-prod:<API_PORT>`).
+- **Networks.** `shared_edge` (fixed subnet `172.30.0.0/24`) holds Traefik and
+  the APIs; `shared_internal` (`internal: true`) holds the database, the
+  migrations and the APIs. The database has no route to the outside. Each API
+  sits on both, so it keeps outbound access (OAuth providers, email, telemetry)
+  through `shared_edge`.
+- **Client IP.** Traefik has the fixed address `172.30.0.2`, outside the range
+  Docker assigns from, and `docker-compose.prod.yaml` sets `TRUSTED_PROXIES`
+  for the API to `${TRUSTED_PROXIES:-172.30.0.2}`, so the API trusts
   `X-Forwarded-For` only from Traefik. Traefik's default forwarded-headers
   behavior stays on, so `X-Forwarded-*` sent by clients is discarded and
   replaced.
@@ -60,15 +60,13 @@ more privileges than routing needs.
 
 - Traefik has no path to the Docker API. Remaining mitigations: no dashboard or
   API, a pinned image, only ports 80/443 exposed.
-- Routes are edited in `dynamic.yaml`: a new service on the same VPS needs its
-  own router and service entry there, and the service must join the `edge`
-  network so Traefik can reach it by name.
-- Router and service names stay `api` in the file; two projects on one VPS
-  still need separate Traefik instances or a shared one with distinct names.
+- A new app on the host adds its own route file, with router and service names
+  unique across the files, and joins `shared_edge`.
 - A single Traefik and API instance on one host: no high availability. The
   in-memory rate limiter stays correct for that reason (ADR-012).
-- `TRUSTED_PROXIES` must contain the `edge` subnet. Changing the subnet in the
-  compose file requires changing the default (or setting the variable), or
-  clients share the proxy's rate limit bucket again.
-- `API_DOMAIN` and `ACME_EMAIL` are required variables, and the domain must
-  resolve to the VPS before the first start for the certificate to be issued.
+- `TRUSTED_PROXIES` must be Traefik's address. Changing it in the shared compose
+  file requires changing the default (or setting the variable), or clients share
+  the proxy's rate limit bucket again.
+- `ACME_EMAIL` is a required variable of the shared services, and each domain
+  must resolve to the VPS before its route is added, for the certificate to be
+  issued.

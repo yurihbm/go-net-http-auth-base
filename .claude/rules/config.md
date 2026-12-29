@@ -24,8 +24,6 @@ paths:
 
 ## Docker Compose
 
-Only the `api` service in `docker/docker-compose.prod.yaml` receives the whole `.env` (`env_file`), so a new API variable needs no compose change. The one exception is `TRUSTED_PROXIES`, which `api` also lists under `environment:` as `${TRUSTED_PROXIES:-172.30.0.0/24}` (the `edge` subnet, so it overrides the `env_file` value); `cmd/api` logs a warning when it is empty in production. Any other service gets explicit `${VAR}` entries under `environment:` (interpolated from `--env-file .env`), only the ones it uses, like `POSTGRES_*` and `APP_DB_USER`/`APP_DB_PASSWORD` for `db`, `MIGRATE_DATABASE_URL` for `migrate` and `API_DOMAIN`/`API_PORT` for `traefik`.
-
-`COMPOSE_PROFILES`, `INTERNAL_NETWORK(_EXTERNAL)` and `EDGE_NETWORK(_EXTERNAL)` are read only by compose, to choose what the prod file runs (ADR-021).
+Only the `api` service in `docker/docker-compose.prod.yaml` receives the whole `.env` (`env_file`), so a new API variable needs no compose change. The one exception is `TRUSTED_PROXIES`, which `api` also lists under `environment:` as `${TRUSTED_PROXIES:-172.30.0.2}` (the shared Traefik, so it overrides the `env_file` value); `cmd/api` logs a warning when it is empty in production. Any other service gets explicit `${VAR}` entries under `environment:` (interpolated from `--env-file .env`), only the ones it uses, like `MIGRATE_DATABASE_URL` for `migrate`.
 
 `DATABASE_URL` is the API's role (a member of `app_runtime`, ADR-019) and `MIGRATE_DATABASE_URL` the schema owner, read only by the `Makefile` migration and sqlc targets and the prod `migrate` service; `config.Load` does not read it.

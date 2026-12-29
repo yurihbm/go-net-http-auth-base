@@ -119,11 +119,10 @@ db-app-user:
 
 # Create this app's database and roles on a PostgreSQL server shared by several
 # apps (ADR-021). Run it on the server's host, once per app.
-SHARED_DB_CONTAINER ?= shared-postgres
 db-provision:
 	@DB_NAME="$$POSTGRES_DB" DB_OWNER="$$POSTGRES_USER" DB_OWNER_PASSWORD="$$POSTGRES_PASSWORD" \
 		docker exec -i -e DB_NAME -e DB_OWNER -e DB_OWNER_PASSWORD -e APP_DB_USER -e APP_DB_PASSWORD \
-		$(SHARED_DB_CONTAINER) sh -s < docker/postgres/provision.sh
+		shared-postgres sh -s < docker/postgres/provision.sh
 
 # Run last database migration
 migrate-down:
