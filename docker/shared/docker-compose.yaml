@@ -47,7 +47,7 @@ services:
     image: grafana/otel-lgtm:0.44.0
     container_name: shared-lgtm
     restart: always
-    mem_limit: ${LGTM_MEMORY_LIMIT:-2g}
+    mem_limit: 2g
     # Refuses to start on Grafana's default password. A ${VAR:?} would also fail
     # the hosts that leave this profile off.
     command:
@@ -58,20 +58,36 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
       # The image lets anonymous visitors in as Admin by default.
       GF_AUTH_ANONYMOUS_ENABLED: "false"
-      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=14d
-      LOKI_EXTRA_ARGS: -store.retention=14d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
+      # The backends have no authentication, so only the collector and Grafana,
+      # inside the container, reach them: the apps can write telemetry, not read
+      # or delete the telemetry of the others.
+      PROMETHEUS_EXTRA_ARGS: >-
+        --storage.tsdb.retention.time=14d
+        --web.listen-address=127.0.0.1:9090
+      LOKI_EXTRA_ARGS: >-
+        -store.retention=14d
+        -compactor.retention-enabled=true
+        -compactor.delete-request-store=filesystem
+        -compactor.deletion-mode=disabled
+        -server.http-listen-address=127.0.0.1
+        -server.grpc-listen-address=127.0.0.1
+        -memberlist.bind-addr=127.0.0.1
+      PYROSCOPE_EXTRA_ARGS: >-
+        -server.http-listen-address=127.0.0.1
+        -server.grpc-listen-address=127.0.0.1
+        -memberlist.bind-addr=127.0.0.1
     # Grafana only, on the loopback (reach it through an SSH tunnel). OTLP has no
     # authentication and is never published.
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
       - lgtm_data:/data
+      - ./tempo-config.yaml:/otel-lgtm/tempo-config.yaml:ro
       - ../grafana/provisioning/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/go-net-http-auth-base.yaml:ro
       - ../grafana/provisioning/empty.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/grafana-dashboards.yaml:ro
       - ../grafana/dashboards:/otel-lgtm/custom-dashboards:ro
     networks:
       - edge
-      - internal
 
 networks:
   edge:

@@ -32,11 +32,13 @@ started once, also when it runs a single app:
   `shared_edge` and one route file per app, watched for changes. It still has no
   Docker socket (ADR-013). Routes name the app's container, because every app
   answers to the alias `api`.
-
 - **Grafana LGTM**, optional (`observability` profile), receiving OTLP from every
-  app on the shared networks. Each app sets its own `OTEL_SERVICE_NAME`, which
-  the dashboards already filter by. Grafana requires a password, refuses
-  anonymous visitors and listens on the loopback; OTLP is not published.
+  app on `shared_edge`. Each app sets its own `OTEL_SERVICE_NAME`, which the
+  dashboards already filter by. Grafana requires a password, refuses anonymous
+  visitors and is published on the loopback; OTLP is not published. Loki, Tempo,
+  Prometheus and Pyroscope have no authentication, so they listen only inside
+  the container, and Loki's deletion API is off. Tempo takes its listen address
+  from its config file, a copy of the image's in `docker/shared/`.
 
 `docker/docker-compose.prod.yaml` runs one app (`migrate` and `api`) and joins
 those networks. Its project name is `<PROJECT_NAME>-prod`, unique per app on the
@@ -63,8 +65,9 @@ superuser, so no app holds the server's superuser password:
   the server this way.
 - Accepted residual risk: `grafana/otel-lgtm` is published for development, demo
   and test environments. One container holds every app's telemetry, without
-  redundancy, and any container on the shared networks can write to it. The
-  endpoint is a variable, so moving to a dedicated backend changes no code.
+  redundancy, and any container on `shared_edge` can write to it, so it can be
+  forged. The endpoint is a variable, so moving to a dedicated backend changes
+  no code.
 - Accepted residual risk: containers on a shared network reach each other's
   ports. A compromised app can call another API directly, bypassing Traefik, and
   its own `X-Forwarded-For` is not trusted there, since only the proxy's address
