@@ -8,8 +8,8 @@
 Outside development the auth cookies are `Secure` (ADR-005; the OAuth, pending
 sign-up and password reset flow cookies are also `__Host-` prefixed), so
 browsers drop them over plain HTTP and logins do not stick: production needs
-TLS. The deployment model is one project per VPS, with a known and small set of
-routes; services added to the same VPS later sit behind the same Traefik.
+TLS. A VPS has a known and small set of routes, and everything on it sits behind
+one Traefik, started by the only app or shared by several (ADR-021).
 ADR-012 needs a known proxy address to trust `X-Forwarded-For`.
 
 Traefik is the only container that faces the internet, so it must not hold
@@ -46,8 +46,8 @@ more privileges than routing needs.
   `/var/run/docker.sock`. Access to the socket is root-equivalent control of the
   host: a read-only mount (`:ro`) only protects the socket file, not the Docker
   API behind it, so a compromised Traefik could start privileged containers. A
-  socket proxy would reduce that at the cost of one more service. With one
-  project per VPS and a small set of routes, discovery adds nothing.
+  socket proxy would reduce that at the cost of one more service. With a small
+  set of routes per VPS, discovery adds nothing.
 - **Caddy, or nginx plus certbot.** They were weighed when label-based
   discovery was the goal: Caddy has simpler ACME but static per-host
   configuration, and nginx needs certbot for renewal (more moving parts) and has

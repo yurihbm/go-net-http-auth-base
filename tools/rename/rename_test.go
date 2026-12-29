@@ -119,6 +119,14 @@ func TestRewrite(t *testing.T) {
 		assert.Equal(t, "// @title Foo API\n# Foo API\nname: ${PROJECT_NAME:-foo}_edge\n", out)
 	})
 
+	t.Run("success - compose fallback nested in another default", func(t *testing.T) {
+		in := "name: ${INTERNAL_NETWORK:-${PROJECT_NAME:-auth-base}_internal}\n"
+
+		out, _ := Rewrite(in, "go-net-http-auth-base", testOptions)
+
+		assert.Equal(t, "name: ${INTERNAL_NETWORK:-${PROJECT_NAME:-foo}_internal}\n", out)
+	})
+
 	t.Run("success - already renamed content is untouched", func(t *testing.T) {
 		in := "\"github.com/acme/foo/internal/api\" foo ${PROJECT_NAME:-foo}"
 

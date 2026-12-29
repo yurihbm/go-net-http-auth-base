@@ -1,5 +1,10 @@
+# Unique per app on a shared host: it namespaces containers, images and resources.
+name: ${PROJECT_NAME:-auth-base}-prod
+
 services:
   traefik:
+    # Off when the host already runs a shared reverse proxy (ADR-021).
+    profiles: [proxy]
     image: traefik:v3.8.3
     container_name: ${PROJECT_NAME:-auth-base}-traefik-prod
     restart: always
@@ -28,6 +33,8 @@ services:
       - edge
 
   db:
+    # Off when the app uses a PostgreSQL server shared with other apps (ADR-021).
+    profiles: [db]
     image: postgres:18-alpine
     container_name: ${PROJECT_NAME:-auth-base}-db-prod
     restart: always
@@ -62,6 +69,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        required: false
     networks:
       - internal
 
@@ -87,16 +95,19 @@ services:
         condition: service_completed_successfully
       db:
         condition: service_healthy
+        required: false
 
 networks:
   edge:
-    name: ${PROJECT_NAME:-auth-base}_edge
+    name: ${EDGE_NETWORK:-${PROJECT_NAME:-auth-base}_edge}
+    external: ${EDGE_NETWORK_EXTERNAL:-false}
     driver: bridge
     ipam:
       config:
         - subnet: 172.30.0.0/24
   internal:
-    name: ${PROJECT_NAME:-auth-base}_internal
+    name: ${INTERNAL_NETWORK:-${PROJECT_NAME:-auth-base}_internal}
+    external: ${INTERNAL_NETWORK_EXTERNAL:-false}
     driver: bridge
     internal: true
 

@@ -265,7 +265,7 @@ This method sets up the application, a PostgreSQL database and [Traefik](https:/
    # Edit .env with your configuration
    ```
 
-   Besides the usual variables, set `API_ENV=production`, `API_DOMAIN` (the domain routed to the API, e.g. `api.example.com`), `ACME_EMAIL` (Let's Encrypt contact), `API_URL=https://<API_DOMAIN>`, `OAUTH_CALLBACK_ALLOW_LIST` and `CORS_ALLOWED_ORIGINS` with `https://` URLs, and, only if you change the `edge` subnet in the compose file, `TRUSTED_PROXIES` (the compose file defaults it to the current subnet, `172.30.0.0/24`). The API logs a warning at startup when `TRUSTED_PROXIES` is empty in production.
+   Besides the usual variables, set `COMPOSE_PROFILES=db,proxy` (without it neither PostgreSQL nor Traefik starts), a `PROJECT_NAME` unique on the host, `API_ENV=production`, `API_DOMAIN` (the domain routed to the API, e.g. `api.example.com`), `ACME_EMAIL` (Let's Encrypt contact), `API_URL=https://<API_DOMAIN>`, `OAUTH_CALLBACK_ALLOW_LIST` and `CORS_ALLOWED_ORIGINS` with `https://` URLs, and, only if you change the `edge` subnet in the compose file, `TRUSTED_PROXIES` (the compose file defaults it to the current subnet, `172.30.0.0/24`). The API logs a warning at startup when `TRUSTED_PROXIES` is empty in production.
 
 3. **Run with Docker Compose**
 
@@ -280,6 +280,16 @@ This method sets up the application, a PostgreSQL database and [Traefik](https:/
    ```bash
    docker compose --env-file .env -f docker/docker-compose.prod.yaml exec api ./promote-admin <email>
    ```
+
+What the file runs is chosen in `.env` ([ADR-021](docs/adr/ADR-021-shared-vps.md)):
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `COMPOSE_PROFILES` | - | `db` starts the app's PostgreSQL, `proxy` its Traefik |
+| `INTERNAL_NETWORK`, `EDGE_NETWORK` | `<PROJECT_NAME>_internal`, `<PROJECT_NAME>_edge` | Name of the database and proxy networks |
+| `INTERNAL_NETWORK_EXTERNAL`, `EDGE_NETWORK_EXTERNAL` | `false` | `true` joins an existing network instead of creating it |
+
+A deployment made when the compose project was still named `docker` must be stopped once before the next `up` (the volumes are kept): `docker compose -p docker --env-file .env -f docker/docker-compose.prod.yaml --profile db --profile proxy down`.
 
 Only Traefik publishes ports (80 and 443). The database sits on an `internal` network with no external access, and the API is reachable only through Traefik, which routes by the versioned file `docker/traefik/dynamic.yaml` (file provider; the Docker socket is not mounted, [ADR-013](docs/adr/ADR-013-traefik-reverse-proxy.md)). The domain and port come from `API_DOMAIN` and `API_PORT`. To add another service to the same Traefik, add a router and a service to that file. Always pass `--env-file .env` to `docker compose`, also for `down`, `logs` and `exec`.
 
