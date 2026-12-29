@@ -1,0 +1,17 @@
+# Copy to <app>.yaml, one file per app. Router and service names must be unique
+# across the files. The URL uses the container name (<PROJECT_NAME>-api-prod),
+# never "api", which every app answers to on the shared network.
+http:
+  routers:
+    my-app:
+      rule: Host(`api.example.com`)
+      entryPoints:
+        - websecure
+      service: my-app
+      tls:
+        certResolver: letsencrypt
+  services:
+    my-app:
+      loadBalancer:
+        servers:
+          - url: http://my-app-api-prod:8080

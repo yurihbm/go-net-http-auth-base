@@ -293,6 +293,46 @@ A deployment made when the compose project was still named `docker` must be stop
 
 Only Traefik publishes ports (80 and 443). The database sits on an `internal` network with no external access, and the API is reachable only through Traefik, which routes by the versioned file `docker/traefik/dynamic.yaml` (file provider; the Docker socket is not mounted, [ADR-013](docs/adr/ADR-013-traefik-reverse-proxy.md)). The domain and port come from `API_DOMAIN` and `API_PORT`. To add another service to the same Traefik, add a router and a service to that file. Always pass `--env-file .env` to `docker compose`, also for `down`, `logs` and `exec`.
 
+#### Several apps on one VPS
+
+Apps created from this template can share one PostgreSQL server and one Traefik ([ADR-021](docs/adr/ADR-021-shared-vps.md)). Nothing but Traefik publishes a port.
+
+1. **Start the shared services once** (from a copy of `docker/shared/`), with a `.env` next to its compose file holding `POSTGRES_PASSWORD` (the server's superuser) and `ACME_EMAIL`:
+
+   ```bash
+   docker compose -f docker/shared/docker-compose.yaml up -d
+   ```
+
+2. **Configure each app's `.env`**, leaving `COMPOSE_PROFILES` empty:
+
+   ```bash
+   PROJECT_NAME=my-app   # unique on the host
+   COMPOSE_PROFILES=
+   INTERNAL_NETWORK=shared_internal
+   INTERNAL_NETWORK_EXTERNAL=true
+   EDGE_NETWORK=shared_edge
+   EDGE_NETWORK_EXTERNAL=true
+   TRUSTED_PROXIES=172.30.0.2
+   # Database and roles of this app only; use URL-safe passwords
+   POSTGRES_DB=my_app
+   POSTGRES_USER=my_app_owner
+   POSTGRES_PASSWORD=change-me-owner
+   APP_DB_USER=my_app_api
+   APP_DB_PASSWORD=change-me-api
+   MIGRATE_DATABASE_URL=postgres://my_app_owner:change-me-owner@postgres:5432/my_app?sslmode=disable
+   DATABASE_URL=postgres://my_app_api:change-me-api@postgres:5432/my_app?sslmode=disable
+   ```
+
+3. **Create the app's database and roles** (idempotent; it needs no superuser password, and it keeps the password of a role that exists):
+
+   ```bash
+   make db-provision
+   ```
+
+4. **Start the app** with the same command as above, then **route to it**: copy `docker/shared/routes/app.yaml.sample` to `<app>.yaml` beside it and set the domain and `http://<PROJECT_NAME>-api-prod:<API_PORT>`. Traefik reloads by itself.
+
+The two choices are independent: an app can keep its own database (`COMPOSE_PROFILES=db`, default internal network) behind the shared Traefik. An app running alone uses the subnet of `shared_edge`, so stop it before starting the shared services. Size the connection pools so `DB_MAX_CONNS` summed over the apps stays below the server's `max_connections` (100 by default), and back up each database (`pg_dump`).
+
 #### Option 2: Manual Build & Run (no TLS)
 
 1. **Build the image**

@@ -18,7 +18,7 @@ paths:
 
 ## Dependabot
 
-`.github/dependabot.yml` covers `gomod`, `github-actions`, `docker` and `docker-compose` (directory `/docker`), weekly. A new ecosystem or a file outside those directories needs an entry.
+`.github/dependabot.yml` covers `gomod`, `github-actions`, `docker` (directory `/docker`) and `docker-compose` (`/docker` and `/docker/shared`), weekly. A new ecosystem or a file outside those directories needs an entry.
 
 ## Docker Images and Compose
 
@@ -27,6 +27,7 @@ paths:
 - `.dockerignore` keeps `docs/openapi/` and `internal/controllers/assets/` in the build context: `DocsController` imports the embedded spec and embeds the assets. Exclude new paths only when no Go package needs them.
 - Least-privilege env: only the prod `api` service gets `env_file: ../.env`; every other service lists the `${VAR}`s it uses under `environment:` (details in `.claude/rules/config.md`).
 - The prod compose is one file for every topology (ADR-021): `db` is in the `db` profile and `traefik` in the `proxy` profile, `depends_on` on `db` is `required: false`, and the `edge`/`internal` networks can be external. Keep the project `name:` and prefix every `container_name`, volume and network with `${PROJECT_NAME:-auth-base}`, so apps sharing a host never collide.
+- `docker/shared/` holds the services apps on one host share (ADR-021): its PostgreSQL publishes no port, and `docker/postgres/provision.sh` creates each app's database and roles (`make db-provision`; covered by `postgres/provision_test.go`). Keep `CONNECT` revoked from `PUBLIC` and never grant it to `app_runtime`. Keep the image tags and Traefik flags in step with the prod compose.
 - Both compose files mount `docker/postgres/init` into the `db` service's `/docker-entrypoint-initdb.d`; `01-app-user.sh` creates the API's login role in `app_runtime` when a volume is initialized (`make db-app-user` runs it on an existing dev volume, ADR-019).
 - Dev compose (`docker-compose.dev.yaml`) binds every published port to `127.0.0.1`. In prod only Traefik publishes ports; other services use `expose:` and the `edge`/`internal` networks.
 

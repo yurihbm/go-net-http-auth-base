@@ -38,8 +38,39 @@ The alternatives considered were:
 Nothing is detected: the same `.env` always produces the same deployment, and an
 unreachable database fails the `migrate` service instead of being replaced.
 
+**Shared services** are a separate compose project, `docker/shared`, started once
+per host:
+
+- **PostgreSQL**, on `shared_internal` (`internal: true`) only, publishing no
+  port.
+- **Traefik**, the one publisher of 80 and 443, with a fixed address on
+  `shared_edge` and one route file per app, watched for changes. It still has no
+  Docker socket (ADR-013). Routes name the app's container, because every app
+  answers to the alias `api`.
+
+**One database and two roles per app**, created by `make db-provision`
+(`docker/postgres/provision.sh`), which runs inside the server's container as its
+superuser, so no app holds the server's superuser password:
+
+- the schema owner is not a superuser and cannot create roles;
+- `app_runtime` is shared by the whole server (ADR-019), so `CONNECT` is what
+  isolates the apps: it is revoked from `PUBLIC` and granted to the app's login
+  role only, never to `app_runtime`;
+- the script refuses a role that already has access to another database, a
+  database with another owner and a privileged role.
+
 ## Consequences
 
+- The shared server is one point of failure and one place to upgrade. Backups
+  stay per database, and the connection pools of all apps (`DB_MAX_CONNS`, 25 by
+  default) must fit in its `max_connections` (100 by default).
+- A database created by other means keeps `CONNECT` for `PUBLIC`, so app roles
+  can connect to it, without grants on its tables. Provision every database on
+  the server this way.
+- Accepted residual risk: containers on a shared network reach each other's
+  ports. A compromised app can call another API directly, bypassing Traefik, and
+  its own `X-Forwarded-For` is not trusted there, since only the proxy's address
+  is in `TRUSTED_PROXIES`. The database stays behind credentials and `CONNECT`.
 - An app that runs alone must set `COMPOSE_PROFILES=db,proxy`; without it no
   database or proxy starts.
 - A deployment made before the project had a name must be stopped once with

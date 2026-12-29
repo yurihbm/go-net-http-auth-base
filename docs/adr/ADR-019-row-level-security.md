@@ -86,6 +86,8 @@ The alternatives considered were:
 - Statements on tables with RLS outside a transaction cost an extra
   `BEGIN`/`set_config`/`COMMIT`, and every policy check runs a membership
   lookup (indexed by `(user_uuid, organization_uuid)`).
+- `app_runtime` is shared by every database of a server, so apps sharing one
+  are kept apart by `CONNECT` privileges (ADR-021).
 - Deployments need a second database role and a second URL. A data volume
   created before this decision needs `make db-app-user` (dev) or the same
   script run once (prod). `app_runtime` is cluster-wide, so the down migration
