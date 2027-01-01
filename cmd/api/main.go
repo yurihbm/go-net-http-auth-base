@@ -24,6 +24,9 @@ import (
 	"go.opentelemetry.io/contrib/bridges/otelslog"
 )
 
+// Set at build time with -ldflags "-X main.commit=<sha>"; /ready reports it.
+var commit = "dev"
+
 // The write timeout leaves room for the OAuth callback, whose provider calls
 // time out after 10 seconds.
 const (
@@ -216,7 +219,7 @@ func run() (runErr error) {
 		return fmt.Errorf("initialize application dependencies: %w", err)
 	}
 
-	handler := factories.NewHandler(ctx, deps, cfg, tel)
+	handler := factories.NewHandler(ctx, deps, cfg, tel, commit)
 
 	port := cfg.Port
 

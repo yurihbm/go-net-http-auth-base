@@ -10,10 +10,13 @@ RUN go mod download
 
 COPY . .
 
+# Reported by /ready, which the deploy uses to confirm the running version
+ARG COMMIT=dev
+
 # CGO_ENABLED=0: Disable CGO for static binary
 # -ldflags="-s -w": Strip debug information to reduce binary size
 # -trimpath: Remove local filesystem paths from the binary
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o api ./cmd/api
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w -X main.commit=${COMMIT}" -o api ./cmd/api
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o promote-admin ./cmd/promote-admin
 
 FROM alpine:3.25

@@ -2681,8 +2681,16 @@ paths:
       - organizations
   /ready:
     get:
-      description: Pings the database.
+      description: Pings the database. Every response carries the running commit in
+        X-Commit; with ?commit= it also checks that this commit is the one running,
+        which is how a deploy is confirmed.
       operationId: getReadiness
+      parameters:
+      - description: Commit expected to be running
+        in: query
+        name: commit
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -2690,6 +2698,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/api.ResponseBody-string'
           description: OK
+          headers:
+            X-Commit:
+              description: Running commit
+              schema:
+                type: string
+        "412":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.ResponseBody-any'
+          description: Commit mismatch
         "503":
           content:
             application/json:

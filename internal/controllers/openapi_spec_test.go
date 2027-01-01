@@ -89,7 +89,7 @@ func markedRouter() *http.ServeMux {
 		controllers.NewFeatureFlagsController(nil, nil, auth, pass, pass),
 		controllers.NewOrganizationsController(nil, nil, auth, pass, pass),
 		controllers.NewOrganizationInvitationsController(nil, nil, auth),
-		controllers.NewHealthController(nil),
+		controllers.NewHealthController(nil, ""),
 	} {
 		controller.RegisterRoutes(router)
 	}
