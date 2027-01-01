@@ -98,8 +98,8 @@ Keep each migration compatible with the version of the API already running, so t
 
    Do not set `MIGRATE_DATABASE_URL` here.
 4. Point the domain's A record to the server and add the domain to the application with container port `8080`, HTTPS and Let's Encrypt.
-5. Under the Swarm settings of the application ([Going Production](https://docs.dokploy.com/docs/core/applications/going-production)), set both explicitly, so a version that fails is replaced by the previous one:
-   - **Health check:** `["CMD", "wget", "--spider", "-q", "http://localhost:8080/health"]`, interval 30s, timeout 3s, start period 5s, 3 retries.
+5. In the application's **Advanced** tab, **Swarm** card → **Advanced service spec** ([Going Production](https://docs.dokploy.com/docs/core/applications/going-production)), set both explicitly, so a version that fails is replaced by the previous one:
+   - **Health check:** in **Test**, one argument per row (**Add argument**): `CMD`, `wget`, `--spider`, `-q`, `http://localhost:8080/health`. Interval 30s, timeout 3s, start period 5s, 3 retries.
    - **Update config:** parallelism 1, failure action `rollback`, order `start-first`.
 6. **By hand**, deploy and check `https://<domain>/ready`. With the workflows, leave the application undeployed: continue with the backups and then [section 6](#6-deploy-and-rollback-from-github).
 
