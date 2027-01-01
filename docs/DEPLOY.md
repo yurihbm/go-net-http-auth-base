@@ -161,7 +161,7 @@ Releases are recorded as [deployments](https://docs.github.com/en/rest/deploymen
    ```
 
 3. In Dokploy, [create an API key](https://docs.dokploy.com/docs/api) limited to the application's project, with permission to **create services** (needed to change the image), and leave the rate limit fields blank. Permissions cannot be edited later.
-4. Create an R2 token limited to the backup bucket, and a backup password.
+4. Create a token limited to the backup bucket, and a backup password. The guide uses Cloudflare R2, but the workflows accept any S3-compatible storage.
 5. Add these as **repository** secrets and variables (Settings → Secrets and variables → Actions):
 
    | Secret | Value |
@@ -170,13 +170,15 @@ Releases are recorded as [deployments](https://docs.github.com/en/rest/deploymen
    | `DOKPLOY_URL` | `http://<tailscale-ip>:3000` |
    | `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID` | The key, and the id in the application's panel URL |
    | `MIGRATE_DATABASE_URL` | `postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable`, with the password URL-encoded |
-   | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | `https://<account id>.r2.cloudflarestorage.com` and the token |
+   | `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | The storage's endpoint (R2: `https://<account id>.r2.cloudflarestorage.com`) and the token |
    | `BACKUP_PASSWORD` | Encrypts the pre-migration backups: without it they are lost |
 
    | Variable | Value |
    | --- | --- |
    | `APP_URL` | `https://<domain>` |
-   | `R2_BUCKET` | The bucket name |
+   | `S3_BUCKET` | The bucket name |
+   | `S3_PROVIDER` | Optional: the [`rclone` provider](https://rclone.org/s3/) when it is not `Cloudflare`, such as `AWS` or `Other` |
+   | `S3_REGION` | Optional: the region, for storages that require one |
 
 Then run **Actions → Deploy → Run workflow**.
 
@@ -191,10 +193,10 @@ Then run **Actions → Deploy → Run workflow**.
 
 ### Restore a pre-migration backup
 
-The 7 newest are kept under `<repo>/pre-migration/`, encrypted by `rclone`. With the R2 token in `rclone` as a remote named `r2`:
+The 7 newest are kept under `<repo>/pre-migration/`, encrypted by `rclone`. With the storage token in `rclone` as a remote named `s3`:
 
 ```bash
-export RCLONE_CONFIG_BACKUP_TYPE=crypt RCLONE_CONFIG_BACKUP_REMOTE=r2:<bucket>
+export RCLONE_CONFIG_BACKUP_TYPE=crypt RCLONE_CONFIG_BACKUP_REMOTE=s3:<bucket>
 export RCLONE_CONFIG_BACKUP_PASSWORD="$(rclone obscure '<backup password>')"
 rclone lsf backup:<repo>/pre-migration
 rclone copyto backup:<repo>/pre-migration/<FILE> './<FILE>'
