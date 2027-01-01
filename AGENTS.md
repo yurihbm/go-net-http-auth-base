@@ -26,8 +26,8 @@ Go with standard `net/http` (Go 1.22+ method patterns), PostgreSQL, `golang-migr
 - `internal/shared/`: request context data (`RequestContextData`) shared by middlewares, `api` and controllers.
 - `internal/env/`: typed environment variable lookups used by `config`.
 - `postgres/`: connection, migrations, `queries/` and generated `sqlc` code, query tracers, pool metrics, the integration test helper (`NewTestPool`, app and owner pools), the startup role check (`EnsureRuntimeRole`).
-- `docker/`: Dockerfile, dev compose (PostgreSQL, pgAdmin, Grafana LGTM), prod compose, Grafana dashboards.
-- `docs/`: ADRs (`adr/`), generated OpenAPI spec (`openapi/`), `AUTH.md`, `ERRORS.md`, `AUDIT.md`, `ORGANIZATIONS.md`.
+- `docker/`: Dockerfile, dev compose (PostgreSQL, pgAdmin, Grafana LGTM), database init, provisioning and restore scripts, Grafana dashboards.
+- `docs/`: ADRs (`adr/`), generated OpenAPI spec (`openapi/`), `AUTH.md`, `ERRORS.md`, `AUDIT.md`, `ORGANIZATIONS.md`, `DEPLOY.md`.
 
 ## Skills
 
@@ -110,9 +110,10 @@ Local choices (naming, a new helper, a refactor that keeps behavior) go without 
 | Auth and email invariants | `.claude/rules/auth.md` | auth, users, sessions, step-up, sign-up and email files |
 | Organizations invariants | `.claude/rules/organizations.md` | organizations domain, repository, service, controller, middleware |
 | Environment variables | `.claude/rules/config.md` | `config/**`, `internal/env/**`, `cmd/*/main.go`, compose files, E2E `TestMain` |
-| CI, Docker, compose, Traefik | `.claude/rules/ops.md` | `docker/**`, `.github/**`, `.dockerignore`, `Makefile` |
+| CI, Docker, compose, production | `.claude/rules/ops.md` | `docker/**`, `.github/**`, `.dockerignore`, `Makefile` |
 | Sign-up, OAuth, sessions, step-up, email change | `docs/AUTH.md` | read on demand |
 | Error keys and mapping | `docs/ERRORS.md` | read on demand |
 | Audit log actions | `docs/AUDIT.md` | read on demand |
 | Organizations, roles, `X-Organization-ID`, scoped entities | `docs/ORGANIZATIONS.md` | read on demand |
+| Production server, database, backups and restore | `docs/DEPLOY.md` | read on demand |
 | Decisions | `docs/adr/README.md` | read on demand |

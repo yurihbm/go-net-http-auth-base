@@ -28,12 +28,14 @@ The alternatives considered were:
 ## Decision
 
 - **Two database roles.** Migrations run as the schema owner
-  (`MIGRATE_DATABASE_URL`, used by the `Makefile` and the prod `migrate`
-  service). The API connects (`DATABASE_URL`) as a login role that is a member
+  (`MIGRATE_DATABASE_URL`, used by the `Makefile`; in production, by whoever
+  runs the migrations, never the API container). The API connects (`DATABASE_URL`) as a login role that is a member
   of `app_runtime` (`NOLOGIN NOBYPASSRLS`, created by the migration with
   `SELECT`/`INSERT`/`UPDATE`/`DELETE` on the tables and default privileges for
   new ones). The login role is created by `docker/postgres/init/01-app-user.sh`
-  (`APP_DB_USER`, `APP_DB_PASSWORD`). `cmd/api` refuses to start when its role
+  in development and by `docker/postgres/provision.sh` in production
+  (`APP_DB_USER`, `APP_DB_PASSWORD`). The latter also creates the app's own
+  database and owner, and lets only its roles connect to it (ADR-013). `cmd/api` refuses to start when its role
   is a superuser, has `BYPASSRLS` or owns tables (`postgres.EnsureRuntimeRole`).
 - **Identity per transaction.** The request's user travels in the context
   (`domain.ContextWithActor`, set by `AuthMiddleware`). Repositories of tables
@@ -87,10 +89,10 @@ The alternatives considered were:
   `BEGIN`/`set_config`/`COMMIT`, and every policy check runs a membership
   lookup (indexed by `(user_uuid, organization_uuid)`).
 - Deployments need a second database role and a second URL. A data volume
-  created before this decision needs `make db-app-user` (dev) or the same
-  script run once (prod). `app_runtime` is cluster-wide, so the down migration
-  only removes its privileges in the database.
-- The prod `api` service still receives the whole `.env`, including the owner
-  credentials of `MIGRATE_DATABASE_URL`; it never uses them.
+  created before this decision needs `make db-app-user`. `app_runtime` is
+  cluster-wide, so the down migration only removes its privileges in the
+  database.
+- A dump without owners and privileges loses the grants above:
+  `docker/postgres/restore-grants.sql` puts them back after a restore.
 - Integration tests connect as an `app_runtime` member too (`NewTestPool`
   returns the app and owner pools), so RLS is exercised by every test.

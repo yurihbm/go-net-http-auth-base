@@ -19,8 +19,8 @@ rate limiter and falsifies the audit trail.
   without a proxy never reads `X-Forwarded-For`. An invalid entry fails
   `config.Load`. In production an empty list is allowed but logs a warning at
   startup (`cmd/api`), since behind a proxy it collapses every client into one
-  rate-limit bucket. The production compose file sets it to the Traefik `edge`
-  subnet by default (ADR-013).
+  rate-limit bucket. In production it is the subnet of the Dokploy network,
+  where its Traefik reaches the API (ADR-013).
 - **Resolution.** `ClientIPMiddleware` runs right after the request context data
   middleware and stores the result in `RequestContextData.ClientIP`. If the
   connection's `RemoteAddr` host is not in the allow-list, it is the client. If

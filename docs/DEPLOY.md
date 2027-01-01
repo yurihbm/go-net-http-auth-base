@@ -1,0 +1,134 @@
+# Deploy
+
+Production runs the API image on [Dokploy](https://docs.dokploy.com) in a VPS, with PostgreSQL as a Dokploy database ([ADR-013](adr/ADR-013-production-deployment.md)). The template is never deployed itself: follow this guide in a project created from it, after [leaving the template phase](../README.md#leaving-the-template-phase), so that applied migrations are never edited.
+
+You need a VPS (Ubuntu LTS, `amd64`), a domain, a [Tailscale](https://tailscale.com) account, a [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket and a password manager. Keep every password and key generated below in the password manager, not on the server only.
+
+## 1. Server
+
+Do these in order, so you never lock yourself out.
+
+1. Install Tailscale on the server and on your computer, and check that SSH works over the Tailscale address. The Personal plan is for non-commercial use; without Tailscale, reach the panel and the database through an SSH tunnel and keep port 22 open to key authentication only.
+2. In the **provider's** firewall, allow inbound 80/tcp, 443/tcp and 443/udp only. Do not rely on `ufw`: ports published by Docker bypass it.
+3. Install Dokploy on a fresh server (the installer leaves any existing Swarm), pinning the version:
+
+   ```bash
+   curl -sSL https://dokploy.com/install.sh | sudo env DOKPLOY_VERSION=v0.32.3 sh
+   ```
+
+4. Open the panel at `http://<tailscale-ip>:3000`, create the admin account and enable two-factor authentication. The panel controls Docker, so it is as sensitive as root on the server.
+5. From a computer outside your tailnet, check that ports 22, 3000 and 5432 do not answer.
+
+## 2. PostgreSQL
+
+1. Create a **PostgreSQL** database resource with the image `postgres:18-alpine`, database `postgres`, user `postgres` and a long password. One server holds the databases of every app.
+2. Set its external port to `5432` and deploy it. The port listens on every interface: only the provider's firewall keeps it private.
+
+### A database and roles per app
+
+Write a file **outside the repository**, without quotes around the values. Passwords go in connection URLs, so use hexadecimal ones (`openssl rand -hex 32`).
+
+```
+PGHOST=<tailscale-ip>
+PGPASSWORD=<postgres password>
+DB_NAME=myapp
+DB_OWNER=myapp_owner
+DB_OWNER_PASSWORD=<password>
+APP_DB_USER=myapp_api
+APP_DB_PASSWORD=<password>
+```
+
+```bash
+make db-provision env=/path/to/myapp.env
+```
+
+It creates the owner (runs migrations), the API's login role in `app_runtime` (subject to row-level security, [ADR-019](adr/ADR-019-row-level-security.md)) and a database no other app's roles can connect to. It can be run again, and never changes the password of an existing role. Delete the file afterwards.
+
+### Migrations
+
+Migrations run as the owner, from your computer or a pipeline, never from the API container. Use the `migrate` version in the `Makefile`:
+
+```bash
+migrate -database "postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable" -path postgres/migrations up
+```
+
+Keep each migration compatible with the version of the API already running, so the image can be rolled back without touching the schema.
+
+## 3. Application
+
+1. Publish the image, built with `docker/Dockerfile`, to a registry. For GHCR, add it under **Settings → Registries** with a token that only has `read:packages`.
+
+   ```bash
+   docker build --platform linux/amd64 -f docker/Dockerfile -t ghcr.io/<owner>/<repo>:<commit> .
+   docker push ghcr.io/<owner>/<repo>:<commit>
+   ```
+
+2. Create an **Application** with the **Docker** source and that image. Use the commit as the tag, never `latest`, so a previous version can be deployed again.
+3. Set the environment variables ([Configuration](../README.md#️-configuration)). Production needs at least:
+
+   | Variable | Value |
+   | --- | --- |
+   | `API_ENV` | `production` |
+   | `API_URL` | `https://<domain>` |
+   | `DATABASE_URL` | `postgresql://myapp_api:<password>@<database internal host>:5432/myapp?sslmode=disable` |
+   | `DB_MAX_CONNS` | `20`, so two instances fit in the role's limit of 40 while a deploy is in progress |
+   | `JWT_SECRET` | `openssl rand -hex 32` |
+   | `TRUSTED_PROXIES` | The subnet of the proxy network: `docker network inspect dokploy-network --format '{{(index .IPAM.Config 0).Subnet}}'` |
+   | `CORS_ALLOWED_ORIGINS`, `OAUTH_CALLBACK_ALLOW_LIST` | `https://` origins and redirect URIs |
+   | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_CHANGE_REVERT_URL`, `EMAIL_OAUTH_LINK_REVERT_URL` | Email delivery and frontend links |
+
+   Do not set `MIGRATE_DATABASE_URL` here.
+4. Point the domain's A record to the server and add the domain to the application with container port `8080`, HTTPS and Let's Encrypt.
+5. Under the Swarm settings of the application ([Going Production](https://docs.dokploy.com/docs/core/applications/going-production)), set both explicitly, so a version that fails is replaced by the previous one:
+   - **Health check:** `["CMD", "wget", "--spider", "-q", "http://localhost:8080/health"]`, interval 30s, timeout 3s, start period 5s, 3 retries.
+   - **Update config:** parallelism 1, failure action `rollback`, order `start-first`.
+6. Deploy, then check `https://<domain>/ready`.
+
+To send telemetry, set the `OTEL_*` variables ([Observability](../README.md#-observability)) to your OTLP endpoint; the dashboards in `docker/grafana/dashboards/` can be imported into its Grafana.
+
+### First admin
+
+Sign up through the API, then on the server:
+
+```bash
+docker exec "$(docker ps -q -f name=<application service name> | head -n 1)" ./promote-admin you@example.com
+```
+
+## 4. Backups
+
+1. Create an R2 bucket and an API token limited to it.
+2. In Dokploy, add an **S3 destination** with that bucket and enable **Encrypt backups**. Save the encryption key in your password manager: without it the backups are lost.
+3. In the database resource, add a daily backup for **each app database**, with **Keep latest** `7`.
+4. Restore one of them, as below, before you need to.
+
+A copy outside Cloudflare (for example `rclone sync` from the bucket to Google Drive, on your computer) is optional.
+
+## 5. Restore
+
+**Do not use Dokploy's Restore button on an app database.** Its dumps carry no owners or privileges, so the restored tables would belong to the superuser and the API would lose its access and its row-level security.
+
+Restore into a new database with new roles, and switch the application to it once it works.
+
+1. Provision it (`make db-provision`) with new `DB_NAME`, `DB_OWNER` and `APP_DB_USER`.
+2. Download the backup from R2 and decrypt it, in the file's folder, with `<FILE>` being its name without `.bin`:
+
+   ```bash
+   rclone copyto --crypt-remote=. --crypt-password="$(rclone obscure '<encryption key>')" --crypt-filename-encryption=off ':crypt:<FILE>' './<FILE>'
+   ```
+
+3. Restore it as the new owner, then give the API its privileges back:
+
+   ```bash
+   export PGPASSWORD=<postgres password>
+   gunzip -c '<FILE>' | docker run --rm -i -e PGPASSWORD postgres:18-alpine \
+     pg_restore -h <tailscale-ip> -U postgres -d <new database> --exit-on-error --no-owner --no-acl --role=<new owner>
+   export PGPASSWORD=<new owner password>
+   docker run --rm -i -e PGPASSWORD postgres:18-alpine \
+     psql -h <tailscale-ip> -U <new owner> -d <new database> -v ON_ERROR_STOP=1 < docker/postgres/restore-grants.sql
+   ```
+
+4. Change `DATABASE_URL` in the application, deploy and check `/ready`. Use the new owner in the migration URL and add a backup for the new database.
+
+## Accepted risks
+
+Any container on `dokploy-network` can reach the API directly and send a forged `X-Forwarded-For`. Run only applications you trust on the server. The others are listed in [ADR-013](adr/ADR-013-production-deployment.md).
