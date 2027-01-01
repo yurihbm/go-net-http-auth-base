@@ -1,6 +1,7 @@
 ---
 paths:
   - "docker/**"
+  - "deploy/**"
   - ".github/**"
   - ".dockerignore"
   - "Makefile"
@@ -32,3 +33,5 @@ paths:
 ## Production
 
 Production is the API image on Dokploy, with PostgreSQL as a Dokploy database ([ADR-013](../../docs/adr/ADR-013-production-deployment.md), `docs/DEPLOY.md`); there is no production compose. `docker/postgres/provision.sh` creates each app's database and roles (`make db-provision`, covered by `postgres/provision_test.go`): keep `CONNECT` revoked from `PUBLIC` and never grant it to `app_runtime`. `docker/postgres/restore-grants.sql` repeats the migrations' privileges after a restore (`postgres/restore_test.go` fails when they diverge). `make db-restore` (`db-restore.sh` on the operator's machine, `restore.sh` in the server's image; `postgres/db_restore_test.go`) restores a backup in one transaction; its `rclone` image tag is not covered by Dependabot.
+
+`deploy/` holds the release of derived projects: `run.sh` (used by the sample workflows in `deploy/workflows/`, which stay outside `.github/` so they never run here), `release.sh` (what a deploy or rollback does, no side effects), `publish.sh` and `running.sh`. Change a script with its test first (`go test ./deploy/`; `testdata/gh` stands in for the GitHub CLI). The scripts rely only on documented Dokploy endpoints and their status code.

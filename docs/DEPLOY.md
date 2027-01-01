@@ -60,7 +60,7 @@ Keep each migration compatible with the version of the API already running, so t
 1. Publish the image, built with `docker/Dockerfile`, to a registry. For GHCR, add it under **Settings → Registries** with a token that only has `read:packages`.
 
    ```bash
-   docker build --platform linux/amd64 -f docker/Dockerfile -t ghcr.io/<owner>/<repo>:<commit> .
+   docker build --platform linux/amd64 -f docker/Dockerfile --build-arg COMMIT=<commit> -t ghcr.io/<owner>/<repo>:<commit> .
    docker push ghcr.io/<owner>/<repo>:<commit>
    ```
 
@@ -85,7 +85,7 @@ Keep each migration compatible with the version of the API already running, so t
 5. Under the Swarm settings of the application ([Going Production](https://docs.dokploy.com/docs/core/applications/going-production)), set both explicitly, so a version that fails is replaced by the previous one:
    - **Health check:** `["CMD", "wget", "--spider", "-q", "http://localhost:8080/health"]`, interval 30s, timeout 3s, start period 5s, 3 retries.
    - **Update config:** parallelism 1, failure action `rollback`, order `start-first`.
-6. Deploy, then check `https://<domain>/ready`.
+6. Deploy, then check `https://<domain>/ready`. To publish from GitHub instead ([section 6](#6-deploy-and-rollback-from-github)), leave the application undeployed and run the workflow, which also migrates.
 
 To send telemetry, set the `OTEL_*` variables ([Observability](../README.md#-observability)) to your OTLP endpoint; the dashboards in `docker/grafana/dashboards/` can be imported into its Grafana.
 
@@ -128,6 +128,58 @@ Restore into a new database with new roles, and switch the application to it onc
    It provisions the database and its roles, decrypts the backup, restores it as the new owner and gives the API its privileges back. Only Docker is needed, and the decrypted dump is removed. It runs in one transaction: a failure leaves the database empty, so run it again. Running it again after it worked changes nothing, and it refuses a database that holds other data.
 
 4. Change `DATABASE_URL` in the application to the new role and database, **save, click Deploy** and check `/ready`. If you restored into another database resource, change the host too, to its internal one, keeping port `5432`. Use the new owner in the migration URL and add a backup for the new database. Delete the file.
+
+## 6. Deploy and rollback from GitHub
+
+Two workflows, started by hand from `main`, replace the manual build, migration and deploy. **Deploy** tests, builds and pushes the image of the commit, backs up the database and migrates it when the commit has new migrations, then publishes the image and waits until `/ready` answers with that commit. If it never does, the application keeps the previous image. **Rollback** publishes the previous image again and, if you ask, reverts the migrations of the last release. It goes back one release only.
+
+Releases are recorded as [deployments](https://docs.github.com/en/rest/deployments/deployments) of the repository, which is how a rollback knows what to undo: publishing from the panel leaves no record, and a rollback refuses to run over a commit it does not know.
+
+### Setup
+
+1. Copy `deploy/workflows/*.yml` to `.github/workflows/`. The scripts stay in `deploy/`.
+2. In Tailscale, add a workload identity federation credential ([Tailscale GitHub Action](https://github.com/tailscale/github-action)) for GitHub with the subject `repo:<owner>/<repo>:ref:refs/heads/main` and the tag `tag:ci`, and let `tag:ci` reach only ports 3000 and 5432 of the server.
+3. In Dokploy, [create an API key](https://docs.dokploy.com/docs/api) limited to the application's project, with permission to **create services** (needed to change the image), and leave the rate limit fields blank. Permissions cannot be edited later.
+4. Create an R2 token limited to the backup bucket, and a backup password.
+5. Add these as **repository** secrets and variables (Settings → Secrets and variables → Actions):
+
+   | Secret | Value |
+   | --- | --- |
+   | `TS_OIDC_CLIENT_ID`, `TS_OIDC_AUDIENCE` | From the Tailscale credential |
+   | `DOKPLOY_URL` | `http://<tailscale-ip>:3000` |
+   | `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID` | The key, and the id in the application's panel URL |
+   | `MIGRATE_DATABASE_URL` | `postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable`, with the password URL-encoded |
+   | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | `https://<account id>.r2.cloudflarestorage.com` and the token |
+   | `BACKUP_PASSWORD` | Encrypts the pre-migration backups: without it they are lost |
+
+   | Variable | Value |
+   | --- | --- |
+   | `APP_URL` | `https://<domain>` |
+   | `R2_BUCKET` | The bucket name |
+
+Then run **Actions → Deploy → Run workflow**.
+
+### Rules
+
+- Keep each migration compatible with the version already running: it runs before the new image is published.
+- Never delete, rename or renumber an applied migration.
+- A migration that fails leaves the database **dirty** and stops the releases. Check what it changed, fix it by hand, then `migrate force <version>`.
+- A workflow that gave up waiting does not cancel the deploy on Dokploy. Check the `X-Commit` header of `/ready` before running it again.
+- Keep the previous image in GHCR: a rollback publishes it.
+- The workflows are tied to how Dokploy behaves: pin its version and run a deploy and a rollback after each update.
+
+### Restore a pre-migration backup
+
+The 7 newest are kept under `<repo>/pre-migration/`, encrypted by `rclone`. With the R2 token in `rclone` as a remote named `r2`:
+
+```bash
+export RCLONE_CONFIG_BACKUP_TYPE=crypt RCLONE_CONFIG_BACKUP_REMOTE=r2:<bucket>
+export RCLONE_CONFIG_BACKUP_PASSWORD="$(rclone obscure '<backup password>')"
+rclone lsf backup:<repo>/pre-migration
+rclone copyto backup:<repo>/pre-migration/<FILE> './<FILE>'
+```
+
+Then continue from step 3 of [Restore](#5-restore).
 
 ## Accepted risks
 
