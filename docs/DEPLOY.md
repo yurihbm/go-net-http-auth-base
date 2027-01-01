@@ -116,7 +116,7 @@ docker exec "$(docker ps -q -f name=<application service name> | head -n 1)" ./p
 ## 4. Backups
 
 1. Create an R2 bucket and an API token limited to it.
-2. In Dokploy, add an **S3 destination** with that bucket and enable **Encrypt backups**. Save the encryption key in your password manager: without it the backups are lost.
+2. In Dokploy, add an **S3 destination** with that bucket and enable **Encrypt backups**, generating the key or supplying one of at least 16 characters. Save it in your password manager: without it the backups are lost. A saved key cannot be changed, and editing the destination (**Settings → S3 Destinations**) shows it again.
 3. In the database resource, add a daily backup for **each app database**, with **Keep latest** `7`.
 4. Restore one of them, as below, before you need to.
 
