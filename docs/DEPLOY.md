@@ -108,27 +108,24 @@ A copy outside Cloudflare (for example `rclone sync` from the bucket to Google D
 
 **Do not use Dokploy's Restore button on an app database.** Its dumps carry no owners or privileges, so the restored tables would belong to the superuser and the API would lose its access and its row-level security.
 
-Restore into a new database with new roles, and switch the application to it once it works.
+Restore into a new database with new roles, and switch the application to it once it works. The same steps serve Dokploy's backups and the workflows'.
 
-1. Provision it (`make db-provision`) with new `DB_NAME`, `DB_OWNER` and `APP_DB_USER`.
-2. Download the backup from R2 and decrypt it, in the file's folder, with `<FILE>` being its name without `.bin`:
+1. Download the backup from R2. It is encrypted: its name ends in `.bin`.
+2. Write a file like the one of [provisioning](#a-database-and-roles-per-app), with new `DB_NAME`, `DB_OWNER` and `APP_DB_USER`, and one more line:
 
-   ```bash
-   rclone copyto --crypt-remote=. --crypt-password="$(rclone obscure '<encryption key>')" --crypt-filename-encryption=off ':crypt:<FILE>' './<FILE>'
+   ```
+   BACKUP_PASSWORD=<encryption key>
    ```
 
-3. Restore it as the new owner, then give the API its privileges back:
+3. Restore it, with the file and the backup **outside the repository**:
 
    ```bash
-   export PGPASSWORD=<superuser password>
-   gunzip -c '<FILE>' | docker run --rm -i -e PGPASSWORD postgres:18-alpine \
-     pg_restore -h <tailscale-ip> -U <superuser> -d <new database> --exit-on-error --no-owner --no-acl --role=<new owner>
-   export PGPASSWORD=<new owner password>
-   docker run --rm -i -e PGPASSWORD postgres:18-alpine \
-     psql -h <tailscale-ip> -U <new owner> -d <new database> -v ON_ERROR_STOP=1 < docker/postgres/restore-grants.sql
+   make db-restore env=/path/to/restore.env file=/path/to/backup.sql.gz.bin
    ```
 
-4. Change `DATABASE_URL` in the application, deploy and check `/ready`. Use the new owner in the migration URL and add a backup for the new database.
+   It provisions the database and its roles, decrypts the backup, restores it as the new owner and gives the API its privileges back. Only Docker is needed, and the decrypted dump is removed. It runs in one transaction: a failure leaves the database empty, so run it again. Running it again after it worked changes nothing, and it refuses a database that holds other data.
+
+4. Change `DATABASE_URL` in the application, deploy and check `/ready`. Use the new owner in the migration URL and add a backup for the new database. Delete the file.
 
 ## Accepted risks
 

@@ -26,6 +26,7 @@ SWAG_VERSION = v2.0.0-rc6
 	migrate-up \
 	db-app-user \
 	db-provision \
+	db-restore \
 	migrate-down \
 	sqlc-gen \
 	openapi-gen \
@@ -130,6 +131,13 @@ db-provision:
 		exit 1; \
 	fi
 	docker run --rm -i --env-file "$(env)" postgres:18-alpine sh -s < docker/postgres/provision.sh
+
+db-restore:
+	@if [ -z "$(env)" ] || [ -z "$(file)" ]; then \
+		echo "Error: env and file are required. Usage: make db-restore env=<file> file=<backup>.bin"; \
+		exit 1; \
+	fi
+	@sh docker/postgres/db-restore.sh "$(env)" "$(file)"
 
 # Run last database migration
 migrate-down:

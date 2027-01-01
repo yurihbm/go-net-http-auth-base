@@ -31,8 +31,8 @@ must not become an infrastructure of its own to maintain.
 - **Only ports 80 and 443 are public**, enforced by the provider's firewall.
   The panel, SSH and the database are reached through Tailscale.
 - **Backups** are Dokploy's, encrypted, to Cloudflare R2. Restores go through
-  `pg_restore` and `docker/postgres/restore-grants.sql`, not Dokploy's button,
-  because its dumps carry no owners or privileges.
+  `make db-restore` (`pg_restore` and `docker/postgres/restore-grants.sql`), not
+  Dokploy's button, because its dumps carry no owners or privileges.
 - **Client IP.** `TRUSTED_PROXIES` is the subnet of `dokploy-network`, where
   Traefik reaches the API.
 
@@ -59,7 +59,7 @@ must not become an infrastructure of its own to maintain.
   `X-Forwarded-For`, and can try to connect to the database server.
 - The database's port is published on every interface; only the provider's
   firewall keeps it private.
-- A restore needs the steps of the guide; `postgres/restore_test.go` fails when
+- A restore is a command run from the operator's computer, not a button; `postgres/restore_test.go` fails when
   `restore-grants.sql` no longer matches the migrations.
 - A single server and API instance: no high availability. The in-memory rate
   limiter stays correct for that reason (ADR-012).
