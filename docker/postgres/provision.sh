@@ -1,9 +1,9 @@
 #!/bin/sh
 # Creates one app's database and roles on a PostgreSQL server shared by several
-# apps (ADR-013). It connects as the server's superuser, reading the libpq
-# variables (PGHOST, PGPASSWORD); `make db-provision` runs it against a remote
-# server (docs/DEPLOY.md). It is idempotent and never changes the password of an
-# existing role.
+# apps (ADR-013). It connects as the server's superuser through
+# SUPERUSER_DATABASE_URL, or through the local socket when run on the server;
+# `make db-provision` runs it against a remote server (docs/DEPLOY.md). It is
+# idempotent and never changes the password of an existing role.
 set -eu
 
 : "${DB_NAME:?DB_NAME is required}"
@@ -17,10 +17,11 @@ if [ "$DB_OWNER" = "$APP_DB_USER" ]; then
 	exit 1
 fi
 
+connection=${SUPERUSER_DATABASE_URL:-"user=${POSTGRES_USER:-postgres} dbname=postgres"}
+
 run_psql() {
 	psql -v ON_ERROR_STOP=1 \
-		--username "${POSTGRES_USER:-postgres}" \
-		--dbname postgres \
+		--dbname "$connection" \
 		-v db="$DB_NAME" \
 		-v owner="$DB_OWNER" \
 		-v app_user="$APP_DB_USER" \

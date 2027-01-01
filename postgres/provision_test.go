@@ -75,28 +75,27 @@ func TestProvisionScript(t *testing.T) {
 
 	// make db-provision reaches a remote server this way. The container's own
 	// address is used because loopback connections are trusted without a password.
-	t.Run("success - provisions over TCP with the superuser password", func(t *testing.T) {
+	superuserURL := func(user, password string) string {
 		ip, err := container.ContainerIP(ctx)
 		require.NoError(t, err)
+		u := url.URL{Scheme: "postgresql", User: url.UserPassword(user, password), Host: ip + ":5432", Path: "/postgres", RawQuery: "sslmode=disable"}
+		return "SUPERUSER_DATABASE_URL=" + u.String()
+	}
 
-		code, output := provision(t, container, "app_tcp", "app_tcp_owner", "app_tcp_api",
-			"PGHOST="+ip, "PGPASSWORD="+testDBPassword)
+	t.Run("success - provisions through the superuser URL", func(t *testing.T) {
+		code, output := provision(t, container, "app_tcp", "app_tcp_owner", "app_tcp_api", superuserURL(testDBUser, testDBPassword))
 		require.Zero(t, code, output)
 
-		code, output = provision(t, container, "app_tcp", "app_tcp_owner", "app_tcp_api",
-			"PGHOST="+ip, "PGPASSWORD=wrong")
+		code, output = provision(t, container, "app_tcp", "app_tcp_owner", "app_tcp_api", superuserURL(testDBUser, "wrong"))
 		assert.NotZero(t, code)
 		assert.Contains(t, output, "password authentication failed")
 	})
 
 	t.Run("success - the superuser can have another name", func(t *testing.T) {
-		_, err := admin.Exec(ctx, "CREATE ROLE root_admin SUPERUSER LOGIN PASSWORD 'root-pw'")
-		require.NoError(t, err)
-		ip, err := container.ContainerIP(ctx)
+		_, err := admin.Exec(ctx, "CREATE ROLE root_admin SUPERUSER LOGIN PASSWORD 'root@pw'")
 		require.NoError(t, err)
 
-		code, output := provision(t, container, "app_root", "app_root_owner", "app_root_api",
-			"PGHOST="+ip, "PGPASSWORD=root-pw", "POSTGRES_USER=root_admin")
+		code, output := provision(t, container, "app_root", "app_root_owner", "app_root_api", superuserURL("root_admin", "root@pw"))
 
 		require.Zero(t, code, output)
 	})

@@ -29,15 +29,15 @@ Do these in order, so you never lock yourself out.
 Write a file **outside the repository**, without quotes around the values. Passwords go in connection URLs, so use hexadecimal ones (`openssl rand -hex 32`).
 
 ```
-PGHOST=<tailscale-ip>
-POSTGRES_USER=<superuser>
-PGPASSWORD=<superuser password>
+SUPERUSER_DATABASE_URL=postgresql://<superuser>:<password>@<tailscale-ip>:5432/postgres?sslmode=disable
 DB_NAME=myapp
 DB_OWNER=myapp_owner
 DB_OWNER_PASSWORD=<password>
 APP_DB_USER=myapp_api
 APP_DB_PASSWORD=<password>
 ```
+
+The database resource shows a connection URL for the superuser: check that its host is the Tailscale address, not the public one.
 
 ```bash
 make db-provision env=/path/to/myapp.env
