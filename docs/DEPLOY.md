@@ -78,6 +78,8 @@ Keep each migration compatible with the version of the API already running, so t
    | `CORS_ALLOWED_ORIGINS`, `OAUTH_CALLBACK_ALLOW_LIST` | `https://` origins and redirect URIs |
    | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_CHANGE_REVERT_URL`, `EMAIL_OAUTH_LINK_REVERT_URL` | Email delivery and frontend links |
 
+   The database's internal host is shown on its resource. Inside the Docker network the port is always `5432`: the external port is only for connections from outside, through Tailscale.
+
    Do not set `MIGRATE_DATABASE_URL` here.
 4. Point the domain's A record to the server and add the domain to the application with container port `8080`, HTTPS and Let's Encrypt.
 5. Under the Swarm settings of the application ([Going Production](https://docs.dokploy.com/docs/core/applications/going-production)), set both explicitly, so a version that fails is replaced by the previous one:
@@ -125,7 +127,7 @@ Restore into a new database with new roles, and switch the application to it onc
 
    It provisions the database and its roles, decrypts the backup, restores it as the new owner and gives the API its privileges back. Only Docker is needed, and the decrypted dump is removed. It runs in one transaction: a failure leaves the database empty, so run it again. Running it again after it worked changes nothing, and it refuses a database that holds other data.
 
-4. Change `DATABASE_URL` in the application, deploy and check `/ready`. Use the new owner in the migration URL and add a backup for the new database. Delete the file.
+4. Change `DATABASE_URL` in the application to the new role and database, **save, click Deploy** and check `/ready`. If you restored into another database resource, change the host too, to its internal one, keeping port `5432`. Use the new owner in the migration URL and add a backup for the new database. Delete the file.
 
 ## Accepted risks
 
