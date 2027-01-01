@@ -138,7 +138,12 @@ Releases are recorded as [deployments](https://docs.github.com/en/rest/deploymen
 ### Setup
 
 1. Copy `deploy/workflows/*.yml` to `.github/workflows/`. The scripts stay in `deploy/`.
-2. In Tailscale, add a workload identity federation credential ([Tailscale GitHub Action](https://github.com/tailscale/github-action)) for GitHub with the subject `repo:<owner>/<repo>:ref:refs/heads/main` and the tag `tag:ci`, and let `tag:ci` reach only ports 3000 and 5432 of the server.
+2. In Tailscale, add a workload identity federation credential ([Tailscale GitHub Action](https://github.com/tailscale/github-action)) for GitHub with the tag `tag:ci` and the subject of the repository's `main` branch, and let `tag:ci` reach only ports 3000 and 5432 of the server. Repositories created, renamed or transferred after July 15, 2026 put the owner and repository ids in the [subject](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/); this command prints it (drop the `@<id>` parts for an older repository):
+
+   ```bash
+   gh api repos/<owner>/<repo> --jq '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id):ref:refs/heads/main"'
+   ```
+
 3. In Dokploy, [create an API key](https://docs.dokploy.com/docs/api) limited to the application's project, with permission to **create services** (needed to change the image), and leave the rate limit fields blank. Permissions cannot be edited later.
 4. Create an R2 token limited to the backup bucket, and a backup password.
 5. Add these as **repository** secrets and variables (Settings → Secrets and variables → Actions):

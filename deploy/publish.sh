@@ -24,13 +24,23 @@ set_image() { # commit
 }
 
 confirm() { # extra curl options
-	curl -s --fail --max-time 5 -o /dev/null "$@" "$APP_URL/ready?commit=$target"
+	exec curl -s --fail --max-time 5 -o /dev/null "$@" "$APP_URL/ready?commit=$target"
 }
 
 if [ "$(sh "$(dirname "$0")/running.sh")" = "$target" ]; then
 	echo "publish: $target is already running"
 	exit 0
 fi
+
+# A trap only runs between commands: waiting on a background job lets a
+# cancelled run restore the image at once instead of after the wait.
+job=
+interruptible() {
+	"$@" &
+	job=$!
+	wait "$job"
+}
+trap '[ -z "$job" ] || kill "$job" 2>/dev/null; exit 1' INT TERM
 
 set_image "$target"
 
@@ -48,8 +58,8 @@ dokploy application.deploy "$(jq -n --arg id "$DOKPLOY_APPLICATION_ID" --arg tit
 	'{applicationId: $id, title: $title}')"
 
 echo "publish: waiting for $target"
-confirm --retry $((wait_seconds / delay)) --retry-delay "$delay" --retry-all-errors --retry-max-time "$wait_seconds" ||
+interruptible confirm --retry $((wait_seconds / delay)) --retry-delay "$delay" --retry-all-errors --retry-max-time "$wait_seconds" ||
 	{ echo "publish: $target did not answer on /ready within ${wait_seconds}s" >&2; exit 1; }
-sleep "$settle"
-confirm || { echo "publish: $target stopped answering on /ready" >&2; exit 1; }
+interruptible sleep "$settle"
+interruptible confirm || { echo "publish: $target stopped answering on /ready" >&2; exit 1; }
 echo "publish: $target is running"

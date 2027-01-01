@@ -8,7 +8,9 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -94,7 +96,7 @@ func (e *environment) commit(number string) string {
 	return e.git("rev-parse", "HEAD")
 }
 
-func (e *environment) run(args []string, env ...string) (string, error) {
+func (e *environment) command(args []string, env ...string) *exec.Cmd {
 	e.t.Helper()
 	script, err := filepath.Abs("run.sh")
 	require.NoError(e.t, err)
@@ -116,7 +118,13 @@ func (e *environment) run(args []string, env ...string) (string, error) {
 		"FAKE_REMOTE="+filepath.Join(e.dir, "remote"),
 	)
 	cmd.Env = append(cmd.Env, env...)
-	out, err := cmd.CombinedOutput()
+
+	return cmd
+}
+
+func (e *environment) run(args []string, env ...string) (string, error) {
+	e.t.Helper()
+	out, err := e.command(args, env...).CombinedOutput()
 
 	return string(out), err
 }
@@ -224,6 +232,40 @@ func TestRun_Deploy(t *testing.T) {
 		assert.Empty(t, calls)
 		assert.Equal(t, []string{"deploy failure"}, e.releases())
 	})
+}
+
+func TestRun_Cancel(t *testing.T) {
+	// A cancelled workflow signals only the process it started.
+	for name, signal := range map[string]os.Signal{"SIGINT": os.Interrupt, "SIGTERM": syscall.SIGTERM} {
+		t.Run("error - "+name+" while waiting restores the image", func(t *testing.T) {
+			e := newEnvironment(t)
+			first := e.commit("000001")
+			out, err := e.deploy(first)
+			require.NoError(t, err, out)
+			second := e.commit("")
+			e.fake.setBroken(second)
+
+			var output strings.Builder
+			cmd := e.command([]string{"deploy"}, "TARGET="+second, "WAIT_SECONDS=60")
+			cmd.Stdout, cmd.Stderr = &output, &output
+			cmd.WaitDelay = time.Second
+			require.NoError(t, cmd.Start())
+			require.Eventually(t, func() bool {
+				_, _, calls := e.fake.state()
+				return slices.Contains(calls, "deploy "+second)
+			}, 10*time.Second, 50*time.Millisecond)
+			start := time.Now()
+			require.NoError(t, cmd.Process.Signal(signal))
+
+			err = cmd.Wait()
+
+			assert.Error(t, err)
+			assert.Less(t, time.Since(start), 5*time.Second, output.String())
+			_, image, _ := e.fake.state()
+			assert.Equal(t, "ghcr.io/me/app:"+first, image, output.String())
+			assert.Equal(t, []string{"deploy success", "deploy failure"}, e.releases())
+		})
+	}
 }
 
 func TestRun_Rollback(t *testing.T) {

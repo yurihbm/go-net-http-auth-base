@@ -60,7 +60,25 @@ cleanup() {
 	exit "$code"
 }
 trap cleanup EXIT
-trap 'exit 1' INT TERM
+
+# Passes a cancellation on to the publish step, which has an image to restore,
+# and waits for it. SIGTERM, because background jobs ignore SIGINT.
+publisher=
+cancel() {
+	if [ -n "$publisher" ]; then
+		kill "$publisher" 2>/dev/null || true
+		wait "$publisher" || true
+	fi
+	exit 1
+}
+trap cancel INT TERM
+
+publish() { # commit, commit to restore
+	sh "$scripts/publish.sh" "$@" &
+	publisher=$!
+	wait "$publisher"
+	publisher=
+}
 
 migrations_of() { # commit: sets $migrations
 	migrations=$work/$1/postgres/migrations
@@ -133,9 +151,9 @@ if [ "$mode" = deploy ]; then
 		backup "${from:-$to}"
 		migrate up
 	fi
-	sh "$scripts/publish.sh" "$to" "$from"
+	publish "$to" "$from"
 else
-	sh "$scripts/publish.sh" "$to" "$running"
+	publish "$to" "$running"
 	if [ "$needs_migration" = true ]; then
 		backup "$from"
 		migrations_of "$from" # it has the down files

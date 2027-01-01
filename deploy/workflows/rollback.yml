@@ -69,4 +69,4 @@ jobs:
           export IMAGE_REPOSITORY="ghcr.io/${GITHUB_REPOSITORY,,}"
           RCLONE_CONFIG_BACKUP_PASSWORD="$(rclone obscure "$BACKUP_PASSWORD")"
           export RCLONE_CONFIG_BACKUP_PASSWORD
-          sh deploy/run.sh rollback
+          exec sh deploy/run.sh rollback # exec: a cancellation has to reach the script
