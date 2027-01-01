@@ -187,7 +187,7 @@ Then run **Actions → Deploy → Run workflow**.
 - Keep each migration compatible with the version already running: it runs before the new image is published.
 - Never delete, rename or renumber an applied migration.
 - A migration that fails leaves the database **dirty** and stops the releases. Check what it changed, fix it by hand, then `migrate force <version>`.
-- A workflow that gave up waiting does not cancel the deploy on Dokploy. Check the `X-Commit` header of `/ready` before running it again.
+- A workflow that gave up waiting, or that was cancelled, does not cancel the deploy on Dokploy. Check the `X-Commit` header of `/ready` before running it again.
 - Keep the previous image in GHCR: a rollback publishes it.
 - The workflows are tied to how Dokploy behaves: pin its version and run a deploy and a rollback after each update.
 
