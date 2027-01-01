@@ -171,7 +171,7 @@ Releases are recorded as [deployments](https://docs.github.com/en/rest/deploymen
    | `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID` | The key, and the id in the application's panel URL |
    | `MIGRATE_DATABASE_URL` | `postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable`, with the password URL-encoded |
    | `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | The storage's endpoint (R2: `https://<account id>.r2.cloudflarestorage.com`) and the token |
-   | `BACKUP_PASSWORD` | Encrypts the pre-migration backups: without it they are lost |
+   | `BACKUP_PASSWORD` | Encrypts the pre-migration backups: without it they are lost. It can be the same key as Dokploy's **Encrypt backups** |
 
    | Variable | Value |
    | --- | --- |
@@ -193,16 +193,7 @@ Then run **Actions → Deploy → Run workflow**.
 
 ### Restore a pre-migration backup
 
-The 7 newest are kept under `<repo>/pre-migration/`, encrypted by `rclone`. With the storage token in `rclone` as a remote named `s3`:
-
-```bash
-export RCLONE_CONFIG_BACKUP_TYPE=crypt RCLONE_CONFIG_BACKUP_REMOTE=s3:<bucket>
-export RCLONE_CONFIG_BACKUP_PASSWORD="$(rclone obscure '<backup password>')"
-rclone lsf backup:<repo>/pre-migration
-rclone copyto backup:<repo>/pre-migration/<FILE> './<FILE>'
-```
-
-Then continue from step 3 of [Restore](#5-restore).
+The 7 newest are kept under `<repo>/pre-migration/`, encrypted like Dokploy's backups. Follow [Restore](#5-restore), downloading the file from that folder and using `BACKUP_PASSWORD` as the encryption key.
 
 ## Accepted risks
 

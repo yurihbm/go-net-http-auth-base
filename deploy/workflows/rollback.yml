@@ -66,6 +66,9 @@ jobs:
           RCLONE_CONFIG_S3_NO_CHECK_BUCKET: "true" # the token is limited to the bucket
           RCLONE_CONFIG_BACKUP_TYPE: crypt
           RCLONE_CONFIG_BACKUP_REMOTE: s3:${{ vars.S3_BUCKET }}
+          # readable names, like Dokploy's backups: both restore the same way
+          RCLONE_CONFIG_BACKUP_FILENAME_ENCRYPTION: "off"
+          RCLONE_CONFIG_BACKUP_DIRECTORY_NAME_ENCRYPTION: "false"
           BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
         run: |
           export IMAGE_REPOSITORY="ghcr.io/${GITHUB_REPOSITORY,,}"
