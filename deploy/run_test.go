@@ -180,7 +180,8 @@ func TestRun_Deploy(t *testing.T) {
 
 		require.NoError(t, err, out)
 		assert.Equal(t, []string{"backup", "up"}, e.log())
-		assert.Equal(t, first, e.fake.running)
+		running, _, _ := e.fake.state()
+		assert.Equal(t, first, running)
 		assert.Len(t, e.backups(), 1)
 		assert.Equal(t, []string{"deploy success"}, e.releases())
 	})
@@ -219,7 +220,8 @@ func TestRun_Deploy(t *testing.T) {
 		out, err := e.deploy(e.commit("000001"), "FAKE_UP_FAILS=1")
 
 		assert.Error(t, err, out)
-		assert.Empty(t, e.fake.calls)
+		_, _, calls := e.fake.state()
+		assert.Empty(t, calls)
 		assert.Equal(t, []string{"deploy failure"}, e.releases())
 	})
 }
@@ -245,7 +247,8 @@ func TestRun_Rollback(t *testing.T) {
 		out, err := e.rollback("false")
 
 		require.NoError(t, err, out)
-		assert.Equal(t, first, e.fake.running)
+		running, _, _ := e.fake.state()
+		assert.Equal(t, first, running)
 		assert.Empty(t, e.log())
 		assert.Equal(t, []string{"deploy success", "deploy success", "rollback success"}, e.releases())
 	})
@@ -256,18 +259,20 @@ func TestRun_Rollback(t *testing.T) {
 		out, err := e.rollback("true")
 
 		require.NoError(t, err, out)
-		assert.Equal(t, first, e.fake.running)
+		running, _, _ := e.fake.state()
+		assert.Equal(t, first, running)
 		assert.Equal(t, []string{"backup", "goto 1"}, e.log())
 	})
 
 	t.Run("success - a failed rollback can be repeated", func(t *testing.T) {
 		e, first, second := setup(t)
-		e.fake.broken = first
+		e.fake.setBroken(first)
 		out, err := e.rollback("true")
 		require.Error(t, err, out)
-		assert.Equal(t, second, strings.TrimPrefix(e.fake.image, "ghcr.io/me/app:"))
+		_, image, _ := e.fake.state()
+		assert.Equal(t, "ghcr.io/me/app:"+second, image)
 		assert.Empty(t, e.log())
-		e.fake.broken = ""
+		e.fake.setBroken("")
 
 		out, err = e.rollback("true")
 
@@ -281,7 +286,8 @@ func TestRun_Rollback(t *testing.T) {
 		out, err := e.rollback("false", "CONFIRM=yes")
 
 		assert.Error(t, err, out)
-		assert.Equal(t, second, e.fake.running)
+		running, _, _ := e.fake.state()
+		assert.Equal(t, second, running)
 	})
 
 	t.Run("error - second rollback in a row creates no record", func(t *testing.T) {

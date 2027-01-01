@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"slices"
 	"sync"
 	"testing"
 
@@ -70,6 +71,22 @@ func (f *fakeServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// state reads the fake under its lock: the requests come from a subprocess, so
+// nothing else orders them with the test.
+func (f *fakeServer) state() (running, image string, calls []string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	return f.running, f.image, slices.Clone(f.calls)
+}
+
+func (f *fakeServer) setBroken(commit string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	f.broken = commit
+}
+
 func publish(t *testing.T, fake *fakeServer, args ...string) (string, error) {
 	t.Helper()
 	server := httptest.NewServer(fake)
@@ -103,7 +120,8 @@ func TestPublish(t *testing.T) {
 		out, err := publish(t, fake, "bbb", "aaa")
 
 		assert.NoError(t, err, out)
-		assert.Equal(t, []string{"image ghcr.io/me/app:bbb", "deploy bbb"}, fake.calls)
+		_, _, calls := fake.state()
+		assert.Equal(t, []string{"image ghcr.io/me/app:bbb", "deploy bbb"}, calls)
 	})
 
 	t.Run("success - target already running", func(t *testing.T) {
@@ -112,7 +130,8 @@ func TestPublish(t *testing.T) {
 		out, err := publish(t, fake, "bbb", "aaa")
 
 		assert.NoError(t, err, out)
-		assert.Empty(t, fake.calls)
+		_, _, calls := fake.state()
+		assert.Empty(t, calls)
 	})
 
 	t.Run("success - publishes a fix while the application answers 503", func(t *testing.T) {
@@ -121,7 +140,8 @@ func TestPublish(t *testing.T) {
 		out, err := publish(t, fake, "bbb", "aaa")
 
 		assert.NoError(t, err, out)
-		assert.Equal(t, "bbb", fake.running)
+		running, _, _ := fake.state()
+		assert.Equal(t, "bbb", running)
 	})
 
 	t.Run("error - commit never starts restores the image", func(t *testing.T) {
@@ -132,7 +152,8 @@ func TestPublish(t *testing.T) {
 		assert.Error(t, err, out)
 		assert.Contains(t, out, "bbb did not answer on /ready within 3s")
 		assert.NotContains(t, out, "curl:")
-		assert.Equal(t, []string{"image ghcr.io/me/app:bbb", "deploy bbb", "image ghcr.io/me/app:aaa"}, fake.calls)
+		_, _, calls := fake.state()
+		assert.Equal(t, []string{"image ghcr.io/me/app:bbb", "deploy bbb", "image ghcr.io/me/app:aaa"}, calls)
 	})
 
 	t.Run("error - deploy refused restores the image", func(t *testing.T) {
@@ -141,7 +162,8 @@ func TestPublish(t *testing.T) {
 		out, err := publish(t, fake, "bbb", "aaa")
 
 		assert.Error(t, err, out)
-		assert.Equal(t, "ghcr.io/me/app:aaa", fake.image)
+		_, image, _ := fake.state()
+		assert.Equal(t, "ghcr.io/me/app:aaa", image)
 	})
 
 	t.Run("error - first deploy has no image to restore", func(t *testing.T) {
@@ -150,6 +172,7 @@ func TestPublish(t *testing.T) {
 		out, err := publish(t, fake, "bbb", "")
 
 		assert.Error(t, err, out)
-		assert.Equal(t, []string{"image ghcr.io/me/app:bbb", "deploy bbb"}, fake.calls)
+		_, _, calls := fake.state()
+		assert.Equal(t, []string{"image ghcr.io/me/app:bbb", "deploy bbb"}, calls)
 	})
 }
