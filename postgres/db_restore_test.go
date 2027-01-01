@@ -111,6 +111,7 @@ func TestDBRestore(t *testing.T) {
 	t.Run("success - restores into a new database the api role can use", func(t *testing.T) {
 		output, err := restore("restored", sourceBackup, backupPassword)
 		require.NoError(t, err, output)
+		assert.NotContains(t, output, "NOTICE: Config file")
 
 		conn, err := pgx.Connect(ctx, urlFor("restored_api", "api-pw", "restored"))
 		require.NoError(t, err)

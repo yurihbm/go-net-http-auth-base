@@ -35,7 +35,7 @@ cp "$backup" "$work/encrypted/backup.gz.bin"
 
 # Decrypting comes first: a wrong password leaves the server untouched.
 # shellcheck disable=SC2016 # expanded inside the container
-docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --env-file "$env_file" \
+docker run --rm --network none --user "$(id -u):$(id -g)" -e RCLONE_CONFIG=/dev/null --env-file "$env_file" \
 	-v "$work:/work" --entrypoint sh "$rclone_image" -c '
 		RCLONE_CRYPT_PASSWORD="$(rclone obscure "$BACKUP_PASSWORD")" RCLONE_CRYPT_REMOTE=/work/encrypted \
 			RCLONE_CRYPT_FILENAME_ENCRYPTION=off exec rclone copyto :crypt:backup.gz /work/backup.gz' ||
