@@ -4,6 +4,8 @@ Production runs the API image on [Dokploy](https://docs.dokploy.com) in a VPS, w
 
 You need a VPS (Ubuntu LTS, `amd64`), a domain, a [Tailscale](https://tailscale.com) account, a [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket and a password manager. Keep every password and key generated below in the password manager, not on the server only.
 
+There are two ways to publish a version: with the GitHub workflows of [section 6](#6-deploy-and-rollback-from-github) (recommended), or by hand. Sections 1 to 5 set up the server for both; a step marked **by hand** is skipped with the workflows, which build, migrate and deploy by themselves, the first time included.
+
 ## 1. Server
 
 Do these in order, so you never lock yourself out.
@@ -47,24 +49,28 @@ It creates the owner (runs migrations), the API's login role in `app_runtime` (s
 
 ### Migrations
 
-Migrations run as the owner, from your computer or a pipeline, never from the API container. Use the `migrate` version in the `Makefile`:
+Migrations run as the owner, from the workflows or your computer, never from the API container.
+
+**By hand** (with the workflows, run nothing here: the first Deploy migrates the empty database):
 
 ```bash
-migrate -database "postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable" -path postgres/migrations up
+make migrate-up MIGRATE_DATABASE_URL='postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable'
 ```
+
+Keep the variable **after** `make`: before it, the value of your local `.env` wins and the development database is migrated instead. `sslmode=disable` is required, and safe only because Tailscale encrypts the connection.
 
 Keep each migration compatible with the version of the API already running, so the image can be rolled back without touching the schema.
 
 ## 3. Application
 
-1. Publish the image, built with `docker/Dockerfile`, to a registry. For GHCR, add it under **Settings → Registries** with a token that only has `read:packages`.
+1. Add the registry under **Settings → Registries**. For GHCR, use a token that only has `read:packages`. **By hand**, also publish the image, built with `docker/Dockerfile`:
 
    ```bash
    docker build --platform linux/amd64 -f docker/Dockerfile --build-arg COMMIT=<commit> -t ghcr.io/<owner>/<repo>:<commit> .
    docker push ghcr.io/<owner>/<repo>:<commit>
    ```
 
-2. Create an **Application** with the **Docker** source and that image. Use the commit as the tag, never `latest`, so a previous version can be deployed again.
+2. Create an **Application** with the **Docker** source. **By hand**, give it that image, with the commit as the tag, never `latest`, so a previous version can be deployed again. With the workflows there is no image yet: enter `ghcr.io/<owner>/<repo>:initial` as a placeholder, which the first Deploy replaces.
 3. Set the environment variables ([Configuration](../README.md#️-configuration)). Production needs at least:
 
    | Variable | Value |
@@ -85,7 +91,7 @@ Keep each migration compatible with the version of the API already running, so t
 5. Under the Swarm settings of the application ([Going Production](https://docs.dokploy.com/docs/core/applications/going-production)), set both explicitly, so a version that fails is replaced by the previous one:
    - **Health check:** `["CMD", "wget", "--spider", "-q", "http://localhost:8080/health"]`, interval 30s, timeout 3s, start period 5s, 3 retries.
    - **Update config:** parallelism 1, failure action `rollback`, order `start-first`.
-6. Deploy, then check `https://<domain>/ready`. To publish from GitHub instead ([section 6](#6-deploy-and-rollback-from-github)), leave the application undeployed and run the workflow, which also migrates.
+6. **By hand**, deploy and check `https://<domain>/ready`. With the workflows, leave the application undeployed: continue with the backups and then [section 6](#6-deploy-and-rollback-from-github).
 
 To send telemetry, set the `OTEL_*` variables ([Observability](../README.md#-observability)) to your OTLP endpoint; the dashboards in `docker/grafana/dashboards/` can be imported into its Grafana.
 
