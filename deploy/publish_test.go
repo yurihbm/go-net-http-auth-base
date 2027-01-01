@@ -75,6 +75,7 @@ func publish(t *testing.T, fake *fakeServer, args ...string) (string, error) {
 	server := httptest.NewServer(fake)
 	t.Cleanup(server.Close)
 
+	//nolint:gosec // arguments come from the test
 	cmd := exec.Command("sh", append([]string{"publish.sh"}, args...)...)
 	cmd.Env = append(publishEnv(server.URL), "PATH="+os.Getenv("PATH"))
 	out, err := cmd.CombinedOutput()

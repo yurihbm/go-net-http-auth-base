@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -49,7 +50,6 @@ type environment struct {
 	repo   string
 	server string
 	fake   *fakeServer
-	extra  []string
 }
 
 func newEnvironment(t *testing.T) *environment {
@@ -61,10 +61,10 @@ func newEnvironment(t *testing.T) *environment {
 	t.Cleanup(server.Close)
 	e.server = server.URL
 
-	require.NoError(t, os.MkdirAll(filepath.Join(e.dir, "bin"), 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(e.dir, "bin", "docker"), []byte(fakeDocker), 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(e.dir, "bin", "rclone"), []byte(fakeRclone), 0o755))
-	require.NoError(t, os.MkdirAll(filepath.Join(e.repo, "postgres", "migrations"), 0o755))
+	require.NoError(t, os.MkdirAll(filepath.Join(e.dir, "bin"), 0o750))
+	require.NoError(t, os.WriteFile(filepath.Join(e.dir, "bin", "docker"), []byte(fakeDocker), 0o700)) //nolint:gosec // the fake has to be executable
+	require.NoError(t, os.WriteFile(filepath.Join(e.dir, "bin", "rclone"), []byte(fakeRclone), 0o700)) //nolint:gosec // the fake has to be executable
+	require.NoError(t, os.MkdirAll(filepath.Join(e.repo, "postgres", "migrations"), 0o750))
 	e.git("init", "-q")
 
 	return e
@@ -72,6 +72,7 @@ func newEnvironment(t *testing.T) *environment {
 
 func (e *environment) git(args ...string) string {
 	e.t.Helper()
+	//nolint:gosec // arguments come from the test
 	cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"}, args...)...)
 	cmd.Dir = e.repo
 	out, err := cmd.CombinedOutput()
@@ -85,7 +86,7 @@ func (e *environment) commit(number string) string {
 	e.t.Helper()
 	if number != "" {
 		name := filepath.Join(e.repo, "postgres", "migrations", number+"_change.up.sql")
-		require.NoError(e.t, os.WriteFile(name, []byte("SELECT 1;"), 0o644))
+		require.NoError(e.t, os.WriteFile(name, []byte("SELECT 1;"), 0o600))
 		e.git("add", ".")
 	}
 	e.git("commit", "-q", "--allow-empty", "-m", "change")
@@ -100,6 +101,7 @@ func (e *environment) run(args []string, env ...string) (string, error) {
 	fakes, err := filepath.Abs("testdata")
 	require.NoError(e.t, err)
 
+	//nolint:gosec // arguments come from the test
 	cmd := exec.Command("sh", append([]string{script}, args...)...)
 	cmd.Dir = e.repo
 	cmd.Env = append(publishEnv(e.server),
@@ -154,8 +156,8 @@ func (e *environment) releases() []string {
 	require.NoError(e.t, json.Unmarshal(content, &deployments))
 
 	var releases []string
-	for i := len(deployments) - 1; i >= 0; i-- {
-		releases = append(releases, deployments[i].Payload.Type+" "+deployments[i].Statuses[0].State)
+	for _, deployment := range slices.Backward(deployments) {
+		releases = append(releases, deployment.Payload.Type+" "+deployment.Statuses[0].State)
 	}
 
 	return releases
@@ -199,9 +201,9 @@ func TestRun_Deploy(t *testing.T) {
 	t.Run("success - keeps the 7 newest backups", func(t *testing.T) {
 		e := newEnvironment(t)
 		folder := filepath.Join(e.dir, "remote", "app", "pre-migration")
-		require.NoError(t, os.MkdirAll(folder, 0o755))
+		require.NoError(t, os.MkdirAll(folder, 0o750))
 		for _, day := range []string{"01", "02", "03", "04", "05", "06", "07", "08"} {
-			require.NoError(t, os.WriteFile(filepath.Join(folder, "200001"+day+"T000000Z-old.dump.gz"), nil, 0o644))
+			require.NoError(t, os.WriteFile(filepath.Join(folder, "200001"+day+"T000000Z-old.dump.gz"), nil, 0o600))
 		}
 
 		out, err := e.deploy(e.commit("000001"))

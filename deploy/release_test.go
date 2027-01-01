@@ -57,6 +57,7 @@ func release(t *testing.T, mode string, in input) (decision, string, error) {
 		in.versionExit = "0"
 	}
 
+	//nolint:gosec // arguments come from the test
 	cmd := exec.Command("sh", "release.sh", mode)
 	cmd.Env = []string{
 		"PATH=" + os.Getenv("PATH"),
