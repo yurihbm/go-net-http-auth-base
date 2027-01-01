@@ -1,0 +1,147 @@
+#!/bin/sh
+# Runs a whole deploy or rollback, from the repository root.
+# Usage: run.sh deploy|rollback
+#
+# TARGET                          deploy: commit of the image to publish
+# CONFIRM, REVERT_DATABASE        rollback: "rollback", and "true" to also revert the migrations
+# APP_URL, DOKPLOY_URL, DOKPLOY_API_KEY, DOKPLOY_APPLICATION_ID, IMAGE_REPOSITORY
+# MIGRATE_DATABASE_URL            the schema owner's connection
+# APP_NAME                        backup folder; "backup:" is an rclone remote
+# GITHUB_REPOSITORY, GH_TOKEN     where releases are recorded (Deployments API)
+#
+# The history needs the released commits, to read their migrations.
+set -eu
+
+mode=$1
+scripts=$(cd "$(dirname "$0")" && pwd)
+work=$(mktemp -d "${TMPDIR:-/tmp}/release.XXXXXX")
+release_id=
+migrate_image=migrate/migrate:v4.20.1
+postgres_image=postgres:18-alpine
+
+fail() {
+	echo "run: $*" >&2
+	exit 1
+}
+
+deployments="repos/$GITHUB_REPOSITORY/deployments"
+
+# Newest first, each payload with the state of its last status. A release
+# without a final "success" counts as failed.
+list_releases() {
+	gh api "$deployments?task=release&environment=production&per_page=50" >"$work/deployments"
+	jq -r '.[].id' "$work/deployments" | while read -r id; do
+		gh api "$deployments/$id/statuses?per_page=1" | jq --argjson id "$id" '{id: $id, state: (.[0].state // "pending")}'
+	done | jq -s . >"$work/states"
+	jq --slurpfile states "$work/states" '[.[] as $d
+		| ($d.payload | if type == "string" then fromjson else . end)
+			+ {state: ($states[0][] | select(.id == $d.id) | .state)}]' "$work/deployments"
+}
+
+create_release() { # payload
+	jq -n --argjson payload "$1" '{
+		ref: $payload.to_commit, task: "release", environment: "production", payload: $payload,
+		required_contexts: [], auto_merge: false
+	}' | gh api "$deployments" --input - | jq -r .id
+}
+
+# auto_inactive would mark the earlier successful releases as inactive.
+finish_release() { # state
+	jq -n --arg state "$1" '{state: $state, auto_inactive: false}' |
+		gh api "$deployments/$release_id/statuses" --input - >/dev/null
+}
+
+cleanup() {
+	code=$?
+	if [ "$code" != 0 ] && [ -n "$release_id" ]; then
+		finish_release failure || echo "run: could not record the failure" >&2
+	fi
+	rm -rf "$work"
+	exit "$code"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM
+
+migrations_of() { # commit: sets $migrations
+	migrations=$work/$1/postgres/migrations
+	[ -d "$migrations" ] && return
+	mkdir -p "$work/$1"
+	git archive "$1" postgres/migrations >"$work/$1.tar"
+	tar -x -f "$work/$1.tar" -C "$work/$1"
+}
+
+migrate() {
+	docker run --rm --network host -v "$migrations:/migrations:ro" "$migrate_image" \
+		-path /migrations -database "$MIGRATE_DATABASE_URL" "$@"
+}
+
+backup() { # commit the database is at
+	name=$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%s' "$1" | cut -c1-12).dump.gz
+	folder=backup:$APP_NAME/pre-migration
+	docker run --rm --network host -e MIGRATE_DATABASE_URL "$postgres_image" \
+		sh -c 'exec pg_dump -Fc --no-acl --no-owner "$MIGRATE_DATABASE_URL"' >"$work/dump"
+	docker run --rm -i "$postgres_image" pg_restore -f /dev/null <"$work/dump"
+	gzip -c "$work/dump" >"$work/$name"
+	rclone copyto "$work/$name" "$folder/$name"
+	rclone lsf "$folder" >"$work/backups"
+	grep -qx "$name" "$work/backups" || fail "the backup did not reach the bucket"
+	sort -r "$work/backups" | tail -n +8 | while read -r old; do
+		rclone deletefile "$folder/$old"
+	done
+	echo "run: database backed up to $folder/$name"
+}
+
+case $mode in
+deploy) [ -n "${TARGET:-}" ] || fail "TARGET is empty" ;;
+rollback) [ "${CONFIRM:-}" = rollback ] || fail "type 'rollback' to confirm" ;;
+*) fail "usage: run.sh deploy|rollback" ;;
+esac
+
+export MIGRATE_DATABASE_URL
+records=$(list_releases)
+running=$(sh "$scripts/running.sh")
+
+if [ "$mode" = deploy ]; then
+	migrations_of "$TARGET"
+else
+	# any commit's files will do to read the version
+	migrations_of HEAD
+fi
+docker pull -q "$migrate_image" >/dev/null
+version_exit=0
+version_output=$(migrate version 2>&1) || version_exit=$?
+files_version=$(find "$migrations" -name '*.up.sql' | sed 's#.*/##; s/_.*//' | sort | tail -n 1)
+
+decision=$(RECORDS=$records TARGET=${TARGET:-} RUNNING=$running FILES_VERSION=$files_version \
+	VERSION_OUTPUT=$version_output VERSION_EXIT=$version_exit REVERT_DATABASE=${REVERT_DATABASE:-false} \
+	sh "$scripts/release.sh" "$mode")
+
+if [ "$(printf '%s' "$decision" | jq -r .action)" = none ]; then
+	echo "run: ${TARGET:-} is already running, nothing to do"
+	exit 0
+fi
+
+payload=$(printf '%s' "$decision" | jq -c .payload)
+needs_migration=$(printf '%s' "$decision" | jq -r .migrate)
+from=$(printf '%s' "$payload" | jq -r .from_commit)
+to=$(printf '%s' "$payload" | jq -r .to_commit)
+echo "run: $payload"
+release_id=$(create_release "$payload")
+
+if [ "$mode" = deploy ]; then
+	if [ "$needs_migration" = true ]; then
+		backup "${from:-$to}"
+		migrate up
+	fi
+	sh "$scripts/publish.sh" "$to" "$from"
+else
+	sh "$scripts/publish.sh" "$to" "$running"
+	if [ "$needs_migration" = true ]; then
+		backup "$from"
+		migrations_of "$from" # it has the down files
+		migrate goto "$(printf '%s' "$payload" | jq -r .schema_after)"
+	fi
+fi
+
+finish_release success
+echo "run: $mode finished"
