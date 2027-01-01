@@ -63,7 +63,7 @@ Keep each migration compatible with the version of the API already running, so t
 
 ## 3. Application
 
-1. Add the registry under **Settings → Registries**. For GHCR, use a token that only has `read:packages`. **By hand**, also publish the image, built with `docker/Dockerfile`:
+1. Add the registry in Dokploy under **Settings → Integrations → Registries** ([guide](https://docs.dokploy.com/docs/core/registry)). For GHCR, the password is a GitHub token created under **Settings → Developer settings → Personal access tokens → Tokens (classic)** with only the `read:packages` scope: GitHub's registry [does not accept fine-grained tokens](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). **By hand**, also publish the image, built with `docker/Dockerfile`:
 
    ```bash
    docker build --platform linux/amd64 -f docker/Dockerfile --build-arg COMMIT=<commit> -t ghcr.io/<owner>/<repo>:<commit> .
