@@ -49,7 +49,7 @@ It creates the owner (runs migrations), the API's login role in `app_runtime` (s
 
 ### Migrations
 
-Migrations run as the owner, from the workflows or your computer, never from the API container.
+Migrations run as the owner, from the workflows or your computer, never from the API container. Never point `migrate` at the app's database with the superuser, not even for `version`: it creates its `schema_migrations` table, which the owner then cannot read.
 
 **By hand** (with the workflows, run nothing here: the first Deploy migrates the empty database):
 

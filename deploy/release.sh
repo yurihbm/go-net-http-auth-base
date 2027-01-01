@@ -18,7 +18,7 @@ fail() {
 }
 
 case $VERSION_OUTPUT in
-*dirty*) fail "the database is dirty ($VERSION_OUTPUT): fix it and run 'migrate force' before anything else" ;;
+*"(dirty)"*) fail "the database is dirty ($VERSION_OUTPUT): fix it and run 'migrate force' before anything else" ;;
 "error: no migration") current=null ;;
 *)
 	[ "$VERSION_EXIT" = 0 ] || fail "cannot read the schema version: $VERSION_OUTPUT"

@@ -143,6 +143,17 @@ func TestRelease_Deploy(t *testing.T) {
 		assert.Contains(t, stderr, "dial tcp")
 	})
 
+	t.Run("error - a failed query that mentions dirty is not a dirty database", func(t *testing.T) {
+		_, stderr, err := release(t, "deploy", input{
+			target: "bbb", versionExit: "1", filesVersion: "000001",
+			versionOutput: `error: pq: permission denied for table schema_migrations in line 0: SELECT version, dirty FROM "public"."schema_migrations" LIMIT 1`,
+		})
+
+		assert.Error(t, err)
+		assert.Contains(t, stderr, "cannot read the schema version")
+		assert.NotContains(t, stderr, "database is dirty")
+	})
+
 	t.Run("error - migration files are behind the database", func(t *testing.T) {
 		_, stderr, err := release(t, "deploy", input{target: "bbb", versionOutput: "2", filesVersion: "000001"})
 
