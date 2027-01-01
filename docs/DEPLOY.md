@@ -21,7 +21,7 @@ Do these in order, so you never lock yourself out.
 
 ## 2. PostgreSQL
 
-1. Create a **PostgreSQL** database resource with the image `postgres:18-alpine`, database `postgres`, user `postgres` and a long password. One server holds the databases of every app.
+1. Create a **PostgreSQL** database resource with the image `postgres:18-alpine`, database `postgres`, a superuser and a long password. One server holds the databases of every app; that initial database is only used for administration. The superuser may have any name: one other than `postgres` is less obvious to guess, and it is chosen when the database is created.
 2. Set its external port to `5432` and deploy it. The port listens on every interface: only the provider's firewall keeps it private.
 
 ### A database and roles per app
@@ -30,7 +30,8 @@ Write a file **outside the repository**, without quotes around the values. Passw
 
 ```
 PGHOST=<tailscale-ip>
-PGPASSWORD=<postgres password>
+POSTGRES_USER=<superuser>
+PGPASSWORD=<superuser password>
 DB_NAME=myapp
 DB_OWNER=myapp_owner
 DB_OWNER_PASSWORD=<password>
@@ -119,9 +120,9 @@ Restore into a new database with new roles, and switch the application to it onc
 3. Restore it as the new owner, then give the API its privileges back:
 
    ```bash
-   export PGPASSWORD=<postgres password>
+   export PGPASSWORD=<superuser password>
    gunzip -c '<FILE>' | docker run --rm -i -e PGPASSWORD postgres:18-alpine \
-     pg_restore -h <tailscale-ip> -U postgres -d <new database> --exit-on-error --no-owner --no-acl --role=<new owner>
+     pg_restore -h <tailscale-ip> -U <superuser> -d <new database> --exit-on-error --no-owner --no-acl --role=<new owner>
    export PGPASSWORD=<new owner password>
    docker run --rm -i -e PGPASSWORD postgres:18-alpine \
      psql -h <tailscale-ip> -U <new owner> -d <new database> -v ON_ERROR_STOP=1 < docker/postgres/restore-grants.sql

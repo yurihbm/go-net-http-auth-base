@@ -89,6 +89,18 @@ func TestProvisionScript(t *testing.T) {
 		assert.Contains(t, output, "password authentication failed")
 	})
 
+	t.Run("success - the superuser can have another name", func(t *testing.T) {
+		_, err := admin.Exec(ctx, "CREATE ROLE root_admin SUPERUSER LOGIN PASSWORD 'root-pw'")
+		require.NoError(t, err)
+		ip, err := container.ContainerIP(ctx)
+		require.NoError(t, err)
+
+		code, output := provision(t, container, "app_root", "app_root_owner", "app_root_api",
+			"PGHOST="+ip, "PGPASSWORD=root-pw", "POSTGRES_USER=root_admin")
+
+		require.Zero(t, code, output)
+	})
+
 	t.Run("success - a non-superuser owner migrates and the api role is accepted", func(t *testing.T) {
 		for _, app := range []string{"app_a", "app_b"} {
 			require.NoError(t, runTestMigrations(urlFor(app+"_owner", app)))
