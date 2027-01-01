@@ -188,7 +188,7 @@ Then run **Actions → Deploy → Run workflow**.
 - Never delete, rename or renumber an applied migration.
 - A migration that fails leaves the database **dirty** and stops the releases. Check what it changed, fix it by hand, then `migrate force <version>`.
 - A workflow that gave up waiting, or that was cancelled, does not cancel the deploy on Dokploy. Check the `X-Commit` header of `/ready` before running it again.
-- Keep the previous image in GHCR: a rollback publishes it.
+- Keep the previous image in GHCR: a rollback publishes it. The images are under the **Packages** tab of your GitHub profile, next to **Repositories** and **Projects**, not under **Settings**.
 - The workflows are tied to how Dokploy behaves: pin its version and run a deploy and a rollback after each update.
 
 ### Restore a pre-migration backup
