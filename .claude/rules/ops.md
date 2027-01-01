@@ -24,7 +24,7 @@ paths:
 ## Docker Images and Compose
 
 - Pin every image to an exact version tag (`postgres:18-alpine`, `grafana/otel-lgtm:0.38.1`), so builds are reproducible and Dependabot can bump them. The `golang` builder tag in `docker/Dockerfile` matches the `go` line of `go.mod`.
-- `docker/Dockerfile` builds both binaries, `api` and `promote-admin`, with `CGO_ENABLED=0`, `-trimpath` and `-ldflags="-s -w"`, and runs them as the non-root user `1000`. A new `cmd/` binary gets the same build line and `COPY`.
+- `docker/Dockerfile` builds both binaries, `api` and `promote-admin`, with `CGO_ENABLED=0`, `-trimpath` and `-ldflags="-s -w"` (`api` also gets the `COMMIT` build argument, reported by `/ready`), and runs them as the non-root user `1000`. A new `cmd/` binary gets the same build line and `COPY`.
 - `.dockerignore` keeps `docs/openapi/` and `internal/controllers/assets/` in the build context: `DocsController` imports the embedded spec and embeds the assets. Exclude new paths only when no Go package needs them.
 - Least-privilege env: every service lists the `${VAR}`s it uses under `environment:` (details in `.claude/rules/config.md`).
 - The dev compose mounts `docker/postgres/init` into the `db` service's `/docker-entrypoint-initdb.d`; `01-app-user.sh` creates the API's login role in `app_runtime` when a volume is initialized (`make db-app-user` runs it on an existing dev volume, ADR-019).

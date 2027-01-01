@@ -24,7 +24,7 @@ set_image() { # commit
 }
 
 confirm() { # extra curl options
-	curl -sS --fail --max-time 5 -o /dev/null "$@" "$APP_URL/ready?commit=$target"
+	curl -s --fail --max-time 5 -o /dev/null "$@" "$APP_URL/ready?commit=$target"
 }
 
 if [ "$(sh "$(dirname "$0")/running.sh")" = "$target" ]; then
@@ -47,7 +47,9 @@ trap restore EXIT
 dokploy application.deploy "$(jq -n --arg id "$DOKPLOY_APPLICATION_ID" --arg title "$target" \
 	'{applicationId: $id, title: $title}')"
 
-confirm --retry $((wait_seconds / delay)) --retry-delay "$delay" --retry-all-errors --retry-max-time "$wait_seconds"
+echo "publish: waiting for $target"
+confirm --retry $((wait_seconds / delay)) --retry-delay "$delay" --retry-all-errors --retry-max-time "$wait_seconds" ||
+	{ echo "publish: $target did not answer on /ready within ${wait_seconds}s" >&2; exit 1; }
 sleep "$settle"
-confirm
+confirm || { echo "publish: $target stopped answering on /ready" >&2; exit 1; }
 echo "publish: $target is running"

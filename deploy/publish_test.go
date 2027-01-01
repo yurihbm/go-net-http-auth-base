@@ -130,6 +130,8 @@ func TestPublish(t *testing.T) {
 		out, err := publish(t, fake, "bbb", "aaa")
 
 		assert.Error(t, err, out)
+		assert.Contains(t, out, "bbb did not answer on /ready within 3s")
+		assert.NotContains(t, out, "curl:")
 		assert.Equal(t, []string{"image ghcr.io/me/app:bbb", "deploy bbb", "image ghcr.io/me/app:aaa"}, fake.calls)
 	})
 

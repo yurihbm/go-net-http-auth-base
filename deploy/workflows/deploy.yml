@@ -44,6 +44,7 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 60 # a hung upload or migration must not hold the releases for hours
     permissions:
       contents: read
       deployments: write
