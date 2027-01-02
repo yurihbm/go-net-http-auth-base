@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/url"
 	"os"
@@ -74,7 +75,9 @@ func TestDBRestore(t *testing.T) {
 		require.NoError(t, os.WriteFile(filepath.Join(dir, name), content, 0o600))
 
 		//nolint:gosec // test-controlled arguments
-		cmd := exec.Command("docker", "run", "--rm", "-e", "BACKUP_PASSWORD", "-v", dir+":/work", "--entrypoint", "sh", rcloneImage, "-c",
+		// as this user: on Linux the files would belong to root and stay in the temporary folder
+		cmd := exec.Command("docker", "run", "--rm", "--user", fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid()),
+			"-e", "RCLONE_CONFIG=/dev/null", "-e", "BACKUP_PASSWORD", "-v", dir+":/work", "--entrypoint", "sh", rcloneImage, "-c",
 			`RCLONE_CRYPT_PASSWORD="$(rclone obscure "$BACKUP_PASSWORD")" RCLONE_CRYPT_REMOTE=/work/encrypted `+
 				`RCLONE_CRYPT_FILENAME_ENCRYPTION=off rclone copyto /work/`+name+` :crypt:`+name)
 		cmd.Env = append(os.Environ(), "BACKUP_PASSWORD="+backupPassword)
