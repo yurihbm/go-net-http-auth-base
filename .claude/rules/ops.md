@@ -22,13 +22,13 @@ paths:
 
 ## Docker Images and Compose
 
-- Pin every image to an exact version tag (`postgres:18-alpine`, `traefik:v3.7.19`, `grafana/otel-lgtm:0.38.1`), so builds are reproducible and Dependabot can bump them. The `golang` builder tag in `docker/Dockerfile` matches the `go` line of `go.mod`.
+- Pin every image to an exact version tag (`postgres:18-alpine`, `grafana/otel-lgtm:0.38.1`), so builds are reproducible and Dependabot can bump them. The `golang` builder tag in `docker/Dockerfile` matches the `go` line of `go.mod`.
 - `docker/Dockerfile` builds both binaries, `api` and `promote-admin`, with `CGO_ENABLED=0`, `-trimpath` and `-ldflags="-s -w"`, and runs them as the non-root user `1000`. A new `cmd/` binary gets the same build line and `COPY`.
 - `.dockerignore` keeps `docs/openapi/` and `internal/controllers/assets/` in the build context: `DocsController` imports the embedded spec and embeds the assets. Exclude new paths only when no Go package needs them.
-- Least-privilege env: only the prod `api` service gets `env_file: ../.env`; every other service lists the `${VAR}`s it uses under `environment:` (details in `.claude/rules/config.md`).
-- Both compose files mount `docker/postgres/init` into the `db` service's `/docker-entrypoint-initdb.d`; `01-app-user.sh` creates the API's login role in `app_runtime` when a volume is initialized (`make db-app-user` runs it on an existing dev volume, ADR-019).
-- Dev compose (`docker-compose.dev.yaml`) binds every published port to `127.0.0.1`. In prod only Traefik publishes ports; other services use `expose:` and the `edge`/`internal` networks.
+- Least-privilege env: every service lists the `${VAR}`s it uses under `environment:` (details in `.claude/rules/config.md`).
+- The dev compose mounts `docker/postgres/init` into the `db` service's `/docker-entrypoint-initdb.d`; `01-app-user.sh` creates the API's login role in `app_runtime` when a volume is initialized (`make db-app-user` runs it on an existing dev volume, ADR-019).
+- Dev compose (`docker-compose.dev.yaml`) binds every published port to `127.0.0.1`.
 
-## Traefik
+## Production
 
-Traefik uses the file provider without the Docker socket ([ADR-013](../../docs/adr/ADR-013-traefik-reverse-proxy.md)). A new service exposed to the internet needs a router and a service entry in `docker/traefik/dynamic.yaml`, and any variable those templates read (`{{ env "..." }}`) must be passed to the `traefik` service in `docker/docker-compose.prod.yaml`.
+Production is the API image on Dokploy, with PostgreSQL as a Dokploy database ([ADR-013](../../docs/adr/ADR-013-production-deployment.md), `docs/DEPLOY.md`); there is no production compose. `docker/postgres/provision.sh` creates each app's database and roles (`make db-provision`, covered by `postgres/provision_test.go`): keep `CONNECT` revoked from `PUBLIC` and never grant it to `app_runtime`. `docker/postgres/restore-grants.sql` repeats the migrations' privileges after a restore (`postgres/restore_test.go` fails when they diverge). `make db-restore` (`db-restore.sh` on the operator's machine, `restore.sh` in the server's image; `postgres/db_restore_test.go`) restores a backup in one transaction; its `rclone` image tag is not covered by Dependabot.

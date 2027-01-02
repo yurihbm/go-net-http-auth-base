@@ -45,3 +45,6 @@ conductor
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# Claude Code plan files
+.claude/plans/

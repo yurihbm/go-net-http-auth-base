@@ -42,8 +42,8 @@ go-net-http-auth-base/
 │   ├── migrations/     # Database migrations
 │   ├── queries/        # SQL queries for sqlc
 │   └── *.go            # Generated code, connection, query tracers, test helper
-├── docker/             # Dockerfile, compose files and Grafana dashboards
-└── docs/               # ADRs, OpenAPI spec, error and audit docs
+├── docker/             # Dockerfile, dev compose, database scripts and Grafana dashboards
+└── docs/               # ADRs, deploy guide, OpenAPI spec, error and audit docs
 ```
 
 ## 🛠️ Tech Stack
@@ -132,9 +132,9 @@ go-net-http-auth-base/
 
 ```bash
 make promote-admin email=you@example.com
-# production
-docker compose --env-file .env -f docker/docker-compose.prod.yaml exec api ./promote-admin you@example.com
 ```
+
+In production the image carries the same command ([docs/DEPLOY.md](docs/DEPLOY.md#first-admin)).
 
 The command only promotes existing users, never creates them, and is idempotent: running it again for an admin is a no-op.
 
@@ -206,7 +206,7 @@ All variables are read and validated once at startup in `config/config.go`; the 
 | `API_URL`                                                                | -                              | Public base URL, used to build the OAuth redirect URLs (`<API_URL>/auth/<provider>/callback`)       |
 | `JWT_SECRET`                                                             | **required**                   | HS256 signing secret, at least 32 characters                                                        |
 | `DATABASE_URL`                                                           | **required**                   | PostgreSQL connection string of the API, as a member of `app_runtime` (`APP_DB_USER`); never the owner or a superuser ([ADR-019](docs/adr/ADR-019-row-level-security.md)) |
-| `MIGRATE_DATABASE_URL`                                                   | - (**required** by `make migrate-*`, `make sqlc-gen` and the prod `migrate` service) | PostgreSQL connection string of the schema owner, used only to run migrations; the API never reads it |
+| `MIGRATE_DATABASE_URL`                                                   | - (**required** by `make migrate-*` and `make sqlc-gen`) | PostgreSQL connection string of the schema owner, used only to run migrations; the API never reads it |
 | `APP_DB_USER`, `APP_DB_PASSWORD`                                         | - (**required** by the compose `db` service) | Login role the init script creates for the API in `app_runtime`                            |
 | `DB_MAX_CONNS`, `DB_MIN_CONNS`                                           | `25`, `5`                      | Pool size                                                                                           |
 | `DB_MAX_CONN_LIFETIME`, `DB_MAX_CONN_IDLE_TIME`                          | `1h`, `30m`                    | Connection lifetimes                                                                                |
@@ -233,7 +233,7 @@ All variables are read and validated once at startup in `config/config.go`; the 
 
 ### Docker for Development
 
-You may use the `docker/docker-compose.dev.yaml` file for development (it does not run the API itself; use `air`). It provides a local Postgres Database (localhost:5432), the pgAdmin application (localhost:5050) and the Grafana LGTM stack (Grafana at http://localhost:3000, default `admin`/`admin`; OTLP gRPC on 4317 and OTLP HTTP on 4318). Every port is bound to `127.0.0.1` only. You should provide a valid .env file and always pass it with `--env-file .env`: the compose files read it through `${VAR}` interpolation, so each container receives only the variables it needs (`POSTGRES_*` and `APP_DB_*` for the database, `MIGRATE_DATABASE_URL` for `migrate`, `PGADMIN_DEFAULT_EMAIL`/`PGADMIN_DEFAULT_PASSWORD` for pgAdmin); only the API gets the whole file.
+You may use the `docker/docker-compose.dev.yaml` file for development (it does not run the API itself; use `air`). It provides a local Postgres Database (localhost:5432), the pgAdmin application (localhost:5050) and the Grafana LGTM stack (Grafana at http://localhost:3000, default `admin`/`admin`; OTLP gRPC on 4317 and OTLP HTTP on 4318). Every port is bound to `127.0.0.1` only. You should provide a valid .env file and always pass it with `--env-file .env`: the compose files read it through `${VAR}` interpolation, so each container receives only the variables it needs (`POSTGRES_*` and `APP_DB_*` for the database, `PGADMIN_DEFAULT_EMAIL`/`PGADMIN_DEFAULT_PASSWORD` for pgAdmin).
 
 ```bash
 docker compose --env-file .env -f docker/docker-compose.dev.yaml up -d --build  # Start services
@@ -248,72 +248,13 @@ OTEL_ENABLED=true
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 ```
 
-### Docker for Production
+### Production
 
-To build and run the application in a production-ready Docker container, you have two options:
+The template ships only the API image: production runs it on Dokploy, with PostgreSQL as a Dokploy database. [docs/DEPLOY.md](docs/DEPLOY.md) covers the server, the database and roles of each app, the application, backups and restore ([ADR-013](docs/adr/ADR-013-production-deployment.md)).
 
-#### Option 1: Docker Compose with Traefik (Recommended)
-
-This method sets up the application, a PostgreSQL database and [Traefik](https://traefik.io) as reverse proxy and TLS terminator with automatic Let's Encrypt certificates ([ADR-013](docs/adr/ADR-013-traefik-reverse-proxy.md)). TLS is required in production because the auth cookies are `Secure`/`__Host-`.
-
-1. **Point DNS and open ports**: create an A/AAAA record for your domain pointing to the VPS and allow inbound ports 80 and 443 (80 redirects to 443 and serves as fallback for Let's Encrypt).
-
-2. **Create the .env file**
-
-   ```bash
-   cp .env.example .env
-   # Edit .env with your configuration
-   ```
-
-   Besides the usual variables, set `API_ENV=production`, `API_DOMAIN` (the domain routed to the API, e.g. `api.example.com`), `ACME_EMAIL` (Let's Encrypt contact), `API_URL=https://<API_DOMAIN>`, `OAUTH_CALLBACK_ALLOW_LIST` and `CORS_ALLOWED_ORIGINS` with `https://` URLs, and, only if you change the `edge` subnet in the compose file, `TRUSTED_PROXIES` (the compose file defaults it to the current subnet, `172.30.0.0/24`). The API logs a warning at startup when `TRUSTED_PROXIES` is empty in production.
-
-3. **Run with Docker Compose**
-
-   ```bash
-   docker compose --env-file .env -f docker/docker-compose.prod.yaml up -d --build
-   ```
-
-   The `docker/docker-compose.prod.yaml` file runs an ephemeral service called `migrate` that performs the database migration. When running the migration on a CI/CD pipeline, remove this service.
-
-4. **Create the first admin** (after signing up through the API):
-
-   ```bash
-   docker compose --env-file .env -f docker/docker-compose.prod.yaml exec api ./promote-admin <email>
-   ```
-
-Only Traefik publishes ports (80 and 443). The database sits on an `internal` network with no external access, and the API is reachable only through Traefik, which routes by the versioned file `docker/traefik/dynamic.yaml` (file provider; the Docker socket is not mounted, [ADR-013](docs/adr/ADR-013-traefik-reverse-proxy.md)). The domain and port come from `API_DOMAIN` and `API_PORT`. To add another service to the same Traefik, add a router and a service to that file. Always pass `--env-file .env` to `docker compose`, also for `down`, `logs` and `exec`.
-
-#### Option 2: Manual Build & Run (no TLS)
-
-1. **Build the image**
-
-   ```bash
-   docker build -f docker/Dockerfile -t go-net-http-auth-base .
-   ```
-
-2. **Run the container**
-
-   You can pass environment variables using the `--env-file` flag:
-
-   ```bash
-   docker run -d \
-     -p 8080:8080 \
-     --env-file .env \
-     --name app \
-     go-net-http-auth-base
-   ```
-
-   Or pass them individually:
-
-   ```bash
-   docker run -d \
-     -p 8080:8080 \
-     -e DATABASE_URL="postgresql://user:pass@host:5432/db" \
-     --name app \
-     go-net-http-auth-base
-   ```
-
-   Note: When running manually, ensure the `DATABASE_URL` points to a reachable PostgreSQL instance that has the latest migration applied.
+```bash
+docker build -f docker/Dockerfile -t go-net-http-auth-base .
+```
 
 ## 🗄️ Database
 

@@ -18,7 +18,7 @@ Status, Context, Decision and Consequences.
 | [ADR-010](ADR-010-email-send-retries.md)                    | Email Send Retries and Idempotency Key                 | Accepted |
 | [ADR-011](ADR-011-notify-and-undo-oauth-links.md)           | Notify and Undo OAuth Provider Links                   | Accepted |
 | [ADR-012](ADR-012-trusted-proxies.md)                       | Trusted Proxies and Client IP Resolution               | Accepted |
-| [ADR-013](ADR-013-traefik-reverse-proxy.md)                 | Traefik Reverse Proxy and TLS in Production            | Accepted |
+| [ADR-013](ADR-013-production-deployment.md)                 | Production Deployment on Dokploy                       | Accepted |
 | [ADR-014](ADR-014-password-reset-and-change.md)             | Password Reset and Change                              | Accepted |
 | [ADR-015](ADR-015-http-edge-hardening.md)                   | HTTP Edge Hardening                                    | Accepted |
 | [ADR-016](ADR-016-injected-clock-in-services.md)            | Injected Clock in Services                             | Accepted |
