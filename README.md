@@ -199,7 +199,18 @@ limit, so no code was sent and nothing is pending. Other failures use the provid
 
 ## ⚙️ Configuration
 
-All variables are read and validated once at startup in `config/config.go`; the app refuses to start on a missing required value or a malformed one. `.env.local.example` is the starting point locally and `.env.production.example` for a deployment; the other `.env.*.example` files list what the tests, the [deploy commands and the release workflow](docs/DEPLOY.md) read.
+All variables are read and validated once at startup in `config/config.go`; the app refuses to start on a missing required value or a malformed one. Each `.env.*.example` file lists the values of one place; the real files are never committed.
+
+| Example | Copy to | Read by |
+| --- | --- | --- |
+| `.env.local.example` | `.env` | The API run locally, the `Makefile` and the dev compose |
+| `.env.test.example` | `.env.test` (optional) | `make` targets that run the tests, not a plain `go test` |
+| `.env.production.example` | The application's variables in Dokploy | A deployed API, in any environment |
+| `.env.provision.example` | A file outside the repository | `make db-provision` |
+| `.env.restore.example` | A file outside the repository | `make db-restore` |
+| `.env.ci.example` | GitHub secrets and variables | The release workflow |
+
+The last four are explained in [docs/DEPLOY.md](docs/DEPLOY.md). Docker reads the provisioning and restore files, so their values take no quotes.
 
 | Variable                                                                 | Default                        | Description                                                                                         |
 | ------------------------------------------------------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------- |
