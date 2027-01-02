@@ -16,12 +16,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// fakeDocker runs `migrate` and `pg_dump` against a schema version kept in a file.
+// fakeDocker runs `migrate` and `psql` against a schema version kept in a file.
 const fakeDocker = `#!/bin/sh
 case "$*" in
 pull*) ;;
-*pg_dump*) echo "backup" >>"$FAKE_LOG"; echo dump ;;
-*pg_restore*) cat >/dev/null ;;
+*psql*)
+	sql=$(cat)
+	case $sql in
+	*"DROP SCHEMA"*) echo "reset" >>"$FAKE_LOG"; rm -f "$FAKE_SCHEMA" ;;
+	*) echo "$sql" >>"$FAKE_LOG" ;;
+	esac ;;
 *" version")
 	if [ -s "$FAKE_SCHEMA" ]; then cat "$FAKE_SCHEMA" >&2; else echo "error: no migration" >&2; exit 1; fi ;;
 *" up")
@@ -33,16 +37,6 @@ pull*) ;;
 	for version; do :; done
 	echo "goto $version" >>"$FAKE_LOG"; echo "$version" >"$FAKE_SCHEMA" ;;
 *) echo "fake docker: $*" >&2; exit 1 ;;
-esac
-`
-
-// fakeRclone maps the remote "backup:" to a folder.
-const fakeRclone = `#!/bin/sh
-path() { printf '%s/%s' "$FAKE_REMOTE" "${1#backup:}"; }
-case $1 in
-copyto) mkdir -p "$(dirname "$(path "$3")")"; cp "$2" "$(path "$3")" ;;
-lsf) ls "$(path "$2")" ;;
-deletefile) rm "$(path "$2")" ;;
 esac
 `
 
@@ -65,7 +59,6 @@ func newEnvironment(t *testing.T) *environment {
 
 	require.NoError(t, os.MkdirAll(filepath.Join(e.dir, "bin"), 0o750))
 	require.NoError(t, os.WriteFile(filepath.Join(e.dir, "bin", "docker"), []byte(fakeDocker), 0o700)) //nolint:gosec // the fake has to be executable
-	require.NoError(t, os.WriteFile(filepath.Join(e.dir, "bin", "rclone"), []byte(fakeRclone), 0o700)) //nolint:gosec // the fake has to be executable
 	require.NoError(t, os.MkdirAll(filepath.Join(e.repo, "postgres", "migrations"), 0o750))
 	e.git("init", "-q")
 
@@ -110,12 +103,10 @@ func (e *environment) command(args []string, env ...string) *exec.Cmd {
 		"PATH="+filepath.Join(e.dir, "bin")+":"+fakes+":"+os.Getenv("PATH"),
 		"TMPDIR="+e.dir,
 		"GITHUB_REPOSITORY=me/app",
-		"APP_NAME=app",
 		"MIGRATE_DATABASE_URL=postgres://owner@db/app",
 		"FAKE_GH_STATE="+filepath.Join(e.dir, "deployments.json"),
 		"FAKE_SCHEMA="+filepath.Join(e.dir, "schema"),
 		"FAKE_LOG="+filepath.Join(e.dir, "log"),
-		"FAKE_REMOTE="+filepath.Join(e.dir, "remote"),
 	)
 	cmd.Env = append(cmd.Env, env...)
 
@@ -171,26 +162,26 @@ func (e *environment) releases() []string {
 	return releases
 }
 
-func (e *environment) backups() []string {
+// seed commits the data a reset database is filled with.
+func (e *environment) seed(content string) string {
 	e.t.Helper()
-	matches, err := filepath.Glob(filepath.Join(e.dir, "remote", "app", "pre-migration", "*"))
-	require.NoError(e.t, err)
+	require.NoError(e.t, os.WriteFile(filepath.Join(e.repo, "postgres", "seed.sql"), []byte(content), 0o600))
+	e.git("add", ".")
 
-	return matches
+	return e.commit("")
 }
 
 func TestRun_Deploy(t *testing.T) {
-	t.Run("success - backs up before migrating, then publishes", func(t *testing.T) {
+	t.Run("success - migrates, then publishes", func(t *testing.T) {
 		e := newEnvironment(t)
 		first := e.commit("000001")
 
 		out, err := e.deploy(first)
 
 		require.NoError(t, err, out)
-		assert.Equal(t, []string{"backup", "up"}, e.log())
+		assert.Equal(t, []string{"up"}, e.log())
 		running, _, _ := e.fake.state()
 		assert.Equal(t, first, running)
-		assert.Len(t, e.backups(), 1)
 		assert.Equal(t, []string{"deploy success"}, e.releases())
 	})
 
@@ -205,21 +196,6 @@ func TestRun_Deploy(t *testing.T) {
 		require.NoError(t, err, out)
 		assert.Empty(t, e.log())
 		assert.Equal(t, []string{"deploy success", "deploy success"}, e.releases())
-	})
-
-	t.Run("success - keeps the 7 newest backups", func(t *testing.T) {
-		e := newEnvironment(t)
-		folder := filepath.Join(e.dir, "remote", "app", "pre-migration")
-		require.NoError(t, os.MkdirAll(folder, 0o750))
-		for _, day := range []string{"01", "02", "03", "04", "05", "06", "07", "08"} {
-			require.NoError(t, os.WriteFile(filepath.Join(folder, "200001"+day+"T000000Z-old.dump.gz"), nil, 0o600))
-		}
-
-		out, err := e.deploy(e.commit("000001"))
-
-		require.NoError(t, err, out)
-		assert.Len(t, e.backups(), 7)
-		assert.NoFileExists(t, filepath.Join(folder, "20000102T000000Z-old.dump.gz"))
 	})
 
 	t.Run("error - failed migration is recorded and nothing is published", func(t *testing.T) {
@@ -303,7 +279,7 @@ func TestRun_Rollback(t *testing.T) {
 		require.NoError(t, err, out)
 		running, _, _ := e.fake.state()
 		assert.Equal(t, first, running)
-		assert.Equal(t, []string{"backup", "goto 1"}, e.log())
+		assert.Equal(t, []string{"goto 1"}, e.log())
 	})
 
 	t.Run("success - a failed rollback can be repeated", func(t *testing.T) {
@@ -319,7 +295,7 @@ func TestRun_Rollback(t *testing.T) {
 		out, err = e.rollback("true")
 
 		require.NoError(t, err, out)
-		assert.Equal(t, []string{"backup", "goto 1"}, e.log())
+		assert.Equal(t, []string{"goto 1"}, e.log())
 	})
 
 	t.Run("error - without the confirmation", func(t *testing.T) {
@@ -342,4 +318,84 @@ func TestRun_Rollback(t *testing.T) {
 		assert.Error(t, err, out)
 		assert.Len(t, e.releases(), 3)
 	})
+}
+
+func TestRun_Environment(t *testing.T) {
+	t.Run("error - each environment has its own release history", func(t *testing.T) {
+		e := newEnvironment(t)
+		out, err := e.deploy(e.commit("000001"))
+		require.NoError(t, err, out)
+		out, err = e.deploy(e.commit(""))
+		require.NoError(t, err, out)
+
+		out, err = e.rollback("false", "ENVIRONMENT=staging")
+
+		assert.Error(t, err, out)
+		assert.Contains(t, out, "no release to roll back")
+	})
+}
+
+func TestRun_Reset(t *testing.T) {
+	dev := []string{"ENVIRONMENT=dev", "RESET_DB=true"}
+
+	t.Run("success - empties the database, migrates and seeds it", func(t *testing.T) {
+		e := newEnvironment(t)
+		e.commit("000001")
+
+		out, err := e.deploy(e.seed("SELECT 'seed';"), dev...)
+
+		require.NoError(t, err, out)
+		assert.Equal(t, []string{"reset", "up", "SELECT 'seed';"}, e.log())
+	})
+
+	t.Run("success - without a seed file", func(t *testing.T) {
+		e := newEnvironment(t)
+
+		out, err := e.deploy(e.commit("000001"), dev...)
+
+		require.NoError(t, err, out)
+		assert.Equal(t, []string{"reset", "up"}, e.log())
+	})
+
+	t.Run("success - a dirty database ahead of the files is no obstacle", func(t *testing.T) {
+		e := newEnvironment(t)
+		require.NoError(t, os.WriteFile(filepath.Join(e.dir, "schema"), []byte("5 (dirty)"), 0o600))
+
+		out, err := e.deploy(e.commit("000001"), dev...)
+
+		require.NoError(t, err, out)
+		assert.Equal(t, []string{"reset", "up"}, e.log())
+	})
+
+	t.Run("success - restarts a commit that is already running", func(t *testing.T) {
+		e := newEnvironment(t)
+		commit := e.commit("000001")
+		out, err := e.deploy(commit, dev...)
+		require.NoError(t, err, out)
+		e.log()
+
+		out, err = e.deploy(commit, dev...)
+
+		require.NoError(t, err, out)
+		assert.Equal(t, []string{"reset", "up"}, e.log())
+		_, _, calls := e.fake.state()
+		assert.Equal(t, 2, strings.Count(strings.Join(calls, "\n"), "deploy "+commit))
+	})
+
+	for name, env := range map[string][]string{
+		"without an environment": {"RESET_DB=true"},
+		"on production":          {"RESET_DB=true", "ENVIRONMENT=Production"},
+		"on prod":                {"RESET_DB=true", "ENVIRONMENT=prod"},
+	} {
+		t.Run("error - refused "+name, func(t *testing.T) {
+			e := newEnvironment(t)
+
+			out, err := e.deploy(e.commit("000001"), env...)
+
+			assert.Error(t, err, out)
+			assert.Empty(t, e.log())
+			_, _, calls := e.fake.state()
+			assert.Empty(t, calls)
+		})
+	}
 }

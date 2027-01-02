@@ -31,7 +31,8 @@ case "$path ${3:-}" in
 	jq --argjson id "${id##*/}" '.[] | select(.id == $id) | .statuses' "$FAKE_GH_STATE"
 	;;
 */deployments?*)
-	cat "$FAKE_GH_STATE"
+	environment=${path#*environment=}
+	jq --arg environment "${environment%%&*}" 'map(select(.environment == $environment))' "$FAKE_GH_STATE"
 	;;
 *)
 	echo "fake gh: unexpected call: $*" >&2
