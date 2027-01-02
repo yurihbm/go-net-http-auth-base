@@ -4,7 +4,7 @@
 #
 # TARGET                          deploy: commit of the image to publish
 # CONFIRM, REVERT_DATABASE        rollback: "rollback", and "true" to also revert the migrations
-# APP_URL, DOKPLOY_URL, DOKPLOY_API_KEY, DOKPLOY_APPLICATION_ID, IMAGE_REPOSITORY
+# API_URL, DOKPLOY_URL, DOKPLOY_API_KEY, DOKPLOY_APPLICATION_ID, IMAGE_REPOSITORY
 # MIGRATE_DATABASE_URL            the schema owner's connection
 # APP_NAME                        backup folder; "backup:" is an rclone remote
 # GITHUB_REPOSITORY, GH_TOKEN     where releases are recorded (Deployments API)

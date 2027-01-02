@@ -102,7 +102,7 @@ func publish(t *testing.T, fake *fakeServer, args ...string) (string, error) {
 
 func publishEnv(url string) []string {
 	return []string{
-		"APP_URL=" + url,
+		"API_URL=" + url,
 		"DOKPLOY_URL=" + url,
 		"DOKPLOY_API_KEY=key",
 		"DOKPLOY_APPLICATION_ID=app",

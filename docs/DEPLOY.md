@@ -175,7 +175,7 @@ Releases are recorded as [deployments](https://docs.github.com/en/rest/deploymen
 
    | Variable | Value |
    | --- | --- |
-   | `APP_URL` | `https://<domain>` |
+   | `API_URL` | `https://<domain>` |
    | `S3_BUCKET` | The bucket name |
    | `S3_PROVIDER` | Optional: the [`rclone` provider](https://rclone.org/s3/) when it is not `Cloudflare`, such as `AWS` or `Other` |
    | `S3_REGION` | Optional: the region, for storages that require one |
