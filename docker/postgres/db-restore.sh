@@ -18,7 +18,7 @@ fail() {
 	exit 1
 }
 
-for name in SUPERUSER_DATABASE_URL BACKUP_PASSWORD; do
+for name in DB_SUPERUSER_URL BACKUP_PASSWORD; do
 	grep -q "^$name=." "$env_file" || fail "$env_file must set $name"
 done
 [ -f "$backup" ] || fail "no such file: $backup"

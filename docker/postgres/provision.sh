@@ -1,30 +1,30 @@
 #!/bin/sh
 # Creates one app's database and roles on a PostgreSQL server shared by several
 # apps (ADR-013). It connects as the server's superuser through
-# SUPERUSER_DATABASE_URL, or through the local socket when run on the server;
+# DB_SUPERUSER_URL, or through the local socket when run on the server;
 # `make db-provision` runs it against a remote server (docs/DEPLOY.md). It is
 # idempotent and never changes the password of an existing role.
 set -eu
 
 : "${DB_NAME:?DB_NAME is required}"
-: "${DB_OWNER:?DB_OWNER is required}"
+: "${DB_OWNER_USER:?DB_OWNER_USER is required}"
 : "${DB_OWNER_PASSWORD:?DB_OWNER_PASSWORD is required}"
-: "${APP_DB_USER:?APP_DB_USER is required}"
-: "${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}"
+: "${DB_APP_USER:?DB_APP_USER is required}"
+: "${DB_APP_PASSWORD:?DB_APP_PASSWORD is required}"
 
-if [ "$DB_OWNER" = "$APP_DB_USER" ]; then
-	echo "DB_OWNER and APP_DB_USER must be different roles" >&2
+if [ "$DB_OWNER_USER" = "$DB_APP_USER" ]; then
+	echo "DB_OWNER_USER and DB_APP_USER must be different roles" >&2
 	exit 1
 fi
 
-connection=${SUPERUSER_DATABASE_URL:-"user=${POSTGRES_USER:-postgres} dbname=postgres"}
+connection=${DB_SUPERUSER_URL:-"user=${POSTGRES_USER:-postgres} dbname=postgres"}
 
 run_psql() {
 	psql -v ON_ERROR_STOP=1 \
 		--dbname "$connection" \
 		-v db="$DB_NAME" \
-		-v owner="$DB_OWNER" \
-		-v app_user="$APP_DB_USER" \
+		-v owner="$DB_OWNER_USER" \
+		-v app_user="$DB_APP_USER" \
 		"$@"
 }
 
@@ -65,7 +65,7 @@ fi
 # psql, and no statement is logged.
 run_psql <<'SQL'
 \getenv owner_password DB_OWNER_PASSWORD
-\getenv app_password APP_DB_PASSWORD
+\getenv app_password DB_APP_PASSWORD
 SET log_statement = 'none';
 SET log_min_error_statement = 'panic';
 

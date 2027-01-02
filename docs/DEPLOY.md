@@ -29,12 +29,12 @@ Do these in order, so you never lock yourself out.
 Write a file **outside the repository**, without quotes around the values. Passwords go in connection URLs, so use hexadecimal ones (`openssl rand -hex 32`).
 
 ```
-SUPERUSER_DATABASE_URL=postgresql://<superuser>:<password>@<tailscale-ip>:5432/postgres?sslmode=disable
+DB_SUPERUSER_URL=postgresql://<superuser>:<password>@<tailscale-ip>:5432/postgres?sslmode=disable
 DB_NAME=myapp
-DB_OWNER=myapp_owner
+DB_OWNER_USER=myapp_owner
 DB_OWNER_PASSWORD=<password>
-APP_DB_USER=myapp_api
-APP_DB_PASSWORD=<password>
+DB_APP_USER=myapp_api
+DB_APP_PASSWORD=<password>
 ```
 
 The database resource shows a connection URL for the superuser: check that its host is the Tailscale address, not the public one.
@@ -113,7 +113,7 @@ A copy outside Cloudflare (for example `rclone sync` from the bucket to Google D
 Restore into a new database with new roles, and switch the application to it once it works. The same steps serve Dokploy's backups and the workflows'.
 
 1. Download the backup from R2. It is encrypted: its name ends in `.bin`.
-2. Write a file like the one of [provisioning](#a-database-and-roles-per-app), with new `DB_NAME`, `DB_OWNER` and `APP_DB_USER`, and one more line:
+2. Write a file like the one of [provisioning](#a-database-and-roles-per-app), with new `DB_NAME`, `DB_OWNER_USER` and `DB_APP_USER`, and one more line:
 
    ```
    BACKUP_PASSWORD=<encryption key>

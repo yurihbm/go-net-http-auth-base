@@ -89,12 +89,12 @@ func TestDBRestore(t *testing.T) {
 		superuser := url.URL{Scheme: "postgresql", User: url.UserPassword(testDBUser, testDBPassword), Host: ip + ":5432", Path: "/postgres", RawQuery: "sslmode=disable"}
 		env := filepath.Join(t.TempDir(), "restore.env")
 		require.NoError(t, os.WriteFile(env, []byte(strings.Join([]string{
-			"SUPERUSER_DATABASE_URL=" + superuser.String(),
+			"DB_SUPERUSER_URL=" + superuser.String(),
 			"DB_NAME=" + db,
-			"DB_OWNER=" + db + "_owner",
+			"DB_OWNER_USER=" + db + "_owner",
 			"DB_OWNER_PASSWORD=owner-pw",
-			"APP_DB_USER=" + db + "_api",
-			"APP_DB_PASSWORD=api-pw",
+			"DB_APP_USER=" + db + "_api",
+			"DB_APP_PASSWORD=api-pw",
 			"BACKUP_PASSWORD=" + password,
 		}, "\n")), 0o600))
 		//nolint:gosec // test-controlled arguments

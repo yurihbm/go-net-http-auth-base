@@ -126,8 +126,8 @@ db-provision:
 		echo "Error: env variable is required. Usage: make db-provision env=<file>"; \
 		exit 1; \
 	fi
-	@if ! grep -q '^SUPERUSER_DATABASE_URL=.' "$(env)"; then \
-		echo "Error: $(env) must set SUPERUSER_DATABASE_URL, the server to provision"; \
+	@if ! grep -q '^DB_SUPERUSER_URL=.' "$(env)"; then \
+		echo "Error: $(env) must set DB_SUPERUSER_URL, the server to provision"; \
 		exit 1; \
 	fi
 	docker run --rm -i --env-file "$(env)" postgres:18-alpine sh -s < docker/postgres/provision.sh

@@ -8,17 +8,17 @@
 # left half restored.
 set -eu
 
-: "${SUPERUSER_DATABASE_URL:?SUPERUSER_DATABASE_URL is required}"
+: "${DB_SUPERUSER_URL:?DB_SUPERUSER_URL is required}"
 : "${DB_NAME:?DB_NAME is required}"
-: "${DB_OWNER:?DB_OWNER is required}"
+: "${DB_OWNER_USER:?DB_OWNER_USER is required}"
 
 dump=$1
 scripts=$(dirname "$0")
 marker="restored from sha256:$(sha256sum "$dump" | cut -d ' ' -f 1)"
 
 run_psql() {
-	psql -q -v ON_ERROR_STOP=1 --dbname "$SUPERUSER_DATABASE_URL" \
-		-v db="$DB_NAME" -v owner="$DB_OWNER" -v marker="$marker" "$@"
+	psql -q -v ON_ERROR_STOP=1 --dbname "$DB_SUPERUSER_URL" \
+		-v db="$DB_NAME" -v owner="$DB_OWNER_USER" -v marker="$marker" "$@"
 }
 
 state=$(

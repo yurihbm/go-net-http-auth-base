@@ -28,10 +28,10 @@ func provision(t *testing.T, container *testContainerPg.PostgresContainer, db, o
 
 	env := append([]string{
 		"DB_NAME=" + db,
-		"DB_OWNER=" + owner,
+		"DB_OWNER_USER=" + owner,
 		"DB_OWNER_PASSWORD=" + provisionPassword(owner),
-		"APP_DB_USER=" + apiUser,
-		"APP_DB_PASSWORD=" + provisionPassword(apiUser),
+		"DB_APP_USER=" + apiUser,
+		"DB_APP_PASSWORD=" + provisionPassword(apiUser),
 	}, extraEnv...)
 	code, output, err := container.Exec(context.Background(), []string{"sh", provisionScriptPath}, tcexec.WithEnv(env), tcexec.Multiplexed())
 	require.NoError(t, err)
@@ -79,7 +79,7 @@ func TestProvisionScript(t *testing.T) {
 		ip, err := container.ContainerIP(ctx)
 		require.NoError(t, err)
 		u := url.URL{Scheme: "postgresql", User: url.UserPassword(user, password), Host: ip + ":5432", Path: "/postgres", RawQuery: "sslmode=disable"}
-		return "SUPERUSER_DATABASE_URL=" + u.String()
+		return "DB_SUPERUSER_URL=" + u.String()
 	}
 
 	t.Run("success - provisions through the superuser URL", func(t *testing.T) {
