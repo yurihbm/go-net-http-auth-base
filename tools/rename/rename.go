@@ -19,7 +19,7 @@ const (
 	templateGitHub   = "yurihbm/go-net-http-auth-base"
 	templateTitle    = "Go net/http Auth Base"
 	templateFallback = "PROJECT_NAME:-auth-base}"
-	envExample       = ".env.example"
+	envExample       = ".env.local.example"
 )
 
 var (
@@ -95,7 +95,7 @@ func Rewrite(content, currentModule string, o Options) (out string, manual bool)
 	return out, manual
 }
 
-// RewriteEnvExample renames the database and the pgAdmin defaults of .env.example.
+// RewriteEnvExample renames the database and the pgAdmin defaults of .env.local.example.
 func RewriteEnvExample(content, name string) string {
 	return strings.NewReplacer(
 		"authbase@", strings.ReplaceAll(name, "-", "")+"@",

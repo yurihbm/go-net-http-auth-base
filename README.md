@@ -100,7 +100,8 @@ go-net-http-auth-base/
 4. **Configure environment**
 
    ```bash
-   cp .env.example .env
+   cp .env.local.example .env
+   cp .env.test.example .env.test   # optional: ports of the test databases
    ```
 
    Edit `.env` with your configuration. `JWT_SECRET` (at least 32 characters), `DATABASE_URL` and `API_ENV` (`development` or `production`) are required by the API, `MIGRATE_DATABASE_URL` by the migration targets, and the dev compose file also needs `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_DB_USER`, `APP_DB_PASSWORD`, `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` (`PROJECT_NAME` is optional and prefixes the container and volume names); see the Configuration section below for the rest.
@@ -198,7 +199,7 @@ limit, so no code was sent and nothing is pending. Other failures use the provid
 
 ## ⚙️ Configuration
 
-All variables are read and validated once at startup in `config/config.go`; the app refuses to start on a missing required value or a malformed one. `.env.example` is the starting point.
+All variables are read and validated once at startup in `config/config.go`; the app refuses to start on a missing required value or a malformed one. `.env.local.example` is the starting point locally and `.env.production.example` for a deployment; the other `.env.*.example` files list what the tests, the [deploy commands and the release workflow](docs/DEPLOY.md) read.
 
 | Variable                                                                 | Default                        | Description                                                                                         |
 | ------------------------------------------------------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------- |
@@ -366,7 +367,7 @@ Checklist after creating a repository from this template:
    make rename module=github.com/acme/foo name=foo title="Foo API"
    ```
 
-   `module` is the Go module path, `name` a lowercase slug and `title` the human-readable name. The command rewrites the repository text files (it skips `.git/`, `.env*` except `.env.example`, `go.sum`, binaries and `docs/openapi/`, which is regenerated at the end with `make openapi-gen`, so `swag` must be installed):
+   `module` is the Go module path, `name` a lowercase slug and `title` the human-readable name. The command rewrites the repository text files (it skips `.git/`, `.env*` except `.env.local.example`, `go.sum`, binaries and `docs/openapi/`, which is regenerated at the end with `make openapi-gen`, so `swag` must be installed):
 
    | Occurrence | Becomes |
    | --- | --- |
@@ -374,12 +375,12 @@ Checklist after creating a repository from this template:
    | `go-net-http-auth-base` as a name: default `OTEL_SERVICE_NAME`, `User-Agent`, Grafana dashboards and provisioning, the dev compose mount, Docker examples | `name` |
    | `${PROJECT_NAME:-auth-base}` in the compose files | `${PROJECT_NAME:-<name>}` |
    | `Go net/http Auth Base` (README and CONTRIBUTING headings) and the OpenAPI `@title` (`... API`) | `title` |
-   | `auth-base` and `authbase@` in `.env.example` (database name, pgAdmin password and email) | `name` and `<name without hyphens>@` |
+   | `auth-base` and `authbase@` in `.env.local.example` (database name, pgAdmin password and email) | `name` and `<name without hyphens>@` |
    | `yurihbm/go-net-http-auth-base` (badges, clone URL) | `<owner>/<repo>` when `module` starts with `github.com/<owner>/<repo>`; otherwise left in place and listed as a manual step |
 
    The command fails when `module` is already the current one, so a repeated run with the same arguments changes nothing. Only the module path is read from `go.mod`; the other strings are matched literally, so after a rename a later one only updates the module path and Go imports.
 2. Fix what the tool does not rewrite, which is anything that is not the literal strings above:
-   - Your local `.env`, which the tool never touches: set `PROJECT_NAME` (optional, it defaults to `name`) and the database name to match `.env.example`.
+   - Your local `.env`, which the tool never touches: set `PROJECT_NAME` (optional, it defaults to `name`) and the database name to match `.env.local.example`.
    - `README.md`: the one-line description under the title, the "Rename the base module" quickstart step (and renumber the steps after it) and the `OTEL_SERVICE_NAME` default if the table is now misaligned.
    - Template wording in the ADRs and in `docs/adr/README.md` (see [Leaving the template phase](#leaving-the-template-phase)).
 3. Review the diff and commit it.

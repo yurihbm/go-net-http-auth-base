@@ -1,3 +1,9 @@
+# Optional settings of the tests (.env.test.example), which read no file themselves.
+ifneq (,$(wildcard .env.test))
+	include .env.test
+	export TEST_DB_PORT_START TEST_DB_PORT_END
+endif
+
 ifneq (,$(wildcard .env))
 	include .env
 # make keeps quotes as part of the value, so strip them to accept VAR="x" and VAR=x alike
