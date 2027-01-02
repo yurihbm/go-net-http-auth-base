@@ -1,15 +1,16 @@
-# Optional settings of the tests (.env.test.example), which read no file themselves.
-ifneq (,$(wildcard .env.test))
-	include .env.test
-	export TEST_DB_PORT_START TEST_DB_PORT_END
-endif
-
 ifneq (,$(wildcard .env))
 	include .env
 # make keeps quotes as part of the value, so strip them to accept VAR="x" and VAR=x alike
 ENV_VARS := $(shell sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}\([A-Za-z_][A-Za-z0-9_]*\)[[:space:]]*=.*/\2/p' .env)
 $(foreach var,$(ENV_VARS),$(eval $(var) := $(subst ',,$(subst ",,$($(var))))))
 	export
+endif
+
+# Optional settings of the tests (.env.test.example), which read no file
+# themselves. Loaded after .env, so they win over it.
+ifneq (,$(wildcard .env.test))
+	include .env.test
+	export TEST_DB_PORT_START TEST_DB_PORT_END
 endif
 
 AIR_VERSION = v1.65.3
