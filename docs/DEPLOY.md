@@ -166,7 +166,7 @@ Releases are recorded as [deployments](https://docs.github.com/en/rest/deploymen
    | --- | --- |
    | `TS_OIDC_CLIENT_ID`, `TS_OIDC_AUDIENCE` | From the Tailscale credential |
    | `DOKPLOY_URL` | `http://<tailscale-ip>:3000` |
-   | `DOKPLOY_APPLICATION_ID` | The id in the application's panel URL |
+   | `DOKPLOY_APPLICATION_ID` | The value of `service=` in the URL of the application's page in the panel |
    | `API_URL` | `https://<domain>`, like the application's variable of the same name |
 
 Then run **Actions → Release → Run workflow**, from `main`, leaving `environment` empty.
