@@ -33,11 +33,18 @@ must not become an infrastructure of its own to maintain.
 - **Backups** are Dokploy's, encrypted, to Cloudflare R2. Restores go through
   `make db-restore` (`pg_restore` and `docker/postgres/restore-grants.sql`), not
   Dokploy's button, because its dumps carry no owners or privileges.
-- **Releases are manual GitHub workflows** (`deploy/`, copied by derived
-  projects): back up and migrate from CI, publish through Dokploy's API,
-  confirm through `X-Commit` on `/ready`, and record each release as a GitHub
-  deployment, which a rollback reads. Only Dokploy's documented endpoints are
-  used, and only their status code.
+- **Releases are one manual GitHub workflow** (`deploy/`, copied by derived
+  projects): migrate from CI, publish through Dokploy's API, confirm through
+  `X-Commit` on `/ready`, and record each release as a GitHub deployment, which
+  a rollback reads. Only Dokploy's documented endpoints are used, and only
+  their status code. The workflow takes no backup: the daily ones are the
+  restore point, and a manual one precedes a risky change.
+- **GitHub environments are optional.** Without one, only `main` releases, with
+  the repository's secrets. With them, each has its own application, database,
+  credentials and release history, and GitHub's deployment branch rule decides
+  what it releases. A throwaway environment may reset its database on every
+  deploy (`RESET_DB`, `deploy/reset.sql`, `postgres/seed.sql`), which
+  production refuses.
 - **Client IP.** `TRUSTED_PROXIES` is the subnet of `dokploy-network`, where
   Traefik reaches the API.
 
@@ -49,8 +56,15 @@ must not become an infrastructure of its own to maintain.
   needs tooling of its own.
 - **One PostgreSQL per app.** Stronger isolation, at the cost of the memory and
   backup configuration of each server on a single VPS.
-- **Dokploy's auto deploy.** It publishes before the migration runs and tells
-  the pipeline nothing about the result.
+- **Dokploy's auto deploy and rollbacks.** The first publishes before the
+  migration runs and tells the pipeline nothing about the result; neither
+  records the release or reverts the database.
+- **A backup in CI before each migration.** A closer restore point, for a
+  second copy of the storage credentials and `rclone` in every release. The
+  guide describes how to add it.
+- **`migrate down` to change branches in a throwaway environment.** It needs the
+  files of what is applied, and fails after a force push or a half-applied
+  migration.
 - **Polling Dokploy's deployment status.** Its responses and statuses are not
   documented as a contract.
 - **Managed PostgreSQL.** Less to operate, and a monthly cost per project.
@@ -70,10 +84,12 @@ must not become an infrastructure of its own to maintain.
   firewall keeps it private.
 - A restore is a command run from the operator's computer, not a button; `postgres/restore_test.go` fails when
   `restore-grants.sql` no longer matches the migrations.
-- GitHub holds the schema owner's password, the Dokploy key and the R2 keys as
-  repository secrets, which a workflow of any branch can read; the Tailscale
-  credential is restricted to `main`.
+- GitHub holds the schema owner's password and the Dokploy key. As repository
+  secrets, a workflow of any branch can read them; the Tailscale credential is
+  restricted to `main`. Environments with a deployment branch rule narrow both.
 - The key can create services and publish any image in its project.
-- The pre-migration dump passes, unencrypted, through the runner.
+- A migration or a revert that damages data is recovered up to the last backup.
+- Environments share the server and `dokploy-network`: code of any branch
+  deployed to one of them runs beside production.
 - A single server and API instance: no high availability. The in-memory rate
   limiter stays correct for that reason (ADR-012).

@@ -4,6 +4,7 @@
 # Usage: publish.sh <commit> [commit of the image to restore on failure]
 #
 # API_URL, DOKPLOY_URL, DOKPLOY_API_KEY, DOKPLOY_APPLICATION_ID, IMAGE_REPOSITORY
+# REDEPLOY  "true" publishes even when the commit is already running
 set -eu
 
 target=$1
@@ -27,7 +28,7 @@ confirm() { # extra curl options
 	exec curl -s --fail --max-time 5 -o /dev/null "$@" "$API_URL/ready?commit=$target"
 }
 
-if [ "$(sh "$(dirname "$0")/running.sh")" = "$target" ]; then
+if [ "${REDEPLOY:-false}" != true ] && [ "$(sh "$(dirname "$0")/running.sh")" = "$target" ]; then
 	echo "publish: $target is already running"
 	exit 0
 fi

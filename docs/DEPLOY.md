@@ -4,7 +4,7 @@ Production runs the API image on [Dokploy](https://docs.dokploy.com) in a VPS, w
 
 You need a VPS (Ubuntu LTS, `amd64`), a domain, a [Tailscale](https://tailscale.com) account, a [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket and a password manager. Keep every password and key generated below in the password manager, not on the server only.
 
-There are two ways to publish a version: with the GitHub workflows of [section 6](#6-deploy-and-rollback-from-github) (recommended), or by hand. Sections 1 to 5 set up the server for both; a step marked **by hand** is skipped with the workflows, which build, migrate and deploy by themselves, the first time included.
+Versions are published by the GitHub workflow of [section 6](#6-deploy-and-rollback-from-github), which builds, migrates and deploys, the first time included. Without it, see [publishing by hand](#publishing-by-hand).
 
 ## 1. Server
 
@@ -49,17 +49,9 @@ It creates the owner (runs migrations), the API's login role in `app_runtime` (s
 
 ### Migrations
 
-Migrations run as the owner, from the workflows or your computer, never from the API container. Never point `migrate` at the app's database with the superuser, not even for `version`: it creates its `schema_migrations` table, which the owner then cannot read.
+Migrations run as the owner, from the workflow or your computer, never from the API container. Never point `migrate` at the app's database with the superuser, not even for `version`: it creates its `schema_migrations` table, which the owner then cannot read.
 
-**By hand** (with the workflows, run nothing here: the first Deploy migrates the empty database):
-
-```bash
-make migrate-up MIGRATE_DATABASE_URL='postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable'
-```
-
-Keep the variable **after** `make`: before it, the value of your local `.env` wins and the development database is migrated instead. `sslmode=disable` is required, and safe only because Tailscale encrypts the connection.
-
-Keep each migration compatible with the version of the API already running, so the image can be rolled back without touching the schema.
+Keep each migration [compatible](#rules) with the version of the API already running, so the image can be rolled back without touching the schema.
 
 ## 3. Application
 
@@ -73,14 +65,7 @@ Keep each migration compatible with the version of the API already running, so t
 
    Give the registry any name. Leave an image prefix, if asked, empty.
 
-   **By hand**, also publish the image, built with `docker/Dockerfile`:
-
-   ```bash
-   docker build --platform linux/amd64 -f docker/Dockerfile --build-arg COMMIT=<commit> -t ghcr.io/<owner>/<repo>:<commit> .
-   docker push ghcr.io/<owner>/<repo>:<commit>
-   ```
-
-2. Create an **Application** with the **Docker** source. **By hand**, give it that image, with the commit as the tag, never `latest`, so a previous version can be deployed again. With the workflows there is no image yet: enter `ghcr.io/<owner>/<repo>:initial` as a placeholder, which the first Deploy replaces.
+2. Create an **Application** with the **Docker** source. There is no image yet: enter `ghcr.io/<owner>/<repo>:initial` as a placeholder, which the first deploy replaces.
 3. Set the environment variables ([Configuration](../README.md#️-configuration)). Production needs at least:
 
    | Variable | Value |
@@ -101,9 +86,16 @@ Keep each migration compatible with the version of the API already running, so t
 5. In the application's **Advanced** tab, **Swarm** card → **Advanced service spec** ([Going Production](https://docs.dokploy.com/docs/core/applications/going-production)), set both explicitly, so a version that fails is replaced by the previous one:
    - **Health check:** in **Test**, one argument per row (**Add argument**): `CMD`, `wget`, `--spider`, `-q`, `http://localhost:8080/health`. Interval 30s, timeout 3s, start period 5s, 3 retries.
    - **Update config:** parallelism 1, failure action `rollback`, order `start-first`.
-6. **By hand**, deploy and check `https://<domain>/ready`. With the workflows, leave the application undeployed: continue with the backups and then [section 6](#6-deploy-and-rollback-from-github).
+6. Leave the application undeployed: continue with the backups and then [section 6](#6-deploy-and-rollback-from-github).
 
 To send telemetry, set the `OTEL_*` variables ([Observability](../README.md#-observability)) to your OTLP endpoint; the dashboards in `docker/grafana/dashboards/` can be imported into its Grafana.
+
+### In the panel
+
+- **Deploy** publishes the configured image again with the current variables: click it after changing them. In an emergency, setting the image tag to a previous commit and clicking Deploy puts that version back, without touching the schema.
+- Leave **Autodeploy** and Dokploy's **Rollbacks** off. The first would publish a version before its migration ran, and neither records the release or reverts the database.
+- Under **Settings → Notifications**, choose a channel (email, Telegram, Discord and [others](https://docs.dokploy.com/docs/core/overview)) and the events: failed deploys and database backups at least. For email through Gmail, use `smtp.gmail.com` with an [app password](https://support.google.com/accounts/answer/185833), preferably of an account kept for this, since the password is stored on the server.
+- The application's **Monitoring** tab shows CPU, memory, disk and network.
 
 ### First admin
 
@@ -120,13 +112,15 @@ docker exec "$(docker ps -q -f name=<application service name> | head -n 1)" ./p
 3. In the database resource, add a daily backup for **each app database**, with **Keep latest** `7`.
 4. Restore one of them, as below, before you need to.
 
+The workflow takes no backup of its own. Before a migration or a rollback that can lose data, run the database's backup by hand in Dokploy: otherwise you can only go back to the last daily one.
+
 A copy outside Cloudflare (for example `rclone sync` from the bucket to Google Drive, on your computer) is optional.
 
 ## 5. Restore
 
 **Do not use Dokploy's Restore button on an app database.** Its dumps carry no owners or privileges, so the restored tables would belong to the superuser and the API would lose its access and its row-level security.
 
-Restore into a new database with new roles, and switch the application to it once it works. The same steps serve Dokploy's backups and the workflows'.
+Restore into a new database with new roles, and switch the application to it once it works.
 
 1. Download the backup from R2. It is encrypted: its name ends in `.bin`.
 2. Write a file like the one of [provisioning](#a-database-and-roles-per-app), with new `DB_NAME`, `DB_OWNER_USER` and `DB_APP_USER`, and one more line:
@@ -147,13 +141,13 @@ Restore into a new database with new roles, and switch the application to it onc
 
 ## 6. Deploy and rollback from GitHub
 
-Two workflows, started by hand from `main`, replace the manual build, migration and deploy. **Deploy** tests, builds and pushes the image of the commit, backs up the database and migrates it when the commit has new migrations, then publishes the image and waits until `/ready` answers with that commit. If it never does, the application keeps the previous image. **Rollback** publishes the previous image again and, if you ask, reverts the migrations of the last release. It goes back one release only.
+One workflow, **Release**, started by hand, builds, migrates and deploys. In `deploy` mode it tests, builds and pushes the image of the commit, migrates the database when the commit has new migrations, then publishes the image and waits until `/ready` answers with that commit. If it never does, the application keeps the previous image. In `rollback` mode it publishes the previous image again and, if you ask, reverts the migrations of the last release. It goes back one release only.
 
 Releases are recorded as [deployments](https://docs.github.com/en/rest/deployments/deployments) of the repository, which is how a rollback knows what to undo: publishing from the panel leaves no record, and a rollback refuses to run over a commit it does not know.
 
 ### Setup
 
-1. Copy `deploy/workflows/*.yml` to `.github/workflows/`. The scripts stay in `deploy/`.
+1. Copy `deploy/workflows/release.yml` to `.github/workflows/`. The scripts stay in `deploy/`.
 2. In Tailscale, add a workload identity federation credential ([Tailscale GitHub Action](https://github.com/tailscale/github-action)) for GitHub with the tag `tag:ci` and the subject of the repository's `main` branch, and let `tag:ci` reach only ports 3000 and 5432 of the server. Repositories created, renamed or transferred after July 15, 2026 put the owner and repository ids in the [subject](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/); this command prints it (drop the `@<id>` parts for an older repository):
 
    ```bash
@@ -161,39 +155,75 @@ Releases are recorded as [deployments](https://docs.github.com/en/rest/deploymen
    ```
 
 3. In Dokploy, [create an API key](https://docs.dokploy.com/docs/api) limited to the application's project, with permission to **create services** (needed to change the image), and leave the rate limit fields blank. Permissions cannot be edited later.
-4. Create a token limited to the backup bucket, and a backup password. The guide uses Cloudflare R2, but the workflows accept any S3-compatible storage.
-5. Add these as **repository** secrets and variables (Settings → Secrets and variables → Actions):
+4. Add these as **repository** secrets and variables (Settings → Secrets and variables → Actions):
 
    | Secret | Value |
    | --- | --- |
-   | `TS_OIDC_CLIENT_ID`, `TS_OIDC_AUDIENCE` | From the Tailscale credential |
-   | `DOKPLOY_URL` | `http://<tailscale-ip>:3000` |
-   | `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID` | The key, and the id in the application's panel URL |
+   | `DOKPLOY_API_KEY` | The key |
    | `MIGRATE_DATABASE_URL` | `postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable`, with the password URL-encoded |
-   | `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | The storage's endpoint (R2: `https://<account id>.r2.cloudflarestorage.com`) and the token |
-   | `BACKUP_PASSWORD` | Encrypts the pre-migration backups: without it they are lost. It can be the same key as Dokploy's **Encrypt backups** |
 
    | Variable | Value |
    | --- | --- |
-   | `API_URL` | `https://<domain>` |
-   | `S3_BUCKET` | The bucket name |
-   | `S3_PROVIDER` | Optional: the [`rclone` provider](https://rclone.org/s3/) when it is not `Cloudflare`, such as `AWS` or `Other` |
-   | `S3_REGION` | Optional: the region, for storages that require one |
+   | `TS_OIDC_CLIENT_ID`, `TS_OIDC_AUDIENCE` | From the Tailscale credential |
+   | `DOKPLOY_URL` | `http://<tailscale-ip>:3000` |
+   | `DOKPLOY_APPLICATION_ID` | The value of `service=` in the URL of the application's page in the panel |
+   | `API_URL` | `https://<domain>`, like the application's variable of the same name |
 
-Then run **Actions → Deploy → Run workflow**.
+Then run **Actions → Release → Run workflow**, from `main`, leaving `environment` empty.
+
+### Environments (optional)
+
+To run more than one instance, such as production, staging and a throwaway development one, create a [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) for each and choose it in the workflow's form. GitHub documents environments in private repositories as a feature of the Pro and Team plans.
+
+1. Match them by name with the environments of the Dokploy project. Name the production one `production`: releases made without an environment belong to it.
+2. Give each its own application, database and roles (`make db-provision`), domain, API key and Tailscale credential. The subject of that credential ends in `:environment:<name>` instead of `:ref:refs/heads/main`.
+3. In each environment, set its **deployment branches**: `main` for production, for example, and any branch for development. The workflow only requires `main` when no environment is chosen, so an environment without this rule releases any branch.
+4. Move the secrets and variables of the tables above from the repository to each environment. A value an environment lacks is taken from the repository, which would point a release at another environment's application or database.
+
+Every environment shares the server. Code of any branch deployed to development runs beside production, on the same Docker network ([accepted risks](#accepted-risks)).
+
+#### A database that resets on every deploy
+
+For a development environment where branches with different migrations take turns, add the variable `RESET_DB` = `true` **to that environment**. Each deploy then erases the database, runs the migrations from the start and runs `postgres/seed.sql` of the commit. Add the secrets `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` to have an admin after each reset; its URL is public, so use a strong password. The workflow refuses to reset an environment named `production` or `prod`, and a run without an environment.
 
 ### Rules
 
-- Keep each migration compatible with the version already running: it runs before the new image is published.
+- Keep each migration compatible with the version already running: it runs before the new image is published, and a rollback brings the previous version back over the newer schema. Remove or rename a column in two releases: first deploy code that no longer uses it, then the migration that drops it. `/health` does not notice a missing column.
+- Reverting the migrations of a release runs its `.down.sql` files, which recreate a dropped column empty.
 - Never delete, rename or renumber an applied migration.
 - A migration that fails leaves the database **dirty** and stops the releases. Check what it changed, fix it by hand, then `migrate force <version>`.
 - A workflow that gave up waiting, or that was cancelled, does not cancel the deploy on Dokploy. Check the `X-Commit` header of `/ready` before running it again.
 - Keep the previous image in GHCR: a rollback publishes it. The images are under the **Packages** tab of your GitHub profile, next to **Repositories** and **Projects**, not under **Settings**.
-- The workflows are tied to how Dokploy behaves: pin its version and run a deploy and a rollback after each update.
+- The workflow is tied to how Dokploy behaves: pin its version and run a deploy and a rollback after each update.
 
-### Restore a pre-migration backup
+### A backup before each migration (optional)
 
-The 7 newest are kept under `<repo>/pre-migration/`, encrypted like Dokploy's backups. Follow [Restore](#5-restore), downloading the file from that folder and using `BACKUP_PASSWORD` as the encryption key.
+When a day of data is too much to lose, have `deploy/run.sh` take a backup before `migrate up` and before `migrate goto`, in the format of Dokploy's so [Restore](#5-restore) handles it:
+
+1. Dump with `pg_dump -Fc --no-acl --no-owner` from the `postgres:18-alpine` image, check the dump with `pg_restore -f /dev/null`, and `gzip` it.
+2. Upload it with [`rclone`](https://rclone.org/crypt/) through a `crypt` remote over the bucket, with the encryption key as its password and `--crypt-filename-encryption off --crypt-directory-name-encryption=false`. Pin a current `rclone` in the workflow: R2 rejected uploads from the 1.60 of Ubuntu's packages.
+3. Add the storage's credentials and the encryption key as secrets of the workflow, and delete old backups so the bucket does not grow without bound.
+
+## Publishing by hand
+
+Without the workflow, after sections 1 to 5:
+
+1. Build and push the image, with the commit as the tag, never `latest`, so a previous version can be deployed again:
+
+   ```bash
+   docker build --platform linux/amd64 -f docker/Dockerfile --build-arg COMMIT=<commit> -t ghcr.io/<owner>/<repo>:<commit> .
+   docker push ghcr.io/<owner>/<repo>:<commit>
+   ```
+
+2. Migrate:
+
+   ```bash
+   make migrate-up MIGRATE_DATABASE_URL='postgresql://myapp_owner:<password>@<tailscale-ip>:5432/myapp?sslmode=disable'
+   ```
+
+   Keep the variable **after** `make`: before it, the value of your local `.env` wins and the development database is migrated instead. `sslmode=disable` is required, and safe only because Tailscale encrypts the connection.
+
+3. Set the application's image to that tag, click **Deploy** and check `https://<domain>/ready`.
 
 ## Accepted risks
 

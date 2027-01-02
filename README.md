@@ -42,7 +42,7 @@ go-net-http-auth-base/
 │   ├── migrations/     # Database migrations
 │   ├── queries/        # SQL queries for sqlc
 │   └── *.go            # Generated code, connection, query tracers, test helper
-├── deploy/             # Release scripts and sample deploy/rollback workflows
+├── deploy/             # Release scripts and sample deploy/rollback workflow
 ├── docker/             # Dockerfile, dev compose, database scripts and Grafana dashboards
 └── docs/               # ADRs, deploy guide, OpenAPI spec, error and audit docs
 ```
@@ -251,7 +251,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 
 ### Production
 
-The template ships only the API image: production runs it on Dokploy, with PostgreSQL as a Dokploy database. [docs/DEPLOY.md](docs/DEPLOY.md) covers the server, the database and roles of each app, the application, backups, restore and the deploy and rollback workflows ([ADR-013](docs/adr/ADR-013-production-deployment.md)).
+The template ships only the API image: production runs it on Dokploy, with PostgreSQL as a Dokploy database. [docs/DEPLOY.md](docs/DEPLOY.md) covers the server, the database and roles of each app, the application, backups, restore and the deploy and rollback workflow ([ADR-013](docs/adr/ADR-013-production-deployment.md)).
 
 ```bash
 docker build -f docker/Dockerfile -t go-net-http-auth-base .

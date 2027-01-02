@@ -1,0 +1,109 @@
+# Sample workflow: copy it to .github/workflows/ (see docs/DEPLOY.md).
+name: Release
+run-name: ${{ inputs.mode }} ${{ inputs.environment || 'production' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Leave empty without GitHub environments
+        type: environment
+        required: false
+      mode:
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      revert_database:
+        description: Rollback only - also revert the migrations of the last release
+        type: boolean
+        default: false
+      confirm:
+        description: Rollback only - type "rollback" to confirm
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.environment || 'production' }}
+  queue: max
+
+jobs:
+  build:
+    # without an environment only main releases; with one, its branch rule decides
+    if: inputs.mode == 'deploy' && (inputs.environment != '' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build and push the image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # a retry must publish the image that was already built
+          if docker manifest inspect "$image" >/dev/null 2>&1; then exit 0; fi
+          docker build -f docker/Dockerfile --build-arg COMMIT="$GITHUB_SHA" -t "$image" .
+          docker push "$image"
+
+  release:
+    needs: build
+    # a rollback builds nothing
+    if: >-
+      !cancelled() && (needs.build.result == 'success' || inputs.mode == 'rollback')
+      && (inputs.environment != '' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60 # a hung migration must not hold the releases for hours
+    environment:
+      name: ${{ inputs.environment }} # empty: no environment
+      deployment: false # deploy/run.sh records the releases itself
+    permissions:
+      contents: read
+      deployments: write
+      id-token: write # Tailscale workload identity federation
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # run.sh reads the migrations of the released commits
+
+      - name: Join the tailnet
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ vars.TS_OIDC_CLIENT_ID }}
+          audience: ${{ vars.TS_OIDC_AUDIENCE }}
+          tags: tag:ci
+
+      - name: Release
+        env:
+          MODE: ${{ inputs.mode }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          GH_TOKEN: ${{ github.token }}
+          API_URL: ${{ vars.API_URL }}
+          DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
+          DOKPLOY_APPLICATION_ID: ${{ vars.DOKPLOY_APPLICATION_ID }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+          TARGET: ${{ github.sha }}
+          CONFIRM: ${{ inputs.confirm }}
+          REVERT_DATABASE: ${{ inputs.revert_database }}
+          # throwaway environments only: every deploy empties the database
+          RESET_DB: ${{ vars.RESET_DB }}
+          SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
+          SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+        run: |
+          export IMAGE_REPOSITORY="ghcr.io/${GITHUB_REPOSITORY,,}"
+          exec sh deploy/run.sh "$MODE" # exec: a cancellation has to reach the script
