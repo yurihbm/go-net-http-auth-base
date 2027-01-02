@@ -28,7 +28,7 @@ Do these in order, so you never lock yourself out.
 
 ### A database and roles per app
 
-Write a file **outside the repository**, without quotes around the values. Passwords go in connection URLs, so use hexadecimal ones (`openssl rand -hex 32`).
+Copy [`.env.provision.example`](../.env.provision.example) **outside the repository** and fill it in, without quotes around the values. Passwords go in connection URLs, so use hexadecimal ones (`openssl rand -hex 32`).
 
 ```
 DB_SUPERUSER_URL=postgresql://<superuser>:<password>@<tailscale-ip>:5432/postgres?sslmode=disable
@@ -66,7 +66,7 @@ Keep each migration [compatible](#rules) with the version of the API already run
    Give the registry any name. Leave an image prefix, if asked, empty.
 
 2. Create an **Application** with the **Docker** source. There is no image yet: enter `ghcr.io/<owner>/<repo>:initial` as a placeholder, which the first deploy replaces.
-3. Set the environment variables ([Configuration](../README.md#️-configuration)). Production needs at least:
+3. Set the environment variables, starting from [`.env.production.example`](../.env.production.example) ([Configuration](../README.md#️-configuration)). Production needs at least:
 
    | Variable | Value |
    | --- | --- |
@@ -123,11 +123,7 @@ A copy outside Cloudflare (for example `rclone sync` from the bucket to Google D
 Restore into a new database with new roles, and switch the application to it once it works.
 
 1. Download the backup from R2. It is encrypted: its name ends in `.bin`.
-2. Write a file like the one of [provisioning](#a-database-and-roles-per-app), with new `DB_NAME`, `DB_OWNER_USER` and `DB_APP_USER`, and one more line:
-
-   ```
-   BACKUP_PASSWORD=<encryption key>
-   ```
+2. Copy [`.env.restore.example`](../.env.restore.example) outside the repository and fill it in: new `DB_NAME`, `DB_OWNER_USER` and `DB_APP_USER`, and the encryption key in `BACKUP_PASSWORD`.
 
 3. Restore it, with the file and the backup **outside the repository**:
 
@@ -155,7 +151,7 @@ Releases are recorded as [deployments](https://docs.github.com/en/rest/deploymen
    ```
 
 3. In Dokploy, [create an API key](https://docs.dokploy.com/docs/api) limited to the application's project, with permission to **create services** (needed to change the image), and leave the rate limit fields blank. Permissions cannot be edited later.
-4. Add these as **repository** secrets and variables (Settings → Secrets and variables → Actions):
+4. Add these as **repository** secrets and variables (Settings → Secrets and variables → Actions); [`.env.ci.example`](../.env.ci.example) lists them all, including those of [environments](#environments-optional):
 
    | Secret | Value |
    | --- | --- |

@@ -6,6 +6,13 @@ $(foreach var,$(ENV_VARS),$(eval $(var) := $(subst ',,$(subst ",,$($(var))))))
 	export
 endif
 
+# Optional settings of the tests (.env.test.example), which read no file
+# themselves. Loaded after .env, so they win over it.
+ifneq (,$(wildcard .env.test))
+	include .env.test
+	export TEST_DB_PORT_START TEST_DB_PORT_END
+endif
+
 AIR_VERSION = v1.65.3
 SQLC_VERSION = v1.31.1
 GOLANG_MIGRATE_VERSION = v4.19.1
