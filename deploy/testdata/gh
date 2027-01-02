@@ -1,0 +1,40 @@
+#!/bin/sh
+# Stands in for `gh api` on deployments, keeping them in $FAKE_GH_STATE (a JSON
+# file). Used by the tests and for running deploy/run.sh without GitHub.
+set -eu
+[ -s "$FAKE_GH_STATE" ] || echo '[]' >"$FAKE_GH_STATE"
+path=$2
+
+update() {
+	jq "$@" "$FAKE_GH_STATE" >"$FAKE_GH_STATE.new"
+	mv "$FAKE_GH_STATE.new" "$FAKE_GH_STATE"
+}
+
+case "$path ${3:-}" in
+*/statuses\ --input)
+	id=${path%/statuses}
+	body=$(cat)
+	update --argjson id "${id##*/}" --argjson body "$body" \
+		'map(if .id == $id then .statuses = [$body] + .statuses else . end)'
+	# GitHub's default, which would hide the earlier successful releases
+	if [ "$(printf '%s' "$body" | jq -r '.state == "success" and .auto_inactive != false')" = true ]; then
+		update --argjson id "${id##*/}" \
+			'map(if .id != $id then .statuses = [{state: "inactive"}] + .statuses else . end)'
+	fi
+	;;
+*/deployments\ --input)
+	update --argjson body "$(cat)" '[$body + {id: (length + 1), statuses: []}] + .'
+	jq '.[0]' "$FAKE_GH_STATE"
+	;;
+*/statuses?*)
+	id=${path%/statuses*}
+	jq --argjson id "${id##*/}" '.[] | select(.id == $id) | .statuses' "$FAKE_GH_STATE"
+	;;
+*/deployments?*)
+	cat "$FAKE_GH_STATE"
+	;;
+*)
+	echo "fake gh: unexpected call: $*" >&2
+	exit 1
+	;;
+esac

@@ -90,13 +90,13 @@ func run(m *testing.M) int {
 		return 1
 	}
 
-	server := httptest.NewServer(factories.NewHandler(ctx, deps, cfg, tel))
+	server := httptest.NewServer(factories.NewHandler(ctx, deps, cfg, tel, "test"))
 	defer server.Close()
 	serverURL = server.URL
 
 	disabledCfg := *cfg
 	disabledCfg.OrganizationsEnabled = false
-	disabledServer := httptest.NewServer(factories.NewHandler(ctx, deps, &disabledCfg, tel))
+	disabledServer := httptest.NewServer(factories.NewHandler(ctx, deps, &disabledCfg, tel, "test"))
 	defer disabledServer.Close()
 	organizationsDisabledURL = disabledServer.URL
 

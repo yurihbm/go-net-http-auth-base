@@ -179,6 +179,10 @@ Defined in `internal/domain/errors.go`, these types represent **what** went wron
 | `request.invalid` | `ValidationError` | `api.DecodeAndValidate`: the body is not valid JSON of the expected shape |
 | `request.validationFailed` | `ValidationError` | `api.DecodeAndValidate`: a field failed validation (details per field) |
 
+### Health checks
+
+`GET /ready` is read by the deploy, not by a translated client, so its errors are plain messages instead of keys: `Database not ready` (503) and `Commit mismatch` (412, `?commit=` differs from the running one).
+
 ## Implementation Details
 
 ### 1. Repository Layer (`internal/repositories/`)

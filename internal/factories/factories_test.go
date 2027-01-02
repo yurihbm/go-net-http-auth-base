@@ -63,7 +63,7 @@ func TestUsersFactory(t *testing.T) {
 }
 
 func TestHealthFactory(t *testing.T) {
-	controller := factories.HealthFactory(newTestDependencies(t))
+	controller := factories.HealthFactory(newTestDependencies(t), "abc123")
 	assert.NotNil(t, controller)
 	assert.IsType(t, &controllers.HealthController{}, controller)
 }
@@ -242,7 +242,7 @@ func TestNewHandler(t *testing.T) {
 	cfg.RateLimit = config.RateLimitConfig{RequestsPerSecond: 100, Burst: 100, CredentialsPerMinute: 60, CredentialsBurst: 100}
 	tel, err := telemetry.New(context.Background(), config.TelemetryConfig{}, "test")
 	assert.NoError(t, err)
-	handler := factories.NewHandler(t.Context(), newTestDependencies(t), cfg, tel)
+	handler := factories.NewHandler(t.Context(), newTestDependencies(t), cfg, tel, "abc123")
 
 	t.Run("success - GET /health returns 200", func(t *testing.T) {
 		w := httptest.NewRecorder()
@@ -262,7 +262,7 @@ func TestNewHandler(t *testing.T) {
 	newHandler := func(t *testing.T, rl config.RateLimitConfig) http.Handler {
 		cfg := newTestConfig()
 		cfg.RateLimit = rl
-		return factories.NewHandler(t.Context(), newTestDependencies(t), cfg, tel)
+		return factories.NewHandler(t.Context(), newTestDependencies(t), cfg, tel, "abc123")
 	}
 	serve := func(handler http.Handler, method, path string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, path, nil)

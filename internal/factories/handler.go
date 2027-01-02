@@ -9,12 +9,12 @@ import (
 	"go-net-http-auth-base/internal/telemetry"
 )
 
-func NewHandler(ctx context.Context, deps *Dependencies, cfg *config.Config, tel *telemetry.Telemetry) http.Handler {
+func NewHandler(ctx context.Context, deps *Dependencies, cfg *config.Config, tel *telemetry.Telemetry, commit string) http.Handler {
 	mux := http.NewServeMux()
 	credentialsLimiter := CredentialsRateLimitFactory(ctx, cfg.RateLimit)
 	UsersFactory(deps, cfg, credentialsLimiter).RegisterRoutes(mux)
 	AuthFactory(deps, cfg, credentialsLimiter).RegisterRoutes(mux)
-	HealthFactory(deps).RegisterRoutes(mux)
+	HealthFactory(deps, commit).RegisterRoutes(mux)
 	AuditFactory(deps).RegisterRoutes(mux)
 	FeatureFlagsFactory(deps).RegisterRoutes(mux)
 	if cfg.OrganizationsEnabled {
